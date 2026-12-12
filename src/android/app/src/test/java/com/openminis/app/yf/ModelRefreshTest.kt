@@ -12,8 +12,7 @@ import org.junit.Test
  * The scenario mirrors the reported bug: a provider's list has 5 models, the
  * provider then drops 2 of them. Upstream kept the dropped pair for 24h (grace
  * window) so the picker only ever grew. The policy under test must produce
- * exactly the fetched set, immediately, idempotently — while leaving the user's
- * own hand-added models alone (those are not "fetched rows").
+ * exactly the fetched set, immediately and idempotently.
  */
 class ModelRefreshTest {
 
@@ -29,13 +28,13 @@ class ModelRefreshTest {
         val plan = ModelRefreshPolicy.plan(before, fetched)
         println("[models] before=${plan.before} after=${plan.after} dropped=${plan.drop.map { it.modelId }}")
         assertEquals("five entries before", 5, plan.before)
-        assertEquals("four entries after (3 fetched + 1 custom)", 4, plan.after)
+        assertEquals("three entries after", 3, plan.after)
         assertEquals(
-            "the two dropped catalog ids must be gone, not merely marked",
-            setOf("gpt-4o"),
+            "all absent ids must be gone, including custom entries",
+            setOf("gpt-4o", "my-local-llm"),
             plan.drop.map { it.modelId }.toSet(),
         )
-        assertTrue("custom entry survives", plan.keep.any { it.modelId == "my-local-llm" && it.isCustom })
+        assertFalse("custom entry is removed", plan.keep.any { it.modelId == "my-local-llm" })
         assertFalse("dropped ids must not be kept", plan.keep.any { it.modelId == "gpt-4o" })
     }
 

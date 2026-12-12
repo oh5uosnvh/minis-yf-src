@@ -14,12 +14,7 @@ package com.openminis.app.provider
  * The rule here is the one the fork's acceptance criteria ask for:
  *
  *   after a SUCCESSFUL fetch, the entries for that provider are exactly
- *   `fetched` (+ the user's own `isCustom` entries) — nothing else survives.
- *
- * `isCustom` entries are the one exception, and they are not "old fetched
- * models": they are models the user typed in by hand, which no /v1/models
- * answer mentions by definition. Deleting them would be data loss, not a
- * refresh.
+ *   `fetched` — nothing else survives, including hand-added entries.
  *
  * Failure semantics live in the caller, not here: `ProviderRepository`
  * only calls the replacement with a non-empty fetch. A failed fetch keeps the
@@ -40,7 +35,7 @@ object ModelRefreshPolicy {
     )
 
     data class Plan(
-        /** Entries to keep, in order: fetched ids first, then the kept custom ones. */
+        /** Existing entries whose IDs appear in the fetched set. */
         val keep: List<EntryRef>,
         /** Entries the fetch no longer lists — dropped immediately, not after a grace window. */
         val drop: List<EntryRef>,
@@ -56,9 +51,8 @@ object ModelRefreshPolicy {
      */
     fun plan(existing: List<EntryRef>, fetchedIds: Set<String>): Plan {
         val keepFetched = existing.filter { it.modelId in fetchedIds }
-        val keepCustom = existing.filter { it.isCustom && it.modelId !in fetchedIds }
-        val drop = existing.filter { !it.isCustom && it.modelId !in fetchedIds }
-        return Plan(keep = keepFetched + keepCustom, drop = drop)
+        val drop = existing.filter { it.modelId !in fetchedIds }
+        return Plan(keep = keepFetched, drop = drop)
     }
 
     /**

@@ -1304,7 +1304,7 @@ class ProviderRepository(private val context: Context) {
         //
         // The policy (unit-tested in ModelRefreshPolicyTest) is: after a
         // successful fetch the entries for this instance are exactly the fetched
-        // set plus the user's own isCustom entries. Everything else is dropped
+        // set. Everything else, including custom entries, is dropped
         // NOW, overrides and all — that is what "整表替换" means.
         //
         // Two upstream special cases are deliberately gone:
@@ -1314,7 +1314,6 @@ class ProviderRepository(private val context: Context) {
         //     would leave stale ids behind. Vendors that hide ASR/TTS voices
         //     from /v1/models lose those seeds on refresh; the template still
         //     shapes any voice model the provider DOES list.
-        val remainingCustom = existing.filter { it.isCustom && it.baseModel.id !in refreshedModelIds }
         val policyPlan = ModelRefreshPolicy.plan(
             existing = existing.map {
                 ModelRefreshPolicy.EntryRef(
@@ -1329,9 +1328,8 @@ class ProviderRepository(private val context: Context) {
         android.util.Log.i(
             "ProviderRepo",
             "[ModelList] replaceEntries REPLACE instanceId=$instanceId fetched=${refreshedModelIds.size} " +
-                "before=${existing.size} after=${newEntries.size + remainingCustom.size} " +
-                "dropped=${dropped.size}${if (dropped.isEmpty()) "" else " (${dropped.map { it.baseModel.id }.take(10)})"} " +
-                "keptCustom=${remainingCustom.size}",
+                "before=${existing.size} after=${newEntries.size} " +
+                "dropped=${dropped.size}${if (dropped.isEmpty()) "" else " (${dropped.map { it.baseModel.id }.take(10)})"}",
         )
 
         val entriesToRemove = config.modelEntries.filter { it.providerInstanceId == instanceId }
@@ -1352,9 +1350,8 @@ class ProviderRepository(private val context: Context) {
             "[Restore][DIAG] replaceEntries post-removeAll instanceId=$instanceId remaining=$remainingAfterRemove (expected 0)",
         )
         config.modelEntries.addAll(newEntries)
-        config.modelEntries.addAll(remainingCustom)
         // [DIAG-restore] Final state for this provider after addAll(newEntries)
-        // + addAll(remainingCustom) — the ground truth for whether a duplicate
+        // — the ground truth for whether a duplicate
         // now exists. (Upstream also added preservedVoice here; the replace
         // policy above dropped that list, see [YF-model-refresh].)
         val finalForInstance = config.modelEntries.filter { it.providerInstanceId == instanceId }
