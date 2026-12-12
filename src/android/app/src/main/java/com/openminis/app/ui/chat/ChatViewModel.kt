@@ -6258,6 +6258,10 @@ class ChatViewModel(
             // no-op when no rows match.
             skillRepository?.renameSessionOverrides(fromDraft = sessionId, toReal = session.id)
             mcpRepository?.renameSessionOverrides(fromDraft = sessionId, toReal = session.id)
+            // [YF-session-plugins] Same draft→real hop for per-session plugin
+            // toggles, so a plugin switched off on the draft sheet stays off
+            // once the chat is persisted under its real id.
+            com.openminis.app.skills.PluginSessionStore.renameSessionOverrides(context, fromDraft = sessionId, toReal = session.id)
             // Re-point the lazily-created BrowserTabPool if it was already
             // instantiated against the draft key (e.g. user opened the browser
             // sheet before sending a message). Without this, cookies and
@@ -16286,7 +16290,7 @@ class ChatViewModel(
         val identitySection = helperConfig?.let {
             com.openminis.app.agent.jobs.HelperRunner.identitySection(it, browserEnabled = browserToolEnabled)
         }
-            ?: com.openminis.app.agent.SystemPromptBuilder.identitySection(context)
+            ?: com.openminis.app.agent.SystemPromptBuilder.identitySection(context, activeSessionId)
         // [T-memory-toggle-gates-injection-and-tools-android] Mirror the iOS
         // gate: when memory is disabled for this session, replace the
         // "memory_write / memory_get" tool bullets and the "Memory system:"

@@ -362,7 +362,14 @@ class SkillRepository(private val context: Context) {
      * Returns null when the session has no enabled skills.
      */
     fun skillPromptFragment(sessionId: String): String? {
-        val enabled = _skills.value.filter { isEnabledForSession(it.id, sessionId) }
+        // [YF-session-plugins] A skill that belongs to a plugin the user turned
+        // OFF for this session must not be advertised to the model either — the
+        // spec's "关掉就真的不生效". Cheap when no plugin is disabled for the
+        // session (the store returns an empty set after one small DB query).
+        val blockedByPlugin = com.openminis.app.skills.PluginSessionStore.disabledSkillIdsForSession(context, sessionId)
+        val enabled = _skills.value.filter {
+            (blockedByPlugin.isEmpty() || it.id !in blockedByPlugin) && isEnabledForSession(it.id, sessionId)
+        }
         if (enabled.isEmpty()) return null
 
         val total = enabled.size

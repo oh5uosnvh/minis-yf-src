@@ -3,6 +3,7 @@ package com.openminis.app.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -68,8 +69,15 @@ fun PluginInstallScreen(
 
     LaunchedEffect(Unit) { refresh() }
 
-    SettingsScaffold(title = "插件 / 技能包", onBack = onBack) {
-        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+    // [YF-crash-fix-infinite-height] SettingsScaffold defaults to scrollable=true,
+    // which wraps its content in Column(Modifier.verticalScroll(...)). Nesting the
+    // single LazyColumn below inside that unbounded scroll column measures the
+    // LazyColumn with an infinite max height and throws
+    // "Vertically scrollable component was measured with an infinity maximum
+    // height constraints, which is disallowed." This page owns its own scrolling
+    // via the one LazyColumn, so the scaffold must not scroll: pass scrollable=false.
+    SettingsScaffold(title = "插件 / 技能包", onBack = onBack, scrollable = false) {
+        LazyColumn(modifier = Modifier.fillMaxWidth().fillMaxSize()) {
             item {
                 SettingsSection(
                     header = "从 GitHub 安装",

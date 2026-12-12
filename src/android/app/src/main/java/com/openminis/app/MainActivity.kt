@@ -604,6 +604,7 @@ class MainActivity : ComponentActivity() {
                     envVarRepository = app.envVarRepository,
                     skillRepository = app.skillRepository,
                     mcpRepository = app.mcpRepository,
+                    pluginRepository = app.pluginRepository,
                     memoryRepository = app.memoryRepository,
                     navController = navController,
                     initialDeepLink = launchDeepLink,

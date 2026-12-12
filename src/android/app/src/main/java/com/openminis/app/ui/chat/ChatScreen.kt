@@ -156,6 +156,7 @@ import androidx.compose.material.icons.outlined.Tag
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Terminal
@@ -519,6 +520,7 @@ fun ChatScreen(
     memoryRepository: MemoryRepository? = null,
     skillRepository: com.openminis.app.data.repository.SkillRepository? = null,
     mcpRepository: com.openminis.app.data.repository.MCPRepository? = null,
+    pluginRepository: com.openminis.app.data.repository.PluginRepository? = null,
     onBack: () -> Unit,
     /**
      * [T-android-tablet-split] True when this chat is rendered as the DETAIL
@@ -1015,6 +1017,8 @@ fun ChatScreen(
     var showSkillsSheet by remember { mutableStateOf(false) }
     // [T-mcp-integration-android] MCPs-in-Session sheet visibility.
     var showMcpsSheet by remember { mutableStateOf(false) }
+    // [YF-session-plugins] per-session plugin toggle sheet state.
+    var showPluginsSheet by remember { mutableStateOf(false) }
     var showTokenUsageSheet by remember { mutableStateOf(false) }
     // T185: Move-to-session sheet visibility. Hoisted to the top of
     // ChatScreen so the trigger (capsule inside the composer) and the
@@ -3507,6 +3511,17 @@ fun ChatScreen(
                                     leadingIcon = {
                                         MenuItemIcon(Icons.Outlined.Extension)
                                     },
+                                )
+                            }
+                            // [YF-session-plugins] 会话中的插件，紧贴技能下面
+                            if (pluginRepository != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.session_plugins_title)) },
+                                    onClick = {
+                                        showChatMenu = false
+                                        showPluginsSheet = true
+                                    },
+                                    leadingIcon = { MenuItemIcon(Icons.Outlined.Widgets) },
                                 )
                             }
                             // [T-mcp-integration-android] MCPs in Session, next to Skills.
@@ -8287,6 +8302,15 @@ fun ChatScreen(
             mcpRepository = mcpRepository,
             sessionId = sessionId,
             onDismiss = { showMcpsSheet = false },
+        )
+    }
+
+    // [YF-session-plugins] Plugins-in-Session sheet (per-session on/off).
+    if (showPluginsSheet && pluginRepository != null) {
+        SessionPluginsSheet(
+            sessionId = sessionId,
+            pluginRepository = pluginRepository,
+            onDismiss = { showPluginsSheet = false },
         )
     }
 

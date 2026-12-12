@@ -405,38 +405,42 @@ object SystemPromptBuilder {
      */
     private data class IdentityCache(val version: Long, val text: String)
 
-    private val identityCache = java.util.concurrent.atomic.AtomicReference<IdentityCache?>(null)
+    private val baseCache = java.util.concurrent.atomic.AtomicReference<IdentityCache?>(null)
 
-    /** Force the next [identitySection] to re-render. */
+    /** Force the next identity render to re-read the persona base. */
     fun invalidateIdentityCache() {
-        identityCache.set(null)
+        baseCache.set(null)
     }
 
-    /** Memoised Layer-1 identity: one cache slot, invalidated by persona version. */
-    fun identitySection(context: Context): String {
+    /** Memoised Layer-1 BASE (identity template + SOUL body), keyed on persona version. */
+    private fun baseIdentitySection(context: Context): String {
         val version = PersonaStore.promptVersion()
-        identityCache.get()?.let { if (it.version == version) return it.text }
-        val rendered = buildIdentitySection(context)
-        identityCache.set(IdentityCache(version, rendered))
+        baseCache.get()?.let { if (it.version == version) return it.text }
+        val rendered = SoulPromptRenderer.identitySection(SoulStore.load(context))
+        baseCache.set(IdentityCache(version, rendered))
         return rendered
     }
 
-    /** Uncached render — the path [identitySection] takes on a cache miss. */
-    fun buildIdentitySection(context: Context): String {
-        val base = SoulPromptRenderer.identitySection(SoulStore.load(context))
-        // [YF-plugin-market] Declarative Cordis prompt fragments, applied at
-        // build time so installing a plugin affects the next turn. Empty list ⇒
-        // `base` returned unchanged (no plugin, byte-identical prompt).
-        val fragments = com.openminis.app.skills.PluginInstaller.promptFragments(context).map {
-            PluginPromptRenderer.Fragment(
-                pluginId = it.pluginId,
-                personaPrefix = it.personaPrefix,
-                personaSuffix = it.personaSuffix,
-                postPrompt = it.postPrompt,
-            )
-        }
+    /**
+     * Full Layer-1 identity: the persona base plus the declarative prompt
+     * fragments of the plugins ENABLED FOR [sessionId]. With no plugin enabled
+     * for the session this is byte-identical to the persona-only base.
+     *
+     * [YF-session-plugins] The plugin composition is deliberately NOT inside the
+     * persona cache: a per-session plugin toggle must take effect on the very
+     * next turn WITHOUT bumping the persona version, so only the (persona+SOUL)
+     * base is memoised and the fragment layer is recomputed each build (a
+     * handful of tiny meta.json reads, and none at all when no plugin is
+     * installed or every plugin is disabled for the session).
+     */
+    fun identitySection(context: Context, sessionId: String? = null): String {
+        val base = baseIdentitySection(context)
+        val fragments = com.openminis.app.skills.PluginStore.promptFragmentsForSession(context, sessionId)
         return com.openminis.app.agent.PluginPromptRenderer.compose(fragments, base)
     }
+
+    /** Compat entry point (no session ⇒ every installed plugin's fragment). */
+    fun buildIdentitySection(context: Context): String = identitySection(context, null)
 
     /** Scrub contract note: the rule lives in [SoulPromptRenderer.scrubInjections]. */
 }

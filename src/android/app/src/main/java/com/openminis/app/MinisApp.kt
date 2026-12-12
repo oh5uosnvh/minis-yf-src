@@ -156,6 +156,9 @@ class MinisApp : Application(), ImageLoaderFactory {
         private set
     lateinit var mcpRepository: MCPRepository
         private set
+    // [YF-plugin-market-spec] installed-plugin store + DSH Go market facade.
+    lateinit var pluginRepository: com.openminis.app.data.repository.PluginRepository
+        private set
     lateinit var memoryRepository: MemoryRepository
         private set
     lateinit var webAppShortcutRepository: WebAppShortcutRepository
@@ -593,6 +596,7 @@ class MinisApp : Application(), ImageLoaderFactory {
             }
         )
         mcpRepository = MCPRepository(this)
+        pluginRepository = com.openminis.app.data.repository.PluginRepository(this)
         memoryRepository = MemoryRepository(java.io.File(filesDir, "minis-global/memory"))
         webAppShortcutRepository = WebAppShortcutRepository(database.webAppShortcutDao())
 
