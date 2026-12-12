@@ -2545,6 +2545,8 @@
     <string name="plugins_detail_homepage">主页</string>
     <string name="plugins_detail_license">许可证</string>
     <string name="plugins_detail_license_at_install">安装时从 npm 校验</string>
+    <string name="plugins_detail_size">大小</string>
+    <string name="plugins_detail_at_install">安装时从 npm 校验</string>
     <string name="plugins_detail_screenshots">截图</string>
     <string name="plugins_unsupported_header">本版不支持</string>
     <string name="plugins_unsupported_footer">声明式的 persona / 技能会生效；需要 Node 宿主的能力见上，绝不假装安装成功。</string>

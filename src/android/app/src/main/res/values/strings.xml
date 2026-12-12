@@ -2750,6 +2750,8 @@
     <string name="plugins_detail_homepage">Homepage</string>
     <string name="plugins_detail_license">License</string>
     <string name="plugins_detail_license_at_install">verified from npm at install</string>
+    <string name="plugins_detail_size">Size</string>
+    <string name="plugins_detail_at_install">will verify from npm at install</string>
     <string name="plugins_detail_screenshots">Screenshots</string>
     <string name="plugins_unsupported_header">Not supported in this build</string>
     <string name="plugins_unsupported_footer">Declarative persona/skills are applied; everything that needs a Node host is listed above and is never faked as installed.</string>

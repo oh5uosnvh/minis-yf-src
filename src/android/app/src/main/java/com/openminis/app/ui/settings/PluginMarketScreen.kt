@@ -417,6 +417,13 @@ private fun PluginDetailScreen(
     val policy = snapshot?.policy
     val blocked = policy?.isBlocked(plugin.name, plugin.version) == true
     val official = policy?.isOfficial(plugin.name) == true
+    // [YF-plugin-market-spec] Detail page shows the real license + unpacked size,
+    // fetched from the npm packument for the exact version. Best-effort: when the
+    // registry is unreachable it degrades to a placeholder, never crashes.
+    var npmMeta by remember(plugin.name, plugin.version) { mutableStateOf<PluginMarket.NpmMeta?>(null) }
+    LaunchedEffect(plugin.name, plugin.version) {
+        npmMeta = runCatching { PluginMarket.fetchNpmMeta(plugin.name, plugin.version) }.getOrNull()
+    }
 
     SettingsScaffold(title = plugin.title.pick(lang).ifBlank { plugin.name }, onBack = onBack, scrollable = false) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -483,7 +490,12 @@ private fun PluginDetailScreen(
                     if (!plugin.homepage.isNullOrBlank()) {
                         DetailLine(stringResource(R.string.plugins_detail_homepage), plugin.homepage!!, onTap = { openExternalUrl(context, plugin.homepage!!) })
                     }
-                    DetailLine(stringResource(R.string.plugins_detail_license), stringResource(R.string.plugins_detail_license_at_install))
+                    val licenseText = npmMeta?.license?.takeIf { it.isNotBlank() }
+                        ?: stringResource(R.string.plugins_detail_license_at_install)
+                    DetailLine(stringResource(R.string.plugins_detail_license), licenseText)
+                    val sizeFallback = stringResource(R.string.plugins_detail_at_install)
+                    val sizeText = npmMeta?.let { m -> if (m.unpackedSize > 0) humanBytes(m.unpackedSize) else sizeFallback } ?: sizeFallback
+                    DetailLine(stringResource(R.string.plugins_detail_size), sizeText)
                     if (plugin.screenshots.isNotEmpty()) {
                         DetailLine(stringResource(R.string.plugins_detail_screenshots), "${plugin.screenshots.size}")
                     }
@@ -567,4 +579,17 @@ private fun Badge(text: String, color: androidx.compose.ui.graphics.Color) {
             .background(color.copy(alpha = 0.12f))
             .padding(horizontal = 5.dp, vertical = 1.dp),
     )
+}
+
+/** Bytes → "1.6 MB" style, for the detail page's unpacked size row. */
+private fun humanBytes(bytes: Long): String {
+    if (bytes <= 0) return "0 B"
+    val units = arrayOf("B", "KB", "MB", "GB")
+    var v = bytes.toDouble()
+    var i = 0
+    while (v >= 1024 && i < units.lastIndex) {
+        v /= 1024
+        i++
+    }
+    return if (i == 0) "$bytes B" else String.format("%.1f %s", v, units[i])
 }
