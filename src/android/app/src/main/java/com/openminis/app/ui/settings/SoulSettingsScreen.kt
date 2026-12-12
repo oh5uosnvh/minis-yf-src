@@ -187,6 +187,24 @@ private fun SoulEditorScreen(
                 SoulMDParser.parse(SoulStore.DEFAULT_CONTENT)
             }
         }
+        name = parsed.metadata.name
+        preservedEmoji = parsed.metadata.emoji
+        icon = parsed.metadata.icon
+        style = parsed.metadata.style
+        lang = parsed.metadata.lang
+        body = parsed.body
+        baseline = SoulFile(
+            metadata = SoulMetadata(
+                name = parsed.metadata.name.ifBlank { SoulMetadata.DEFAULT.name },
+                emoji = parsed.metadata.emoji.ifBlank { SoulMetadata.DEFAULT.emoji },
+                icon = parsed.metadata.icon,
+                style = parsed.metadata.style,
+                lang = parsed.metadata.lang.ifBlank { SoulMetadata.DEFAULT.lang },
+            ),
+            body = parsed.body,
+        )
+        loaded = true
+    }
 
     // Language-aware length check used by both the editor counter and the
     // Save button's enabled state. See [SoulStore.isOverLimit] for the rule.
