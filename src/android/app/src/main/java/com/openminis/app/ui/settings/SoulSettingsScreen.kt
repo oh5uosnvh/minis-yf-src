@@ -66,6 +66,13 @@ import com.openminis.app.ui.components.MinisButton
 import com.openminis.app.ui.components.MinisOutlinedButton
 import com.openminis.app.ui.components.MinisTextButton
 import com.openminis.app.ui.components.safeLaunchPicker
+import com.openminis.app.agent.Persona
+import com.openminis.app.agent.PersonaCore
+import com.openminis.app.agent.PersonaSet
+import com.openminis.app.agent.PersonaStore
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Delete
 import com.openminis.app.agent.SoulBodyLimitCheck
 import com.openminis.app.agent.SoulIcon
 import com.openminis.app.agent.SoulFile
@@ -93,7 +100,12 @@ import kotlinx.coroutines.withContext
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SoulSettingsScreen(onBack: () -> Unit) {
+private fun SoulEditorScreen(
+    personaId: String,
+    isNew: Boolean,
+    onDone: () -> Unit,
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -164,35 +176,17 @@ fun SoulSettingsScreen(onBack: () -> Unit) {
     // shouldn't crash.
     LaunchedEffect(Unit) {
         val parsed = withContext(Dispatchers.IO) {
-            SoulStore.ensureExists(context)
-            SoulStore.load(context) ?: SoulMDParser.parse(SoulStore.DEFAULT_CONTENT)
+            // [YF-personas] Edit ONE persona, not "the" SOUL.md. A builtin's
+            // body comes from its verified asset; an edit is stored as an
+            // override in personas.json and never rewrites the asset.
+            val set = PersonaStore.load(context)
+            val persona = set.byId(personaId)
+            if (persona != null) {
+                PersonaStore.soulOf(context, persona)
+            } else {
+                SoulMDParser.parse(SoulStore.DEFAULT_CONTENT)
+            }
         }
-        name = parsed.metadata.name
-        preservedEmoji = parsed.metadata.emoji
-        icon = parsed.metadata.icon
-        style = parsed.metadata.style
-        lang = parsed.metadata.lang
-        body = parsed.body
-        // [T-android-soul-save-in-appbar] Snapshot what disk holds, so the
-        // dirty check starts from the loaded state rather than from the
-        // pre-load defaults (which would read as "changed" immediately).
-        //
-        // Rebuilt through the same normalisation Save applies (ifBlank
-        // fallbacks) rather than stored raw: a file whose `lang` is empty on
-        // disk would otherwise compare unequal to the field state the instant
-        // it loaded, and the screen would open already dirty.
-        baseline = SoulFile(
-            metadata = SoulMetadata(
-                name = parsed.metadata.name.ifBlank { SoulMetadata.DEFAULT.name },
-                emoji = parsed.metadata.emoji.ifBlank { SoulMetadata.DEFAULT.emoji },
-                icon = parsed.metadata.icon,
-                style = parsed.metadata.style,
-                lang = parsed.metadata.lang.ifBlank { SoulMetadata.DEFAULT.lang },
-            ),
-            body = parsed.body,
-        )
-        loaded = true
-    }
 
     // Language-aware length check used by both the editor counter and the
     // Save button's enabled state. See [SoulStore.isOverLimit] for the rule.
@@ -214,8 +208,26 @@ fun SoulSettingsScreen(onBack: () -> Unit) {
     val save: () -> Unit = {
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { SoulStore.save(context, currentFile) }
-                onBack()
+                withContext(Dispatchers.IO) {
+                    val persona = Persona(
+                        id = personaId,
+                        name = currentFile.metadata.name,
+                        body = currentFile.body,
+                        icon = currentFile.metadata.icon,
+                        style = currentFile.metadata.style,
+                        lang = currentFile.metadata.lang,
+                        // A builtin stays builtin through an edit: the change is
+                        // an override in personas.json, the asset is untouched,
+                        // and the row keeps its "cannot delete" rule.
+                        builtin = PersonaStore.BUILTINS.any { it.id == personaId },
+                    )
+                    PersonaStore.upsert(context, persona)
+                    // A brand-new persona becomes the live one: the user created
+                    // it to use it, and the switch is what materialises SOUL.md
+                    // so the very next turn sees the body.
+                    if (isNew) PersonaStore.setActive(context, persona.id)
+                }
+                onDone()
             } catch (t: Throwable) {
                 saveError = t.message ?: "save failed"
             }
@@ -373,28 +385,13 @@ fun SoulSettingsScreen(onBack: () -> Unit) {
                     minHeight = 240.dp,
                 )
                 Spacer(Modifier.height(6.dp))
-                val isOverLimit = bodyLimitCheck.isOverLimit
-                val warnColor: Color =
-                    if (isOverLimit) Color(0xFFFF3B30)
-                    else MaterialTheme.colorScheme.onSurfaceVariant
-                val indicatorText: String = when (val c = bodyLimitCheck) {
-                    is SoulBodyLimitCheck.Ok -> {
-                        // Show the unit that matches whichever rule the
-                        // current body is being measured against — mirrors
-                        // iOS soulBodyCountText.
-                        soulBodyCountTextAndroid(body)
-                    }
-                    is SoulBodyLimitCheck.OverLimitChinese -> stringResource(
-                        R.string.soul_over_limit_chinese, c.chars, c.cap, SoulStore.ENGLISH_WORD_LIMIT,
-                    )
-                    is SoulBodyLimitCheck.OverLimitEnglish -> stringResource(
-                        R.string.soul_over_limit_english, c.words, c.cap, SoulStore.CHINESE_CHAR_LIMIT,
-                    )
-                }
+                // [YF] No length limit: the counter reports size only. The
+                // red "over limit" state and both caps are gone, which is what
+                // makes the Save button stay enabled for any body length.
                 Text(
-                    text = indicatorText,
+                    text = soulBodyCountTextAndroid(body),
                     fontSize = 12.sp,
-                    color = warnColor,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -712,10 +709,12 @@ private fun soulBodyCountTextAndroid(body: String): String {
     val ratio = if (total > 0) cjk.toDouble() / total else 0.0
     return if (ratio > SoulStore.CJK_RATIO_THRESHOLD) {
         val chars = trimmed.codePointCount(0, trimmed.length)
-        stringResource(R.string.soul_count_chars, chars, SoulStore.CHINESE_CHAR_LIMIT)
+        // [YF] Size only — SoulStore.CHINESE_CHAR_LIMIT is Int.MAX_VALUE in this
+        // fork, so printing "%1$d / %2$d" would render "41886 / 2147483647".
+        stringResource(R.string.soul_count_chars_only, chars)
     } else {
         val words = trimmed.split(Regex("\\s+")).count { it.isNotEmpty() }
-        stringResource(R.string.soul_count_words, words, SoulStore.ENGLISH_WORD_LIMIT)
+        stringResource(R.string.soul_count_words_only, words)
     }
 }
 
@@ -772,4 +771,270 @@ private fun LangPicker(lang: String, onLangChange: (String) -> Unit) {
         }
     }
     expanded // suppress unused-var warning
+}
+
+// ---------------------------------------------------------------------------
+// [YF-personas] Persona list — the new entry point for Settings → Soul.
+//
+// Upstream's screen edited the one and only SOUL.md. This fork shows the
+// registry instead: builtins first (御风 / 小麻酱 / 梨子), then the user's own,
+// with the live one ticked. Tapping a row switches immediately (the body is
+// materialised onto SOUL.md, so the NEXT turn uses it — no restart, no
+// re-save); the pencil opens the existing editor for that persona; "新建人格"
+// opens the same editor with a fresh id.
+// ---------------------------------------------------------------------------
+
+private const val NEW_PERSONA_PREFIX = "persona-"
+
+@Composable
+fun SoulSettingsScreen(onBack: () -> Unit) {
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var generation by remember { mutableStateOf(0) }
+
+    val editing = editingId
+    if (editing == null) {
+        PersonaListScreen(
+            generation = generation,
+            onBack = onBack,
+            onEdit = { id -> editingId = id },
+            onNew = {
+                val seed = System.currentTimeMillis().toString(36)
+                editingId = "$NEW_PERSONA_PREFIX$seed"
+            },
+        )
+    } else {
+        SoulEditorScreen(
+            personaId = editing,
+            isNew = editing.startsWith(NEW_PERSONA_PREFIX) &&
+                !PersonaStore.BUILTINS.any { it.id == editing },
+            onDone = { generation += 1; editingId = null },
+            onBack = { editingId = null },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PersonaListScreen(
+    generation: Int,
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    onNew: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var set by remember { mutableStateOf<PersonaSet?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var menuFor by remember { mutableStateOf<String?>(null) }
+    var reload by remember { mutableStateOf(generation) }
+
+    LaunchedEffect(reload) {
+        // force = true: another surface (minis-config, the editor) may have
+        // rewritten the registry since this screen was composed.
+        set = withContext(Dispatchers.IO) { PersonaStore.load(context, force = true) }
+    }
+
+    SettingsScaffold(
+        title = "人格",
+        onBack = onBack,
+        actions = {
+            MinisTextButton(onClick = onNew) { Text("新建人格") }
+        },
+    ) {
+        val current = set
+        if (current == null) {
+            SettingsSection { Text("读取中…", modifier = Modifier.padding(16.dp)) }
+        } else {
+            SettingsSection(
+                header = "内置人格",
+                footer = "内置人格不可删除，但可以编辑（改动存在本地，不改安装包里的原文）或复制成自己的。",
+            ) {
+                PersonaCore.ordered(current).filter { it.builtin }.forEach { persona ->
+                    PersonaRow(
+                        persona = persona,
+                        isActive = current.active == persona.id,
+                        allIds = current.items.map { it.id }.toSet(),
+                        isBuiltin = true,
+                        menuExpanded = menuFor == persona.id,
+                        onMenuChange = { open -> menuFor = if (open) persona.id else null },
+                        onClick = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { PersonaStore.setActive(context, persona.id) }
+                                reload += 1
+                            }
+                        },
+                        onEdit = { onEdit(persona.id) },
+                        onCopy = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    val id = PersonaCore.newId(
+                                        persona.name + " 副本",
+                                        existing = current.items.map { it.id }.toSet(),
+                                        fallbackSeed = System.currentTimeMillis().toString(36),
+                                    )
+                                    PersonaCore.duplicate(current, persona.id, id, persona.name + " 副本")
+                                        ?.let { PersonaStore.saveSet(context, it) }
+                                }
+                                reload += 1
+                                notice = "已复制 ${persona.name}"
+                            }
+                            menuFor = null
+                        },
+                        onDelete = null,
+                    )
+                }
+            }
+
+            SettingsSection(header = "我的人格") {
+                val mine = current.items.filter { !it.builtin }
+                if (mine.isEmpty()) {
+                    Text(
+                        "还没有自建人格。点右上角「新建人格」，或复制一份内置的来改。",
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+                mine.forEach { persona ->
+                    PersonaRow(
+                        persona = persona,
+                        isActive = current.active == persona.id,
+                        allIds = current.items.map { it.id }.toSet(),
+                        isBuiltin = false,
+                        menuExpanded = menuFor == persona.id,
+                        onMenuChange = { open -> menuFor = if (open) persona.id else null },
+                        onClick = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) { PersonaStore.setActive(context, persona.id) }
+                                reload += 1
+                            }
+                        },
+                        onEdit = { onEdit(persona.id) },
+                        onCopy = {
+                            scope.launch {
+                                withContext(Dispatchers.IO) {
+                                    val id = PersonaCore.newId(
+                                        persona.name + " 副本",
+                                        existing = current.items.map { it.id }.toSet(),
+                                        fallbackSeed = System.currentTimeMillis().toString(36),
+                                    )
+                                    PersonaCore.duplicate(current, persona.id, id, persona.name + " 副本")
+                                        ?.let { PersonaStore.saveSet(context, it) }
+                                }
+                                reload += 1
+                                notice = "已复制 ${persona.name}"
+                            }
+                            menuFor = null
+                        },
+                        onDelete = {
+                            scope.launch {
+                                val result = withContext(Dispatchers.IO) { PersonaStore.delete(context, persona.id) }
+                                notice = when (result) {
+                                    is PersonaCore.DeleteResult.Deleted -> "已删除 ${persona.name}"
+                                    PersonaCore.DeleteResult.RefusedBuiltin -> "内置人格不能删除"
+                                    PersonaCore.DeleteResult.NotFound -> "没找到 ${persona.name}"
+                                }
+                                reload += 1
+                            }
+                            menuFor = null
+                        },
+                    )
+                }
+            }
+
+            if (notice != null) {
+                SettingsSection {
+                    Text(
+                        notice!!,
+                        fontSize = 13.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PersonaRow(
+    persona: Persona,
+    isActive: Boolean,
+    allIds: Set<String>,
+    isBuiltin: Boolean,
+    menuExpanded: Boolean,
+    onMenuChange: (Boolean) -> Unit,
+    onClick: () -> Unit,
+    onEdit: () -> Unit,
+    onCopy: () -> Unit,
+    onDelete: (() -> Unit)?,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            SoulIconGlyph(icon = persona.icon, sizeDp = 26.dp, emojiSp = 20.sp)
+        }
+        Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(
+                text = persona.name,
+                fontSize = 16.sp,
+                fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val subtitle = when {
+                isActive -> "当前使用"
+                persona.style.isNotBlank() -> persona.style
+                isBuiltin -> "内置"
+                else -> "自建"
+            }
+            Text(
+                text = subtitle,
+                fontSize = 12.sp,
+                color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (isActive) {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = "当前人格",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+        Box {
+            MinisTextButton(onClick = { onMenuChange(true) }) { Text("…") }
+            DropdownMenu(expanded = menuExpanded, onDismissRequest = { onMenuChange(false) }) {
+                DropdownMenuItem(
+                    text = { Text("编辑") },
+                    onClick = { onMenuChange(false); onEdit() },
+                )
+                DropdownMenuItem(
+                    text = { Text("复制一份") },
+                    onClick = onCopy,
+                )
+                if (onDelete != null) {
+                    DropdownMenuItem(
+                        text = { Text("删除") },
+                        onClick = onDelete,
+                    )
+                }
+            }
+        }
+    }
 }

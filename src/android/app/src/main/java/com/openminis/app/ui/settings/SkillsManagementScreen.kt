@@ -128,6 +128,18 @@ fun SkillsManagementScreen(
     var searchQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
 
+    // [YF-plugin-market] Whole-repo installer + uninstaller. Rendered as a
+    // sibling screen rather than a sheet because its result panel (判型 / 生效项 /
+    // 本版不支持) is long enough to need its own scroll.
+    var showPluginInstall by remember { mutableStateOf(false) }
+    if (showPluginInstall) {
+        PluginInstallScreen(
+            skillRepository = skillRepository,
+            onBack = { showPluginInstall = false },
+        )
+        return
+    }
+
     // Sort preference — persisted like the file browser's (SharedPreferences,
     // default name ascending). Mirrors iOS skillsList.sortKey/sortAscending.
     val sortPrefs = remember {
@@ -163,6 +175,9 @@ fun SkillsManagementScreen(
         // T75-part1 already moved Add off the FAB onto the top-bar action
         // slot; kept here for visual continuity with the rest of Settings.
         actions = {
+            androidx.compose.material3.TextButton(onClick = { showPluginInstall = true }) {
+                Text("插件")
+            }
             // Sort menu — same structure as the file browser's MoreMenu
             // (sort-key items with check marks, divider, direction toggle).
             Box {

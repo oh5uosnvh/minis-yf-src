@@ -1293,87 +1293,46 @@ class ProviderRepository(private val context: Context) {
             )
         }
 
-        // Keep custom entries that weren't in the refreshed list
+        // [YF-model-refresh] REPLACE, don't merge.
+        //
+        // Upstream kept catalog entries the provider did not list this time,
+        // stamped `absentSince` and only deleted them once the absence outlived
+        // MODEL_ABSENCE_GRACE_MS (24h). Practical effect: "Refresh" never
+        // removed anything within a day, so the picker only ever grew and a
+        // model deleted upstream stayed visible — the exact complaint this fork
+        // was built to fix.
+        //
+        // The policy (unit-tested in ModelRefreshPolicyTest) is: after a
+        // successful fetch the entries for this instance are exactly the fetched
+        // set plus the user's own isCustom entries. Everything else is dropped
+        // NOW, overrides and all — that is what "整表替换" means.
+        //
+        // Two upstream special cases are deliberately gone:
+        //   - the absence grace window (keptAbsent) — it IS the merge bug;
+        //   - voice-template seeds not present in the answer (preservedVoice) —
+        //     they are provider-supplied rows like any other, so keeping them
+        //     would leave stale ids behind. Vendors that hide ASR/TTS voices
+        //     from /v1/models lose those seeds on refresh; the template still
+        //     shapes any voice model the provider DOES list.
         val remainingCustom = existing.filter { it.isCustom && it.baseModel.id !in refreshedModelIds }
-        if (remainingCustom.isNotEmpty()) {
-            // [DIAG-restore] "preserve part of the old records" branch #1: custom
-            // entries not present in the refreshed list are kept as-is.
-            android.util.Log.i(
-                "ProviderRepo",
-                "[Restore][DIAG] replaceEntries remainingCustom BRANCH HIT instanceId=$instanceId count=${remainingCustom.size}: " +
-                    remainingCustom.joinToString { e -> "(baseModel.id=${e.baseModel.id}, uuid=${e.id})" },
-            )
-        }
-
-        // [T-android-provider-voice] Preserve voice-template SEED entries the
-        // /models list didn't return. Vendors like MiMo never expose their
-        // ASR/TTS voices via /v1/models, so without this every refresh wipes
-        // the seeds (iOS regression cffbec0e: MiMo launch model count 15→11).
-        // Only genuine template members are protected — never stray audio
-        // entries. Mirrors iOS replaceEntries preservedVoice.
-        val preservedVoice = existing.filter { e ->
-            !e.isCustom &&
-                e.baseModel.id !in refreshedModelIds &&
-                e.baseModel.id in templateVoiceModelById
-        }
-        if (preservedVoice.isNotEmpty()) {
-            // [DIAG-restore] "preserve part of the old records" branch #2:
-            // voice-template seed entries not returned by /models.
-            android.util.Log.i(
-                "ProviderRepo",
-                "[Restore][DIAG] replaceEntries preservedVoice BRANCH HIT instanceId=$instanceId count=${preservedVoice.size}: " +
-                    preservedVoice.joinToString { e -> "(baseModel.id=${e.baseModel.id}, uuid=${e.id})" },
-            )
-        }
-
-        // [T-android-model-absence-grace] Catalog entries the provider did NOT
-        // list this time are KEPT, marked unavailable, and only deleted once the
-        // absence has outlived MODEL_ABSENCE_GRACE_MS. Mirrors iOS
-        // replaceEntries (T-model-absence-grace).
-        //
-        // Previously they were deleted on the spot, which conflated two
-        // different facts: "this response did not mention the model" and "this
-        // model is gone". Relay/aggregator endpoints drop a model from
-        // /v1/models transiently and list it again minutes later — and the
-        // deletion took the user's overrides with it, permanently.
-        //
-        // isCustom entries (remainingCustom) and voice-template seeds
-        // (preservedVoice) already had their own protection; this extends the
-        // same courtesy to ordinary provider-supplied entries, which is where
-        // user overrides actually live. Excludes both of those sets so an entry
-        // is never added twice.
-        val nowMs = System.currentTimeMillis()
-        val absentCatalog = existing.filter { e ->
-            !e.isCustom &&
-                e.baseModel.id !in refreshedModelIds &&
-                e.baseModel.id !in templateVoiceModelById
-        }
-        val keptAbsent = mutableListOf<ModelEntry>()
-        val expiredAbsent = mutableListOf<ModelEntry>()
-        for (entry in absentCatalog) {
-            val since = entry.absentSince ?: nowMs
-            if (nowMs - since > MODEL_ABSENCE_GRACE_MS) {
-                expiredAbsent.add(entry)
-            } else {
-                // First miss stamps the clock; later misses keep it, so the
-                // window measures real elapsed absence rather than restarting.
-                keptAbsent.add(entry.copy(absentSince = since))
-            }
-        }
-        if (keptAbsent.isNotEmpty()) {
-            android.util.Log.i(
-                "ProviderRepo",
-                "[ModelList] replaceEntries kept ${keptAbsent.size} unlisted catalog entr(ies) within the " +
-                    "${MODEL_ABSENCE_GRACE_MS / 3_600_000}h grace window: ${keptAbsent.map { it.baseModel.id }.take(10)}",
-            )
-        }
-        if (expiredAbsent.isNotEmpty()) {
-            android.util.Log.i(
-                "ProviderRepo",
-                "[ModelList] replaceEntries dropped ${expiredAbsent.size} catalog entr(ies) absent beyond the " +
-                    "grace window: ${expiredAbsent.map { it.baseModel.id }.take(10)}",
-            )
-        }
+        val policyPlan = ModelRefreshPolicy.plan(
+            existing = existing.map {
+                ModelRefreshPolicy.EntryRef(
+                    modelId = it.baseModel.id,
+                    isCustom = it.isCustom,
+                    absentSince = it.absentSince,
+                )
+            },
+            fetchedIds = refreshedModelIds,
+        )
+        val dropped = existing.filter { e -> policyPlan.drop.any { it.modelId == e.baseModel.id && it.isCustom == e.isCustom } }
+        android.util.Log.i(
+            "ProviderRepo",
+            "[ModelList] replaceEntries REPLACE instanceId=$instanceId fetched=${refreshedModelIds.size} " +
+                "before=${existing.size} after=${newEntries.size + remainingCustom.size} " +
+                "dropped=${dropped.size}${if (dropped.isEmpty()) "" else " (${dropped.map { it.baseModel.id }.take(10)})"} " +
+                "keptCustom=${remainingCustom.size}",
+        )
 
         val entriesToRemove = config.modelEntries.filter { it.providerInstanceId == instanceId }
         // [DIAG-restore] Exactly what removeAll below is about to delete —
@@ -1394,14 +1353,10 @@ class ProviderRepository(private val context: Context) {
         )
         config.modelEntries.addAll(newEntries)
         config.modelEntries.addAll(remainingCustom)
-        config.modelEntries.addAll(keptAbsent)
-        if (preservedVoice.isNotEmpty()) {
-            config.modelEntries.addAll(preservedVoice)
-            android.util.Log.i("ProviderRepo", "[ModelList] replaceEntries preserved ${preservedVoice.size} voice-template seed entries: ${preservedVoice.map { it.baseModel.id }.take(10)}")
-        }
         // [DIAG-restore] Final state for this provider after addAll(newEntries)
-        // + addAll(remainingCustom) + addAll(preservedVoice) — the ground truth
-        // for whether a duplicate now exists.
+        // + addAll(remainingCustom) — the ground truth for whether a duplicate
+        // now exists. (Upstream also added preservedVoice here; the replace
+        // policy above dropped that list, see [YF-model-refresh].)
         val finalForInstance = config.modelEntries.filter { it.providerInstanceId == instanceId }
         android.util.Log.i(
             "ProviderRepo",

@@ -235,6 +235,21 @@ class SkillRepository(private val context: Context) {
         runCatching { installBundledSkills() }.onFailure {
             Log.e(TAG, "installBundledSkills failed — continuing: ${it.message}", it)
         }
+        // [YF-bundled-skills] The 418-skill library from assets. Off the main
+        // thread: first launch extracts + hashes 1035 files (~6 MB), later
+        // launches only read the marker and return. The rescan is requested
+        // through the normal worker so the list appears without a restart.
+        backgroundScope.launch {
+            val report = com.openminis.app.skills.BundledSkillsInstaller.install(context)
+            if (report == null) {
+                Log.e(
+                    TAG,
+                    "bundled skills install failed: ${com.openminis.app.skills.BundledSkillsInstaller.lastError}",
+                )
+            } else if (report.ran || _skills.value.isEmpty()) {
+                requestReload("bundled-skills", force = true)
+            }
+        }
         startReloadWorker()
     }
 

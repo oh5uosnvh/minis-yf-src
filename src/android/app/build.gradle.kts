@@ -33,11 +33,15 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.openminis.app"
+        // [YF] Distinct package id so this fork coexists with the official
+        // 1.16 build (A/B comparison without uninstalling either).
+        applicationId = "com.openminis.app.yf"
         minSdk = 26
         targetSdk = 35
-        versionCode = 37
-        versionName = "1.15"
+        // [YF] 38 / "1.15-yf" — above the public 1.15 (37), below nothing:
+        // the point is a distinct, identifiable fork build, not a downgrade.
+        versionCode = 38
+        versionName = "1.15-yf"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -85,6 +89,23 @@ android {
         }
     }
 
+    // [YF] Release signing for CI. The workflow generates a keystore with
+    // keytool and passes the path + passwords as environment variables; they are
+    // never written into this file, the repo, or the build log. With no
+    // YF_KEYSTORE_PATH set (local build) release falls back to the debug key,
+    // which is what upstream 1.15 does anyway.
+    signingConfigs {
+        create("yf") {
+            val ksPath = System.getenv("YF_KEYSTORE_PATH")
+            if (!ksPath.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("YF_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("YF_KEY_ALIAS") ?: "minisyf"
+                keyPassword = System.getenv("YF_KEY_PASSWORD") ?: System.getenv("YF_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             buildConfigField("boolean", "DEV_TOOLS", "true")
@@ -126,7 +147,11 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (!System.getenv("YF_KEYSTORE_PATH").isNullOrBlank()) {
+                signingConfigs.getByName("yf")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
