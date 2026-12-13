@@ -174,6 +174,8 @@ object OpenAIModelsApi {
         forceRefresh: Boolean = false,
         customUserAgent: String? = null,
         netTag: String? = null,
+        fullCatalog: Boolean = false,
+        nativeType: com.openminis.app.data.model.ProviderType? = null,
     ): FetchResult = withContext(Dispatchers.IO) {
         val isCustomBase = baseURL != null && !isOfficialOpenAI(baseURL)
         // For third-party endpoints (vLLM, Ollama, etc.), return empty on failure
@@ -189,7 +191,16 @@ object OpenAIModelsApi {
         val url = buildURL(baseURL)
         val request = Request.Builder()
             .url(url)
-            .header("Authorization", "Bearer $apiKey")
+            .apply {
+                when (nativeType) {
+                    com.openminis.app.data.model.ProviderType.anthropic -> {
+                        header("anthropic-version", "2023-06-01")
+                        header("x-api-key", apiKey)
+                    }
+                    com.openminis.app.data.model.ProviderType.gemini -> header("x-goog-api-key", apiKey)
+                    else -> header("Authorization", "Bearer $apiKey")
+                }
+            }
             // [T-provider-custom-user-agent] models-list UA override.
             .applyUserAgentOverride(customUserAgent)
             .build()
@@ -214,14 +225,20 @@ object OpenAIModelsApi {
                 // An entry may be an object or a bare id string; the id may sit
                 // under `id`, `model`, `model_id` or `name` (gateways differ).
                 val raw = data.opt(i)
-                val obj = raw as? JSONObject ?: JSONObject().put("id", raw?.toString() ?: "")
-                val id = listOf("id", "model", "model_id", "name")
-                    .firstNotNullOfOrNull { k -> obj.optString(k, "").trim().takeIf { it.isNotEmpty() } }
+                val obj = when (raw) {
+                    is JSONObject -> raw
+                    is String -> JSONObject().put("id", raw)
+                    else -> continue
+                }
+                val rawId = listOf("id", "model", "model_id", "name")
+                    .firstNotNullOfOrNull { k -> (obj.opt(k) as? String)?.trim()?.takeIf { it.isNotEmpty() } }
                     ?: continue
+                val id = if (nativeType == com.openminis.app.data.model.ProviderType.gemini) rawId.removePrefix("models/") else rawId
+                if (id.isBlank()) continue
 
                 // Only filter by chat prefixes for official OpenAI endpoints;
                 // custom endpoints (vLLM, Ollama) may serve any model ID.
-                if (!isCustomBase) {
+                if (!fullCatalog && !isCustomBase) {
                     if (!chatPrefixes.any { id.startsWith(it) }) continue
                     if (excludeSuffixes.any { id.contains(it) }) continue
                     if (id.contains(":ft-")) continue

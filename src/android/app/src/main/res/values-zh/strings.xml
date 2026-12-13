@@ -1055,7 +1055,10 @@
     <string name="provider_refresh_result_kept">刷新失败：%1$s。已保留当前列表。</string>
     <string name="provider_refresh_result_builtin">无法获取服务商的模型列表（%1$s），已补上 Minis 内置的 %2$d 个模型。</string>
     <string name="provider_refresh_result_fallback">服务商的模型列表不可用（%1$s），已改用公开目录：%2$d 个模型。</string>
-    <string name="provider_detail_add_custom_model">添加自定义模型</string>
+    <string name="provider_detail_add_custom_model">添加模型</string>
+    <string name="provider_detail_fetch_models">获取模型</string>
+    <string name="provider_fetch_failed">获取失败或未返回模型，原列表保持不变。</string>
+    <string name="provider_fetch_replace">已选 %1$d 个模型。点完成将替换整个列表，未勾选的模型会被移除。</string>
     <string name="provider_detail_delete_provider">删除 AI 服务商</string>
     <string name="provider_detail_delete_model">Delete Model</string>
     <string name="provider_detail_hide_model">隐藏模型</string>

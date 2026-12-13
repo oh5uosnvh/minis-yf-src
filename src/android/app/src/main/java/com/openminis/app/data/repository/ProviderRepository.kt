@@ -1199,6 +1199,26 @@ class ProviderRepository(private val context: Context) {
         return instance.isEnabled
     }
 
+    /** Live preview only. Never commit a cached or built-in fallback as a user selection. */
+    suspend fun fetchModelChoices(instance: ProviderInstance): List<LLMModel> {
+        val key = loadApiKey(instance.id).orEmpty()
+        if (key.isBlank() && !instance.allowsEmptyAPIKey) return emptyList()
+        if (instance.effectiveBaseURL == null && instance.providerType in setOf(
+                ProviderType.unsupported, ProviderType.antigravity, ProviderType.githubCopilot,
+            )) return emptyList()
+        val result = OpenAIModelsApi.fetchModelsDetailed(
+            key, modelsDevBaseURL(instance), forceRefresh = true,
+            customUserAgent = instance.customUserAgent,
+            netTag = com.openminis.app.network.NetworkRuntime.providerTag(instance.id),
+            fullCatalog = true,
+            nativeType = instance.providerType.takeIf {
+                instance.effectiveBaseURL == null &&
+                    instance.credentialType == com.openminis.app.data.model.ProviderCredential.apiKey
+            },
+        )
+        return if (result.error == null) result.models else emptyList()
+    }
+
     fun replaceEntries(instanceId: String, models: List<LLMModel>) = synchronized(configLock) {
         ensureConfigLoaded()
         // Hot path for concurrent autoRefreshModels coroutines (one per

@@ -1155,7 +1155,10 @@
     <string name="provider_refresh_result_kept">Couldn\'t refresh: %1$s. The current list was kept.</string>
     <string name="provider_refresh_result_builtin">Couldn\'t get the provider\'s list (%1$s). Added %2$d models built into Minis.</string>
     <string name="provider_refresh_result_fallback">The provider\'s list was unavailable (%1$s); used the public catalog: %2$d models.</string>
-    <string name="provider_detail_add_custom_model">Add Custom Model</string>
+    <string name="provider_detail_add_custom_model">Add Model</string>
+    <string name="provider_detail_fetch_models">Fetch Models</string>
+    <string name="provider_fetch_failed">No models returned or request failed. Your list is unchanged.</string>
+    <string name="provider_fetch_replace">Done replaces the entire list with the %1$d selected models.</string>
     <string name="provider_detail_delete_provider">Delete Provider</string>
     <string name="provider_detail_delete_model">Delete Model</string>
     <string name="provider_detail_hide_model">Hide Model</string>

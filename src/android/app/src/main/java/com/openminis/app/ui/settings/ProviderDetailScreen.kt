@@ -174,6 +174,10 @@ fun ProviderDetailScreen(
     val (visibleEntries, hiddenEntries) = entries.partition { !it.isHidden }
     var hiddenExpanded by remember(instanceId) { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
+    var showModelChoices by remember(instanceId) { mutableStateOf(false) }
+    if (showModelChoices) {
+        ProviderModelSheet(instance, providerRepository) { showModelChoices = false }
+    }
     // [T-codex-dynamic-discovery GH#319] Set when the Codex discovery endpoint
     // rejects the stored credential. Shown as a dialog rather than silently
     // leaving the old list on screen, which would read as a successful refresh
@@ -827,18 +831,20 @@ fun ProviderDetailScreen(
             }
         }
 
-        // Pure-action rows render as standalone buttons — no Section/Card wrap.
-        // Match iOS visual: button sits on the page background with horizontal
-        // gutter padding only. The 20dp top padding mirrors SettingsSection's
-        // top spacing so the rhythm against the cards above stays consistent.
-        MinisOutlinedButton(
-            onClick = onAddCustomModel,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(top = 20.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(stringResource(R.string.provider_detail_add_custom_model))
+            MinisOutlinedButton(
+                onClick = { showModelChoices = true },
+                enabled = !isRefreshing,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(stringResource(R.string.provider_detail_fetch_models))
+            }
+            MinisOutlinedButton(onClick = onAddCustomModel, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.provider_detail_add_custom_model))
+            }
         }
 
         // [T-android-delete-provider-button-height] The "Delete provider" button
