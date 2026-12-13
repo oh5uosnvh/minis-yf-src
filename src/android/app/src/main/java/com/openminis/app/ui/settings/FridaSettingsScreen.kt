@@ -30,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.openminis.app.R
 import com.openminis.app.sandbox.FridaManager
@@ -46,10 +48,23 @@ fun FridaSettingsScreen(onBack: () -> Unit) {
     val state by FridaManager.state.collectAsState()
     var logText by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val enableLabel = stringResource(R.string.frida_settings_enable)
+    val statusLabel = statusText(state)
 
     LaunchedEffect(Unit) {
         val log = File(FridaManager.fridaDir(context), "watchdog.log")
-        logText = if (log.exists()) log.readText().takeLast(4000) else ""
+        logText = withContext(Dispatchers.IO) {
+            try {
+                if (log.exists()) {
+                    // tail only: read the last 8KB instead of the whole file (T3 #1)
+                    val bytes = log.readBytes()
+                    val start = if (bytes.size > 8192) bytes.size - 8192 else 0
+                    String(bytes, start, bytes.size - start).takeLast(4000)
+                } else ""
+            } catch (_: Exception) {
+                ""
+            }
+        }
     }
 
     Column(
@@ -105,6 +120,9 @@ fun FridaSettingsScreen(onBack: () -> Unit) {
                                 want -> FridaManager.start(context)
                                 else -> FridaManager.stop(context)
                             }
+                        },
+                        modifier = Modifier.semantics {
+                            contentDescription = enableLabel + " — " + statusLabel
                         },
                     )
                 }

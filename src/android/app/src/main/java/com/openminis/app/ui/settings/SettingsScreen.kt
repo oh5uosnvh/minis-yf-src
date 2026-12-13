@@ -87,6 +87,7 @@ fun SettingsScreen(
     onRootfsClick: () -> Unit = {},
     onBackupClick: () -> Unit = {},
     onEnvVarsClick: () -> Unit = {},
+    onFridaClick: () -> Unit = {},
     /** [T-net-android-phase2] Settings › Network › Network Routing. */
     onNetworkClick: () -> Unit = {},
     /** [FEAT-261021-04] The other rows of the Network section. */
@@ -266,6 +267,14 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_env_vars),
                     subtitle = stringResource(R.string.settings_env_vars_subtitle),
                     onClick = onEnvVarsClick,
+                    showDivider = true,
+                )
+                SettingsItem(
+                    icon = Icons.Outlined.Memory,
+                    iconColor = Color(0xFFFF9500),
+                    title = stringResource(R.string.settings_frida),
+                    subtitle = stringResource(R.string.settings_frida_subtitle),
+                    onClick = onFridaClick,
                     showDivider = false,
                 )
             }

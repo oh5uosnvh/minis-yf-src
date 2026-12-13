@@ -169,7 +169,7 @@ object FridaManager {
             }
             return target.length() > 0
         } catch (e: Exception) {
-            Log.e(TAG, "download $url failed", e)
+            Log.e(TAG, "download failed")   // T3 #3: 不带 URL，避免把带签名的链接落盘
             _state.value = _state.value.copy(lastError = "download: ${e.message}")
             target.delete()
             return false
