@@ -180,13 +180,13 @@ object FridaManager {
 
     private fun decompressXz(src: File, dst: File): Int {
         return try {
-            val p = ProcessBuilder("xz", "-d", "-k", "-c", src.absolutePath)
-                .redirectErrorStream(false)
-                .start()
-            p.inputStream.use { input -> dst.outputStream().use { input.copyTo(it) } }
-            p.waitFor()
+            // Android ships no `xz` binary and the sandbox may not be up yet — use
+            // the pure-Java XZ decoder (org.tukaani:xz) instead of shelling out.
+            val input = org.tukaani.xz.XZInputStream(src.inputStream())
+            input.use { i -> dst.outputStream().use { i.copyTo(it) } }
+            0
         } catch (e: Exception) {
-            Log.e(TAG, "xz missing or failed: ${e.message}")
+            Log.e(TAG, "xz decompress failed: ${e.message}")
             -1
         }
     }

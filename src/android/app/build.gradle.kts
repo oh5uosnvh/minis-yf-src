@@ -465,6 +465,9 @@ dependencies {
     // Kotlinx Serialization
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
+    // FridaManager: pure-Java .xz decompression (Android ships no `xz` binary)
+    implementation("org.tukaani:xz:1.9")
+
     // Coil (image loading)
     implementation("io.coil-kt:coil-compose:2.7.0")
 
