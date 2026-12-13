@@ -19,14 +19,14 @@
   }
  ],
  "counts": {
-  "skills": 418,
-  "files": 1035,
+  "skills": 419,
+  "files": 1040,
   "bundle_files": 86
  },
  "by_origin": {
   "A": 14,
   "B": 1,
-  "C": 1020
+  "C": 1021
  },
  "renames": [
   {
@@ -1708,6 +1708,10 @@
   "playwright-cli": {
    "source": "C:web/playwright-cli/SKILL.md",
    "sha256": "eb7bcd24d712c6265269018d3e50f9a02a894031c850a347c92da3cb200885ee"
+  },
+  "frida-sandbox-toolkit": {
+   "source": "C:frida-sandbox-toolkit/SKILL.md",
+   "sha256": "fe7b127b78be14f33656d4b1c218ba76b4b82ba70260ab7507271c952dcf17b3"
   }
  },
  "files": [
@@ -8955,6 +8959,41 @@
    "source": "pentest/zimbra-attack/SKILL.md",
    "size": 8968,
    "sha256": "1cae6d1a31bf8b0a6ed3e9b4e88785131d2f5362fd9320f18a04f30022120107"
+  },
+  {
+   "target": "frida-sandbox-toolkit/SKILL.md",
+   "origin": "C",
+   "source": "frida-sandbox-toolkit/SKILL.md",
+   "size": 10743,
+   "sha256": "fe7b127b78be14f33656d4b1c218ba76b4b82ba70260ab7507271c952dcf17b3"
+  },
+  {
+   "target": "frida-sandbox-toolkit/references/version-matrix.md",
+   "origin": "C",
+   "source": "frida-sandbox-toolkit/version-matrix.md",
+   "size": 3471,
+   "sha256": "91dbe37287892dd895d8100a89fe12f0029eda31f7129e95596f11f39258f917"
+  },
+  {
+   "target": "frida-sandbox-toolkit/scripts/enumerate_processes.js",
+   "origin": "C",
+   "source": "frida-sandbox-toolkit/enumerate_processes.js",
+   "size": 3188,
+   "sha256": "ee5f305967b22bfebbe213e70577413f338d04afc971320730f46eb952338147"
+  },
+  {
+   "target": "frida-sandbox-toolkit/scripts/java_perform_generic.js",
+   "origin": "C",
+   "source": "frida-sandbox-toolkit/java_perform_generic.js",
+   "size": 3484,
+   "sha256": "5733610e07ca83cfef44710807e936d8da96875db02a9ba7112e1d6eb7574d84"
+  },
+  {
+   "target": "frida-sandbox-toolkit/scripts/method_trace.js",
+   "origin": "C",
+   "source": "frida-sandbox-toolkit/method_trace.js",
+   "size": 4999,
+   "sha256": "d9401934d6a9d8a08f8840cb0b1efe2e03b21e46f348cb4e8723354cceb9e34d"
   }
  ],
  "personas": {
@@ -8976,7 +9015,7 @@
  },
  "zip": {
   "name": "yg_skills.zip",
-  "size": 6008929,
-  "sha256": "295f1edc2a0284d0c450446fe21f4f534ec010c4fecb553c1e5bad5aae0a1e24"
+  "size": 6022681,
+  "sha256": "fc32f6e4a335130721d99811d0ac3904cdc3aa16502249ca37c60966fcf7f1d5"
  }
 }
