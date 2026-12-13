@@ -83,11 +83,31 @@ object FridaManager {
 
     fun supportedAbi(): String {
         val abis = android.os.Build.SUPPORTED_ABIS
+        // Prefer the NATIVE ABI of the Android image, not the app's. Under Waydroid /
+        // libndk_translation an app reports arm64 while the image is x86_64 — frida-server
+        // must be native (x64) there, else frida-inject's ptrace checks break inside the
+        // translated binary ("Unable to locate /system/lib64/arm64/libc.so", SIGSEGV).
+        // Verified on Waydroid x86_64: native x86_64 server+inject attach fine (PID hook OK);
+        // arm64-under-translation fails both.
         return when {
-            abis.any { it.contains("arm64") } -> "android-arm64"
-            abis.any { it.contains("x86_64") } -> "android-x86_64"
-            else -> abis.firstOrNull() ?: "unknown"
+            abis.contains("x86_64") && isNativeImageX64() -> "android-x86_64"
+            abis.firstOrNull()?.contains("arm64") == true -> "android-arm64"
+            abis.firstOrNull()?.contains("x86_64") == true -> "android-x86_64"
+            else -> abis.firstOrNull()?.let { "android-$it" } ?: "unknown"
         }
+    }
+
+    /**
+     * The CPU the *Android system image* runs as. Robocode: /proc/self/... under the app is
+     * translated, so ask the kernel instead — [getprop ro.product.cpu.abi] reflects the image.
+     */
+    private fun isNativeImageX64(): Boolean = try {
+        val p = ProcessBuilder("getprop", "ro.product.cpu.abi").start()
+        val out = p.inputStream.readBytes().toString(Charsets.UTF_8).trim()
+        p.waitFor()
+        out.contains("x86_64")
+    } catch (_: Exception) {
+        false
     }
 
     /** Extra environment injected into every sandbox command when enabled. */
