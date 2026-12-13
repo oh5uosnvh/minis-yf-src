@@ -150,6 +150,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.openminis.app.ui.components.ModelPickerHeader
 import com.openminis.app.ui.components.rememberSheetScrollGuard
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.material3.ModalBottomSheet
@@ -393,30 +394,16 @@ internal fun ModelPickerSheet(
         else searchResult?.sections?.map { it.key to it.entries } ?: baseSections
     val truncatedSearch = searchResult?.takeIf { query.isNotEmpty() && it.truncated }
 
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        // Match the slim drag handle used by StandardChatSheet (6dp top / 4dp
-        // bottom) so the title sits flush with the indicator instead of the
-        // Material default's ~44dp whitespace gap above it.
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 4.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(32.dp)
-                        .height(4.dp)
-                        .background(
-                            color = ChatColors.secondaryText.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(2.dp),
-                        ),
-                )
-            }
-        },
+        sheetState = sheetState,
+        sheetGesturesEnabled = false,
+        properties = androidx.compose.material3.ModalBottomSheetProperties(
+            shouldDismissOnBackPress = false,
+            shouldDismissOnClickOutside = false,
+        ),
+        dragHandle = null,
     ) {
         Column(
             modifier = Modifier
@@ -433,25 +420,7 @@ internal fun ModelPickerSheet(
                 // floats too high off the home indicator".
                 .navigationBarsPadding(),
         ) {
-            // ── Title bar (iOS: "Choose Model" + Done) ──
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Spacer(Modifier.weight(1f))
-                Text(
-                    stringResource(R.string.model_picker_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    MinisTextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.model_picker_done))
-                    }
-                }
-            }
+            ModelPickerHeader(stringResource(R.string.model_picker_title), sheetState, onDismiss)
 
             // ── Search bar (iOS: capsule rounded) ──
             //

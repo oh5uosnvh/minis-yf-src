@@ -138,9 +138,10 @@ fun UnifiedModelPickerSheet(
     // seedCollapse note: multi-voice vendors would fold all-but-one voice).
     var collapsedInstanceIds by remember { mutableStateOf(setOf<String>()) }
 
+    var currentId by remember(selectedId) { mutableStateOf(selectedId) }
     fun select(id: String?) {
         onSelect(id)
-        onDismiss()
+        currentId = id
     }
 
     // [T-picker-search-debounce] [T-picker-search-relevance] Same search as
@@ -165,29 +166,16 @@ fun UnifiedModelPickerSheet(
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val cardShape = RoundedCornerShape(14.dp)
 
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        // Slim drag handle, same as the main picker / StandardChatSheet — the
-        // Material default puts ~44dp of whitespace above the title.
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 4.dp),
-                contentAlignment = Alignment.TopCenter,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .width(32.dp)
-                        .height(4.dp)
-                        .background(
-                            color = ChatColors.secondaryText.copy(alpha = 0.4f),
-                            shape = RoundedCornerShape(2.dp),
-                        ),
-                )
-            }
-        },
+        sheetState = sheetState,
+        sheetGesturesEnabled = false,
+        properties = androidx.compose.material3.ModalBottomSheetProperties(
+            shouldDismissOnBackPress = false,
+            shouldDismissOnClickOutside = false,
+        ),
+        dragHandle = null,
     ) {
         // 0.9f fixed height + nav-bar inset, exactly like the main picker —
         // a content-wrapping column here let the voice pickers (whose provider
@@ -198,26 +186,7 @@ fun UnifiedModelPickerSheet(
                 .fillMaxHeight(0.9f)
                 .navigationBarsPadding(),
         ) {
-            // Title bar — CENTERED title + trailing Done, byte-for-byte the
-            // main picker's layout (ChatModelPickerSheet title bar).
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Spacer(Modifier.weight(1f))
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                    MinisTextButton(onClick = onDismiss) {
-                        Text(stringResource(R.string.model_picker_done))
-                    }
-                }
-            }
+            ModelPickerHeader(title, sheetState, onDismiss)
 
             // ── Search bar — the main picker's exact OutlinedTextField
             // DecorationBox recipe (ChatModelPickerSheet [T-android-search-height]):
@@ -336,13 +305,13 @@ fun UnifiedModelPickerSheet(
                                 // axes, exactly as iOS models them
                                 // (isGroupSelected == currentGroupId, tested
                                 // independently of the entry's isActive). Keying
-                                // this on `selectedId == null` alone made
+                                // this on `currentId == null` alone made
                                 // pinning a member look like leaving the group,
                                 // even though the group is still what's bound
                                 // and still what the override falls back to.
                                 val groupSelected =
-                                    selectedId == null ||
-                                        boundGroup.memberEntryIds.contains(selectedId)
+                                    currentId == null ||
+                                        boundGroup.memberEntryIds.contains(currentId)
                                 Icon(
                                     if (groupSelected) Icons.Default.CheckCircle
                                     else Icons.Default.RadioButtonUnchecked,
@@ -461,8 +430,8 @@ fun UnifiedModelPickerSheet(
                                     // a filled circle here means "this is the
                                     // one", which is the question the
                                     // expansion exists to answer.
-                                    val isActive = if (selectedId != null) {
-                                        selectedId == entry.id
+                                    val isActive = if (currentId != null) {
+                                        currentId == entry.id
                                     } else {
                                         entry.id == activeGroupMemberId
                                     }
@@ -507,7 +476,7 @@ fun UnifiedModelPickerSheet(
                                                 // explicit override the check is
                                                 // self-explanatory and the badge would
                                                 // just be noise.
-                                                if (isActive && selectedId == null) ModelActiveBadge()
+                                                if (isActive && currentId == null) ModelActiveBadge()
                                             },
                                         )
                                     }
@@ -569,7 +538,7 @@ fun UnifiedModelPickerSheet(
                                     // voice is picked, the mark belongs to that
                                     // voice's row, not to this "Auto" row.
                                     val systemInEffect =
-                                        (if (selectedId != null) selectedId == entry.id
+                                        (if (currentId != null) currentId == entry.id
                                         else entry.id == activeGroupMemberId) &&
                                             (modalityFilter != PickerModalityFilter.AUDIO_OUTPUT ||
                                                 pickedSystemVoice == null)
@@ -587,7 +556,7 @@ fun UnifiedModelPickerSheet(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                    if (systemInEffect && selectedId == null) {
+                                    if (systemInEffect && currentId == null) {
                                         Spacer(Modifier.width(6.dp))
                                         ModelActiveBadge()
                                     }
@@ -622,7 +591,7 @@ fun UnifiedModelPickerSheet(
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
                                             SelectionMark(
-                                                selected = selectedId == sysId &&
+                                                selected = currentId == sysId &&
                                                     pickedSystemVoice == v.name,
                                             )
                                             Spacer(Modifier.width(10.dp))
@@ -772,7 +741,7 @@ fun UnifiedModelPickerSheet(
                                             ),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        SelectionMark(selected = selectedId == entry.id)
+                                        SelectionMark(selected = currentId == entry.id)
                                         Spacer(Modifier.width(10.dp))
                                         Box(
                                             modifier = Modifier

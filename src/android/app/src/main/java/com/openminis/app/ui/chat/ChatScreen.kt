@@ -8377,7 +8377,6 @@ fun ChatScreen(
                     )
                 } else {
                     viewModel.selectGroup(groupId)
-                    showModelPicker = false
                 }
             },
             onSelectGroupEntry = { groupId, entryId ->
@@ -8392,7 +8391,6 @@ fun ChatScreen(
                     )
                 } else {
                     viewModel.selectGroupEntry(groupId, entryId)
-                    showModelPicker = false
                 }
             },
             onSelectEntry = { entryId ->
@@ -8406,7 +8404,6 @@ fun ChatScreen(
                     )
                 } else {
                     viewModel.selectEntry(entryId)
-                    showModelPicker = false
                 }
             },
             onDismiss = { showModelPicker = false },
@@ -8445,7 +8442,6 @@ fun ChatScreen(
                         is PendingNonTextSelection.Entry -> viewModel.selectEntry(sel.entryId)
                     }
                     pendingNonTextSelection = null
-                    showModelPicker = false
                 },
             )
         }
