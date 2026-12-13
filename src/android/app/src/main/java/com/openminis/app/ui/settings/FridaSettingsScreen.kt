@@ -36,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import com.openminis.app.R
 import com.openminis.app.sandbox.FridaManager
 import com.openminis.app.sandbox.FridaManager.Status
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
