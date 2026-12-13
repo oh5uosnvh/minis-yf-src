@@ -81,7 +81,7 @@ fun FridaSettingsScreen(onBack: () -> Unit) {
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
-            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
+            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.browser_settings_done)) }
         }
 
         Card(
