@@ -15,7 +15,7 @@ import org.junit.Test
  *
  *   skills / files / per-file sha256 verified / idempotent second pass.
  *
- * The manifest is the oracle: 418 skills, 1035 files. Anything less fails.
+ * The manifest is the oracle: 419 skills, 1040 files. Anything less fails.
  */
 class BundledSkillsTest {
 
@@ -41,10 +41,10 @@ class BundledSkillsTest {
             println("[skills] manifest declares skills=${manifest!!.declaredSkillCount} files=${manifest.declaredFileCount}")
 
             assertTrue("first pass must extract", report.ran)
-            assertEquals("skill count must match the manifest", 418, report.skills)
-            assertEquals("file count must match the manifest", 1035, report.filesWritten)
+            assertEquals("skill count must match the manifest", 419, report.skills)
+            assertEquals("file count must match the manifest", 1040, report.filesWritten)
             assertEquals("every file must verify", report.verifiedTotal, report.verified)
-            assertEquals("no manifest file may be missing", 1035, report.verifiedTotal)
+            assertEquals("no manifest file may be missing", 1040, report.verifiedTotal)
             assertEquals(manifest.declaredSkillCount, report.skills)
             assertEquals(manifest.declaredFileCount, report.filesWritten)
 

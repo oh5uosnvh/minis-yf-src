@@ -6,10 +6,10 @@ import java.io.File
 
 /**
  * [YF-bundled-skills] Android side of [BundledSkillsCore]: reads the two assets
- * out of the APK and installs the 418-skill library into
+ * out of the APK and installs the 419-skill library into
  * `<filesDir>/minis-global/skills`.
  *
- * First launch extracts and verifies 1035 files (~6 MB); every later launch
+ * First launch extracts and verifies 1040 files (~6 MB); every later launch
  * reads the marker, sees the same zip hash and returns immediately — so a
  * restart costs one asset read, never a re-extract, and never clobbers a skill
  * the user has since edited.
