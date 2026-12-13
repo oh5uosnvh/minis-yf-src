@@ -1035,6 +1035,8 @@
     <string name="provider_detail_custom_api_base">自定义 API 地址</string>
     <string name="provider_detail_auto_append_v1">自动追加 /v1</string>
     <string name="provider_detail_custom_user_agent">自定义 User-Agent</string>
+    <string name="provider_ua_presets">内置 UA</string>
+    <string name="quicktest_text_prompt">你是什么模型，由哪家公司训练！</string>
     <string name="provider_detail_custom_user_agent_placeholder">留空使用默认值</string>
     <string name="provider_detail_save_url_settings">保存 URL 设置</string>
     <string name="provider_detail_api_format">API Format</string>

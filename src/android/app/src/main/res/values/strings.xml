@@ -1135,6 +1135,8 @@
     <string name="provider_detail_custom_api_base">Custom API Base</string>
     <string name="provider_detail_auto_append_v1">Auto-append /v1</string>
     <string name="provider_detail_custom_user_agent">Custom User-Agent</string>
+    <string name="provider_ua_presets">UA presets</string>
+    <string name="quicktest_text_prompt">你是什么模型，由哪家公司训练！</string>
     <string name="provider_detail_custom_user_agent_placeholder">Leave blank for default</string>
     <string name="provider_detail_save_url_settings">Save URL Settings</string>
     <string name="provider_detail_api_format">API Format</string>

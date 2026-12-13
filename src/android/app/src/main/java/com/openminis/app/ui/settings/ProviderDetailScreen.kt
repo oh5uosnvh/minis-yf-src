@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.IosShare
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MovieCreation
 import androidx.compose.material.icons.filled.Refresh
@@ -362,11 +363,24 @@ fun ProviderDetailScreen(
                             text = stringResource(R.string.provider_detail_custom_user_agent),
                             style = MaterialTheme.typography.bodyLarge,
                         )
+                        var showPresets by remember(instanceId) { mutableStateOf(false) }
+                        if (showPresets) {
+                            UserAgentPickerSheet(
+                                value = customUserAgent,
+                                onPick = { customUserAgent = it },
+                                onDismiss = { showPresets = false },
+                            )
+                        }
                         SectionTextField(
                             value = customUserAgent,
                             onValueChange = { customUserAgent = it },
                             singleLine = true,
                             placeholder = stringResource(R.string.provider_detail_custom_user_agent_placeholder),
+                            trailingIcon = {
+                                IconButton(onClick = { showPresets = true }) {
+                                    Icon(Icons.Default.Menu, stringResource(R.string.provider_ua_presets))
+                                }
+                            },
                             fieldModifier = Modifier.bringIntoViewOnFocus(),
                         )
                     }

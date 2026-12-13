@@ -540,7 +540,7 @@ internal suspend fun performTest(
                     messages = listOf(
                         LLMMessage(
                             role = LLMMessage.Role.USER,
-                            content = "Hi! I'm setting you up in Minis. Say hello back in one short, friendly sentence.",
+                            content = context.getString(R.string.quicktest_text_prompt),
                         ),
                     ),
                     systemPrompt = null,
