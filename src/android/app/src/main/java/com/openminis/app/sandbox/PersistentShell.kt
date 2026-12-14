@@ -306,18 +306,6 @@ class PersistentShell(
         // the caller's / user's own variables, which may override them.
         env.putAll(com.openminis.app.network.NetworkShellEnvironment.proxyVariables())
 
-        // Frida toolchain on PATH when installed (see FridaManager). Before the
-        // caller's own env so a user override still wins.
-        FridaManager.serverBinary(context)?.parentFile?.let { dir ->
-            env["FRIDA_HOME"] = dir.absolutePath
-            env["FRIDA_VERSION"] = FridaManager.FRIDA_VERSION
-        }
-        val shellEnv = buildString {
-            append(env["PATH"] ?: "")
-            FridaManager.serverBinary(context)?.parentFile?.let { append(":${it.absolutePath}") }
-        }
-        env["PATH"] = shellEnv
-
         // [T-android-seccomp-selfheal / GH#186] Applied last so nothing above
         // can clobber it once this device is known to need it.
         if (useNoSeccomp) {

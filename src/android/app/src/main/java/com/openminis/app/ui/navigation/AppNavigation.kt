@@ -134,7 +134,6 @@ object Routes {
     const val FILE_BROWSER = "file_browser"
     const val FILE_PREVIEW = "file_preview"
     const val ENV_VARS = "env_vars"
-    const val FRIDA = "frida_settings"
     const val NETWORK = "network"
     // [FEAT-261021-04] The other pages of Settings > Network.
     const val NETWORK_TAILSCALE = "network_tailscale"
@@ -657,7 +656,6 @@ fun AppNavigation(
                 onRootfsClick = { navController.safeNavigate(Routes.STORAGE) },
                 onBackupClick = { navController.safeNavigate(Routes.BACKUP) },
                 onEnvVarsClick = { navController.safeNavigate(Routes.ENV_VARS) },
-                onFridaClick = { navController.safeNavigate(Routes.FRIDA) },
                 onNetworkClick = { navController.safeNavigate(Routes.NETWORK) },
                 onTailscaleClick = { navController.safeNavigate(Routes.NETWORK_TAILSCALE) },
                 onProxiesClick = { navController.safeNavigate(Routes.NETWORK_PROXIES) },
@@ -1327,12 +1325,6 @@ fun AppNavigation(
                     onBack = { navController.safePopBackStack() },
                 )
             }
-        }
-
-        composable(Routes.FRIDA) {
-            com.openminis.app.ui.settings.FridaSettingsScreen(
-                onBack = { navController.safePopBackStack() },
-            )
         }
 
         composable(Routes.SKILLS) {

@@ -132,15 +132,6 @@ object ShellExecutor {
         for ((key, value) in environment) {
             env[key] = value
         }
-        // Frida toolchain on PATH when installed (see FridaManager)
-        FridaManager.serverBinary(context)?.parentFile?.let { dir ->
-            val p = env["PATH"]
-            if (p == null || !p.contains(dir.absolutePath)) {
-                env["PATH"] = "${dir.absolutePath}:${p ?: "/system/bin"}"
-            }
-            env["FRIDA_HOME"] = dir.absolutePath
-            env["FRIDA_VERSION"] = FridaManager.FRIDA_VERSION
-        }
 
         // [T-android-seccomp-selfheal / GH#186] Applied last so nothing above
         // can clobber it on the retry attempt.

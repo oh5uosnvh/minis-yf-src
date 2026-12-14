@@ -304,8 +304,6 @@
     <string name="soul_icon_error_too_large">该图片过大，无法存储。请换一张更简单的。</string>
     <string name="settings_env_vars">环境变量</string>
     <string name="settings_env_vars_subtitle">注入到沙箱内的变量</string>
-    <string name="settings_frida">Frida 设置</string>
-    <string name="settings_frida_subtitle">沙盒运行时诊断工具链（frida-server 与 frida-inject）</string>
     <string name="settings_section_storage">存储</string>
     <string name="settings_storage_subtitle">管理 Alpine Linux rootfs 并浏览文件</string>
     <string name="settings_section_permissions">权限</string>
@@ -2566,20 +2564,4 @@
     <string name="session_plugins_persona_preview">personaPrefix 预览</string>
     <string name="session_plugins_skills_count">带入技能：%1$d 个</string>
     <string name="session_plugins_unsupported">本版不支持</string>
-    <!-- Frida 设置 -->
-    <string name="frida_settings_title">Frida 设置</string>
-    <string name="frida_settings_enable">启用 Frida 工具链</string>
-    <string name="frida_settings_version">版本：%1$s</string>
-    <string name="frida_settings_progress">下载中：%1$d%%</string>
-    <string name="frida_settings_restarts">看门狗重启：%1$d 次</string>
-    <string name="frida_settings_start">启动</string>
-    <string name="frida_settings_stop">停止</string>
-    <string name="frida_settings_log_title">看门狗日志</string>
-    <string name="frida_settings_log_empty">暂无日志</string>
-    <string name="frida_status_not_installed">未安装</string>
-    <string name="frida_status_downloading">下载中</string>
-    <string name="frida_status_ready">已就绪</string>
-    <string name="frida_status_running">运行中</string>
-    <string name="frida_status_stopped">已停止</string>
-    <string name="frida_status_error">故障：查看日志</string>
 </resources>
