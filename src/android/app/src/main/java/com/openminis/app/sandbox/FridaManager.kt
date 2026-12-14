@@ -213,6 +213,9 @@ object FridaManager {
 
     // ── start / stop ────────────────────────────────────────────────────────
 
+    /** Prefers Shizuku (shell/root via the Shizuku service) — the same path the
+     *  agent already uses for `android-shizuku-cli`; falls back to a direct exec
+     *  when the app itself has the needed privileges. */
     fun start(context: Context) {
         val bin = serverBinary(context)
         if (bin == null) {
@@ -221,25 +224,88 @@ object FridaManager {
         }
         scope.launch {
             withContext(Dispatchers.IO) {
-                try {
-                    val p = ProcessBuilder(bin.absolutePath)
-                        .redirectErrorStream(true)
-                        .start()
-                    process = p
+                if (probeServer()) {
                     _state.value = _state.value.copy(status = Status.RUNNING, lastError = "")
                     startWatchdog(context)
-                } catch (e: Exception) {
-                    Log.e(TAG, "start failed", e)
-                    _state.value = _state.value.copy(status = Status.ERROR, lastError = e.message ?: "start failed")
+                    return@withContext
+                }
+                val launched = tryLaunchViaShizuku(bin)
+                if (!launched) launchDirect(bin)
+                // frida-server binds 127.0.0.1:27042 — wait for the listener.
+                var up = false
+                repeat(12) {
+                    if (probeServer()) { up = true; return@repeat }
+                    Thread.sleep(500)
+                }
+                if (up) {
+                    _state.value = _state.value.copy(status = Status.RUNNING, lastError = "")
+                    startWatchdog(context)
+                } else {
+                    _state.value = _state.value.copy(
+                        status = Status.ERROR,
+                        lastError = if (ShizukuReady()) "frida-server exited (Shizuku granted, check log)"
+                        else "needs Shizuku or root — grant Shizuku in Settings → Permissions",
+                    )
                 }
             }
         }
+    }
+
+    private fun ShizukuReady(): Boolean = try {
+        com.openminis.app.offload.ShizukuManager.isReady()
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** `sh -c "nohup <bin> &"` through the Shizuku service (uid 2000 adb-startup,
+     *  uid 0 root-startup). Returns true when the command was accepted. */
+    private fun tryLaunchViaShizuku(bin: File): Boolean {
+        if (!ShizukuReady()) return false
+        return try {
+            val cmd = "nohup ${bin.absolutePath} -l 127.0.0.1:27042 >/dev/null 2>&1 &"
+            val r = com.openminis.app.offload.ShizukuManager.runProcess(
+                arrayOf("sh", "-c", cmd), timeoutMs = 6_000,
+            )
+            Log.i(TAG, "shizuku start rc=${r.exitCode} err=${r.stderr.take(120)}")
+            true
+        } catch (e: Throwable) {
+            Log.w(TAG, "shizuku start failed: ${e.message}")
+            false
+        }
+    }
+
+    private fun launchDirect(bin: File) {
+        try {
+            process = ProcessBuilder(bin.absolutePath, "-l", "127.0.0.1:27042")
+                .redirectErrorStream(true)
+                .start()
+        } catch (e: Exception) {
+            Log.w(TAG, "direct start failed: ${e.message}")
+        }
+    }
+
+    /** TCP probe on 127.0.0.1:27042 — the server's listening port. */
+    fun probeServer(timeoutMs: Int = 400): Boolean = try {
+        java.net.Socket().use { s ->
+            s.connect(java.net.InetSocketAddress("127.0.0.1", 27042), timeoutMs)
+            true
+        }
+    } catch (_: Throwable) {
+        false
     }
 
     fun stop(context: Context) {
         watchdogJob.getAndSet(null)?.cancel()
         try { process?.destroy() } catch (_: Exception) {}
         process = null
+        // Kill anything still listening: Shizuku path first (owns the real uid).
+        try {
+            if (ShizukuReady()) {
+                com.openminis.app.offload.ShizukuManager.runProcess(
+                    arrayOf("sh", "-c", "pkill -f frida-server"), timeoutMs = 3_000,
+                )
+            }
+        } catch (_: Throwable) {}
         _state.value = _state.value.copy(status = Status.READY, serverPid = 0)
         File(fridaDir(context), "watchdog.log").appendText("${System.currentTimeMillis()} stopped\n")
     }
@@ -253,8 +319,8 @@ object FridaManager {
             var restarts = 0
             while (isActive) {
                 delay(10_000)
-                val p = process
-                val alive = (p != null && p.isAlive)
+                // Shizuku-started servers have no Process handle — probe the port.
+                val alive = process?.isAlive == true || probeServer()
                 if (!alive && _state.value.status == Status.RUNNING) {
                     if (restarts >= 3) {
                         log.appendText("${System.currentTimeMillis()} giving up after $restarts restarts\n")
@@ -266,7 +332,7 @@ object FridaManager {
                     log.appendText("${System.currentTimeMillis()} restart #$restarts\n")
                     try {
                         val bin = serverBinary(context) ?: break
-                        process = ProcessBuilder(bin.absolutePath).redirectErrorStream(true).start()
+                        if (!tryLaunchViaShizuku(bin)) launchDirect(bin)
                     } catch (e: Exception) {
                         log.appendText("${System.currentTimeMillis()} restart failed: ${e.message}\n")
                     }
