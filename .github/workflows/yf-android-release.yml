@@ -131,7 +131,7 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options=-Xmx4g \
             -Pandroid.suppressUnsupportedCompileSdk=36 \
-            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*'
+            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.quota.MagpieQuotaTest'
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 
