@@ -369,7 +369,7 @@ class MagpieQuotaTest {
     }
 
     @Test fun `Sub2API plan - day, week and month windows, remaining is never a balance`() {
-        val body = """{"mode":"unrestricted","isValid":true,"planName":"Pro","unit":"USD","remaining":12.5,"subscription":{"daily_usage_usd":2,"weekly_usage_usd":5,"monthly_usage_usd":20,"daily_limit_usd":10,"weekly_limit_usd":50,"monthly_limit_usd":200,"weekly_window_start":"2026-12-18T00:00:00Z","expires_at":"2027-01-18T00:00:00Z"}}"""
+        val body = """{"mode":"unrestricted","isValid":true,"planName":"Pro","unit":"USD","remaining":12.5,"subscription":{"daily_usage_usd":2,"weekly_usage_usd":5,"monthly_usage_usd":20,"daily_limit_usd":10,"weekly_limit_usd":50,"monthly_limit_usd":200,"weekly_window_start":"2027-01-14T00:00:00Z","expires_at":"2027-02-18T00:00:00Z"}}"""
         val p = RelayQuotaAdapter.parseSub2API(body.toByteArray(), rsub, "r", now).pools.single()
         assertTrue(p.kind == QuotaPool.Kind.usageWindow && p.vendorLabel == "Sub2API · Pro")
         assertTrue(p.windows.map { it.id } == listOf("day", "7d", "month"))

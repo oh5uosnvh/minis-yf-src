@@ -202,6 +202,10 @@ object ZhipuQuotaAdapter : ProviderQuotaAdapter {
 
     /** readZhipuPlan: `data.limits[]` with unit 3 = hours, 6 = weeks; TIME_LIMIT aside. */
     fun parsePlan(data: ByteArray, subjectId: QuotaSubjectID, now: Long, endpoint: String = "open.bigmodel.cn$PLAN_PATH"): UpstreamQuotaSnapshot {
+        // zhipuEnvelope first (magpie readZhipuPlan): a refused key (1000-1005)
+        // or a rate limit in the 200 envelope (1302, 1303...) is said as that
+        // status, before the body is read as a plan.
+        ZhipuEnvelope.refusal(data)?.let { throw ZhipuEnvelope.toError(it, endpoint) }
         val o = QuotaHttp.jsonObject(data, endpoint)
         val prov = QuotaProvenance(QuotaSource.providerDashboardAPI, QuotaConfidence.observedClient, adapterId, endpoint)
         val success = (o["success"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull()
