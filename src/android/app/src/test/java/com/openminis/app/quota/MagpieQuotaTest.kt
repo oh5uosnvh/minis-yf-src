@@ -52,7 +52,7 @@ class MagpieQuotaTest {
         val w = p.windows.single()
         assertTrue(w.id == "5h" && w.durationSeconds == 18000L && same(w.reportedUsedFraction, "0.20"))
         assertEquals(4102444800000L, w.resetsAt)
-        assertEquals("pro", s.plan?.name)
+        assertEquals("pro", s.plan?.rawId)
         // TIME_LIMIT (MCP tool calls) is aside, never a window
         val withTime = """{"success":true,"data":{"limits":[{"type":"TIME_LIMIT","unit":5,"number":1,"percentage":99},{"type":"TOKENS_LIMIT","unit":6,"number":1,"percentage":10}]}}"""
         val s2 = ZhipuQuotaAdapter.parsePlan(withTime.toByteArray(), sid(QuotaVendor.zhipu), now)
@@ -132,7 +132,7 @@ class MagpieQuotaTest {
         val plan = """{"plan_code":"pro","period":{"start_at":"2026-12-01 00:00:00","end_at":"2027-01-01 00:00:00"},"quota":{"total_credits":1000,"used_credits":250,"remaining_credits":750}}"""
         val sp = XiaomiMiMoQuotaAdapter.parseTokenPlan(plan.toByteArray(), sid(QuotaVendor.xiaomiMiMo), now)
         val p = sp.pools.single()
-        assertTrue(p.kind == QuotaPool.Kind.allowance && p.vendorLabel == "MiMo Token Plan" && sp.plan?.name == "pro")
+        assertTrue(p.kind == QuotaPool.Kind.allowance && p.vendorLabel == "MiMo Token Plan" && sp.plan?.rawId == "pro")
         val w = p.windows.single()
         assertTrue(same(w.amounts?.total, "1000") && same(w.amounts?.used, "250") && same(w.amounts?.remaining, "750"))
         assertEquals(31L * 86400, w.durationSeconds)
@@ -155,7 +155,7 @@ class MagpieQuotaTest {
         assertTrue(same(ws[0].reportedUsedFraction, "0.40"))
         assertTrue(same(ws[1].amounts?.total, "1600000000") && same(ws[1].amounts?.remaining, "983000000"))
         assertEquals(1792000000000L, ws[1].resetsAt)
-        assertEquals("Token-Plus-月付-官方原价", s.plan?.name)
+        assertEquals("Token-Plus-月付-官方原价", s.plan?.rawId)
         // no plan running: no card, no error
         val none = """{"plan":{"family":"none","name":null},"quota":{"allowed":false,"reason":"no_active_subscription","windows":[],"credit_buckets":[]}}"""
         assertNull(StepFunQuotaAdapter.parsePlanUsage(none.toByteArray(), sid(QuotaVendor.stepFun), now, "e"))
@@ -203,7 +203,7 @@ class MagpieQuotaTest {
         assertTrue(chat.pools.single().windows.map { it.id } == listOf("month", "api-month"))
         val w = chat.pools.single().windows[0]
         assertTrue(same(w.amounts?.total, "300") && same(w.amounts?.used, "127.5") && same(w.reportedUsedFraction, "0.425"))
-        assertEquals("Pro", chat.plan?.name)
+        assertEquals("Pro", chat.plan?.rawId)
         val api = MistralQuotaAdapter.parseBudget(budget.toByteArray(), sid(QuotaVendor.mistral), now, "api")
         assertTrue(api.pools.single().windows.map { it.id } == listOf("month"))
         val empty = MistralQuotaAdapter.parseBudget("""{"vibe_budget":{"usage_percentage":0,"initial_budget":0}}""".toByteArray(), sid(QuotaVendor.mistral), now, "chat")
@@ -276,7 +276,7 @@ class MagpieQuotaTest {
         val body = """{"credits":{"planId":"individual-goat-monthly","monthlyCredits":41.2,"purchasedCredits":5,"freeCredits":0},"windowLimits":{"limited":true,"fiveHour":{"used":3.1,"cap":10,"resetAt":1790000000000},"weekly":{"used":12,"cap":40,"resetAt":1790400000000}}}"""
         val s = CommandCodeQuotaAdapter.parse(body.toByteArray(), sid(QuotaVendor.commandCode), now)
         val p = s.pools.single()
-        assertTrue(p.vendorLabel == "Command Code GOAT" && s.plan?.name == "GOAT")
+        assertTrue(p.vendorLabel == "Command Code GOAT" && s.plan?.rawId == "GOAT")
         val ws = p.windows
         assertTrue(ws.map { it.id } == listOf("5h", "7d", "credits"))
         assertTrue(same(ws[0].amounts?.total, "10") && same(ws[1].amounts?.total, "40") && same(ws[2].amounts?.remaining, "41.2"))
@@ -289,7 +289,7 @@ class MagpieQuotaTest {
 
     // ── OpenCode Go ─────────────────────────────────────────────────────────
 
-    @Test fun `OpenCode Go usage - rolling, weekly, monthly; Zen has no query`() {
+    @Test fun `OpenCode Go usage - rolling, weekly, monthly, Zen has no query`() {
         val body = """{"usage":{"rolling":{"status":"ok","percent":37,"resetsAt":"2026-12-20T00:00:00Z"},"weekly":{"percent":10},"monthly":{"percent":0}}}"""
         val s = OpenCodeGoQuotaAdapter.parse(body.toByteArray(), sid(QuotaVendor.openCode), now)
         val ws = s.pools.single().windows
@@ -353,16 +353,16 @@ class MagpieQuotaTest {
     private val rsub = QuotaSubjectID(QuotaVendor.customRelay, "k")
     private fun rdesc(base: String?) = QuotaInstanceDescriptor("i", "L", QuotaInstanceDescriptor.ProviderKind.openAI, false, true, base)
 
-    @Test fun `New API - $1 is 500000 units; unlimited key falls back to the account's user_quota`() {
+    @Test fun `New API - 1 dollar is 500000 units and an unlimited key falls back to the account user_quota`() {
         val plain = """{"code":true,"data":{"name":"Default Token","total_granted":1000000,"total_used":250000,"total_available":750000,"unlimited_quota":false}}"""
         val p1 = RelayQuotaAdapter.parseNewAPI(plain.toByteArray(), rsub, "r", now).pools.single()
         assertTrue(p1.unit == QuotaUnit.Currency("USD") && same(p1.amounts?.total, "2") && same(p1.amounts?.used, "0.5") && same(p1.amounts?.remaining, "1.5"))
         val unl = """{"code":true,"data":{"name":"x","total_granted":0,"total_used":0,"total_available":-4280000,"unlimited_quota":true,"user_quota":{"total_available":2500000,"subscription_available":500000}}}"""
         val p2 = RelayQuotaAdapter.parseNewAPI(unl.toByteArray(), rsub, "r", now).pools.single()
-        assertTrue("wallet + plan summed, not the key's -$8.56", same(p2.amounts?.remaining, "6") && p2.vendorLabel.endsWith("account"))
+        assertTrue("wallet + plan summed, not the key's -$8.56", same(p2.amounts?.remaining, "6") && p2.vendorLabel?.endsWith("account") == true)
         val unlPlanOnly = """{"code":true,"data":{"total_granted":0,"unlimited_quota":true,"user_quota":{"subscription_available":1000000}}}"""
         val p3 = RelayQuotaAdapter.parseNewAPI(unlPlanOnly.toByteArray(), rsub, "r", now).pools.single()
-        assertTrue(same(p3.amounts?.remaining, "2") && p3.vendorLabel.endsWith("plan"))
+        assertTrue(same(p3.amounts?.remaining, "2") && p3.vendorLabel?.endsWith("plan") == true)
         val unlNone = """{"code":true,"data":{"total_granted":0,"unlimited_quota":true}}"""
         val e = runCatching { RelayQuotaAdapter.parseNewAPI(unlNone.toByteArray(), rsub, "r", now) }.exceptionOrNull() as QuotaFetchError
         assertTrue(e.kind == QuotaError.Kind.unsupportedResponse && e.detail.contains("Allow querying user quota"))
