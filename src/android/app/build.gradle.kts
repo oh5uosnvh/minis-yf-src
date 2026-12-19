@@ -40,8 +40,8 @@ android {
         targetSdk = 35
         // [YF] 38 / "1.15-yf" — above the public 1.15 (37), below nothing:
         // the point is a distinct, identifiable fork build, not a downgrade.
-        versionCode = 42
-        versionName = "1.15-yf.5"
+        versionCode = 43
+        versionName = "1.15-yf.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

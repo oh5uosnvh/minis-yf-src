@@ -275,17 +275,18 @@ class KimiCodeQuotaTest {
         val mmIntl = desc(QuotaInstanceDescriptor.ProviderKind.anthropic, base = "https://api.minimax.io/anthropic/v1")
         val mmCn = desc(QuotaInstanceDescriptor.ProviderKind.anthropic, base = "https://api.minimaxi.com/anthropic")
         assertTrue(
-            "36 MiniMax (international / China) -> no query (not supported yet), not a relay probe",
+            "36 MiniMax (international / China) -> magpie's token-plan / wallet query, not a relay probe",
             QuotaVendorDetector.vendor(mmIntl) == QuotaVendor.miniMax && QuotaVendorDetector.vendor(mmCn) == QuotaVendor.miniMax &&
-                cap(mmIntl) == QuotaCapability.unsupported(QuotaSubject.UnsupportedReason.providerTypeUnsupported) &&
+                cap(mmIntl).active && QuotaAdapterRegistry.adapter(mmIntl) is MiniMaxQuotaAdapter &&
                 QuotaAdapterRegistry.adapter(mmIntl) !is RelayQuotaAdapter,
         )
         val oc = desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://opencode.ai/zen/go/v1", openCode = true)
         assertTrue(
-            "37 OpenCode channel -> no lookup API (no relay probe against opencode.ai)",
+            "37 OpenCode Go gateway -> usage query; Zen (no /go) still has none (no relay probe against opencode.ai)",
             QuotaVendorDetector.vendor(oc) == QuotaVendor.openCode &&
-                cap(oc) == QuotaCapability.unsupported(QuotaSubject.UnsupportedReason.vendorHasNoQuotaAPI) &&
-                QuotaAdapterRegistry.adapter(oc) !is RelayQuotaAdapter,
+                cap(oc).active && QuotaAdapterRegistry.adapter(oc) is OpenCodeGoQuotaAdapter &&
+                QuotaAdapterRegistry.adapter(oc) !is RelayQuotaAdapter &&
+                !cap(desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://opencode.ai/zen/v1", openCode = true)).active,
         )
         assertEquals(
             "38 without the channel flag the host alone does not decide OpenCode (the app's detection is the source)",
@@ -293,11 +294,12 @@ class KimiCodeQuotaTest {
             QuotaVendorDetector.vendor(desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://opencode.ai/zen/go/v1")),
         )
         assertTrue(
-            "39 other unsupported vendors unchanged",
+            "39 xAI / gemini oauth / copilot still unsupported; Xiaomi MiMo now has its magpie adapter",
             cap(desc(QuotaInstanceDescriptor.ProviderKind.xAI)) == QuotaCapability.unsupported(QuotaSubject.UnsupportedReason.vendorHasNoQuotaAPI) &&
                 cap(desc(QuotaInstanceDescriptor.ProviderKind.gemini, oauth = true)) == QuotaCapability.unsupported(QuotaSubject.UnsupportedReason.providerTypeUnsupported) &&
                 cap(desc(QuotaInstanceDescriptor.ProviderKind.githubCopilot, oauth = true)) == QuotaCapability.unsupported(QuotaSubject.UnsupportedReason.providerTypeUnsupported) &&
-                QuotaVendorDetector.vendor(desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://api.xiaomimimo.com/v1")) == QuotaVendor.xiaomiMiMo,
+                QuotaVendorDetector.vendor(desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://api.xiaomimimo.com/v1")) == QuotaVendor.xiaomiMiMo &&
+                cap(desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://api.xiaomimimo.com/v1")).active,
         )
     }
 

@@ -576,6 +576,16 @@ object QuotaStore {
 
     /** Identity headers an undocumented usage endpoint expects. Never logged. */
     private fun extraHeaders(vendor: QuotaVendor, d: QuotaInstanceDescriptor): Map<String, String> = when (vendor) {
+        // [YF-magpie-quota] OpenCode Go's gateway routes nothing that names no
+        // session (magpie OpenCodeSession): a stateless call gets one of its own.
+        QuotaVendor.openCode -> java.util.UUID.randomUUID().toString().let { id ->
+            mapOf(
+                com.openminis.app.provider.OpenCodeSessionHeader.HEADER to id,
+                "x-opencode-session-id" to id,
+                "x-opencode-client" to "cli",
+                "Accept" to "application/json",
+            )
+        }
         // The usage endpoint answers the official CLI; send its fingerprint.
         QuotaVendor.claudeSubscription -> com.openminis.app.auth.ClaudeCliMimicryHeaders.ALL.toMap()
         // Same identity the Codex chat requests send (OpenAIProvider).

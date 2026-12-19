@@ -49,8 +49,10 @@ enum class QuotaVendor {
      */
     miniMax,
 
-    /** [ISS-031] OpenCode Zen / Go. No usage or balance API is documented: console link only. */
+    /** [ISS-031] OpenCode Zen / Go. Go has a usage query; Zen has none (console link only). */
     openCode,
+    // [YF-magpie-quota] Vendors magpie's quota layer reads (MagpieQuotaAdapters.kt).
+    zhipu, stepFun, ollama, mistral, synthetic, vercel, modelScope, aiHubMix, commandCode,
     customRelay, unknown,
 }
 

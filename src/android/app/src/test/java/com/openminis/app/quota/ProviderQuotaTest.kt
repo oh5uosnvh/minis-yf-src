@@ -433,10 +433,8 @@ class ProviderQuotaTest {
         assertEquals("https://openrouter.ai/settings/credits", link(desc(QuotaInstanceDescriptor.ProviderKind.openRouter)))
         val mimo = desc(openAI, base = "https://api.xiaomimimo.com/v1")
         assertEquals(QuotaVendor.xiaomiMiMo, QuotaVendorDetector.vendor(mimo))
-        assertEquals(
-            QuotaCapability.unsupported(QuotaSubject.UnsupportedReason.vendorHasNoQuotaAPI),
-            QuotaAdapterRegistry.adapter(QuotaVendor.xiaomiMiMo).capability(desc(openAI)),
-        )
+        assertTrue("Xiaomi MiMo reads its balance via magpie's adapter",
+            QuotaAdapterRegistry.adapter(QuotaVendor.xiaomiMiMo).capability(mimo).active)
         assertEquals("https://platform.xiaomimimo.com/console/plan-manage", link(mimo))
         assertNull("never built from a user URL", link(desc(openAI, base = "https://relay.example.com/v1")))
     }
