@@ -58,7 +58,7 @@ class YfSubAgentLimitTest {
     fun `the settings screen has the numeric input and the memory warning footer`() {
         val screen = ProductionSources.read("ui/settings/SubAgentsScreen.kt")
         assertTrue("numeric field", screen.contains("KeyboardType.Number"))
-        assertTrue("bounded digits", screen.contains("digits.take(2)"))
+        assertTrue("bounded digits", screen.contains(".filter { it.isDigit() }.take(2)"))
         assertTrue("writes through the setting", screen.contains("SubAgentConcurrencySetting.set(context, n)"))
         assertTrue("row rendered after add", screen.indexOf("SubAgentConcurrencyRow(context)") > screen.indexOf("R.string.sub_agents_add"))
         assertTrue("reads stored value", screen.contains("SubAgentConcurrencySetting.get(context)"))
