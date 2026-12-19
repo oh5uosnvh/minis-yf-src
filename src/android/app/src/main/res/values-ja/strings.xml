@@ -1947,6 +1947,9 @@
     <string name="sub_agent_reasoning_footer_on">このサブエージェントの実行は常にこの強度を使用し、モデルグループの既定値を上書きします。これに満たないモデルは自身の上限に制限されます。</string>
     <string name="sub_agents_title">サブエージェント</string>
     <string name="sub_agents_add">サブエージェントを追加</string>
+    <string name="sub_agents_concurrency_title">サブエージェント同時実行数の上限</string>
+    <string name="sub_agents_concurrency_footer">同時に実行できるサブエージェントの数です。値を上げるほどメモリ使用量が増え、高すぎると動作が重くなったりアプリが落ちたりします。</string>
+    <string name="sub_agents_concurrency_unit">件</string>
     <string name="sub_agents_list_header">サブエージェント</string>
     <string name="sub_agent_name">名前</string>
     <string name="sub_agent_description">使うタイミング</string>

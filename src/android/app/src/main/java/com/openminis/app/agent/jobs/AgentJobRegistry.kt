@@ -204,6 +204,21 @@ object AgentJobRegistry {
         return maxConcurrentChildJobsPerParent
     }
 
+    /**
+     * [YF-subagent-limit] Settings › Sub Agents › 子代理任务上限. Unlike the
+     * DEV_TOOLS load-test override this is honoured in release builds: the
+     * user picks the per-parent cap (default 3), and any queued delegation
+     * that now fits starts immediately.
+     */
+    fun setUserMaxConcurrentChildJobs(n: Int) {
+        maxConcurrentChildJobsPerParent = n.coerceIn(
+            com.openminis.app.agent.jobs.SubAgentConcurrencySetting.MIN,
+            com.openminis.app.agent.jobs.SubAgentConcurrencySetting.MAX,
+        )
+        AppLogger.info(TAG, "[YF-subagent-limit] maxConcurrentChildJobsPerParent=$maxConcurrentChildJobsPerParent")
+        drainIfStalled()
+    }
+
     private val _jobs = MutableStateFlow<Map<String, AgentJob>>(emptyMap())
     val jobs: StateFlow<Map<String, AgentJob>> = _jobs.asStateFlow()
 

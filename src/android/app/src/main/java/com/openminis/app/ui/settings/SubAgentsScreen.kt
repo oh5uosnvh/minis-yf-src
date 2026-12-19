@@ -39,7 +39,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +53,7 @@ import com.openminis.app.data.model.SubAgentLimits
 import com.openminis.app.data.model.SubAgentRoster
 import com.openminis.app.data.repository.ProviderRepository
 import com.openminis.app.provider.effectiveMaxThinkingLevel
+import com.openminis.app.agent.jobs.SubAgentConcurrencySetting
 import com.openminis.app.tools.AgentToolSwitch
 
 /** [T-sub-agents-v1] Sentinel id for a definition being created. */
@@ -213,6 +216,10 @@ fun SubAgentsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 )
             }
         }
+        // [YF-subagent-limit] 子代理任务上限 — how many sub-agent jobs may run at
+        // once in one conversation. Default 3 (minis upstream); raising it lets
+        // the model dispatch that many in parallel instead of queueing.
+        SubAgentConcurrencyRow(context)
         }
     }
 }
@@ -500,6 +507,46 @@ fun SubAgentDetailScreen(agentId: String, onBack: () -> Unit) {
  * leaves the user wondering where their text went; showing the count is what
  * makes the ceiling legible before they hit it.
  */
+/**
+ * [YF-subagent-limit] Numeric input for the per-conversation sub-agent
+ * concurrency cap. Persists on every valid digit change; the footer explains
+ * the memory/OOM trade-off.
+ */
+@Composable
+private fun SubAgentConcurrencyRow(context: android.content.Context) {
+    var text by remember { mutableStateOf(SubAgentConcurrencySetting.get(context).toString()) }
+    SettingsSection(
+        footer = stringResource(R.string.sub_agents_concurrency_footer),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.sub_agents_concurrency_title),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = text,
+                onValueChange = { v ->
+                    val digits = v.filter { it.isDigit() }.take(2)
+                    text = digits
+                    val n = digits.toIntOrNull()
+                    if (n != null && n in SubAgentConcurrencySetting.MIN..SubAgentConcurrencySetting.MAX) {
+                        SubAgentConcurrencySetting.set(context, n)
+                    }
+                },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.width(88.dp),
+                label = { Text(stringResource(R.string.sub_agents_concurrency_unit)) },
+            )
+        }
+    }
+}
+
 @Composable
 private fun FieldCounter(count: Int, limit: Int) {
     Text(

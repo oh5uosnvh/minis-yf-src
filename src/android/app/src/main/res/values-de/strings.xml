@@ -1905,6 +1905,9 @@
     <string name="sub_agents_move_up">Nach oben</string>
     <string name="sub_agents_title">Subagenten</string>
     <string name="sub_agents_add">Subagent hinzufügen</string>
+    <string name="sub_agents_concurrency_title">Aufgabenlimit für Sub-Agenten</string>
+    <string name="sub_agents_concurrency_footer">Maximale Anzahl gleichzeitig laufender Sub-Agent-Aufgaben. Höhere Werte verbrauchen mehr Speicher — zu hoch kann zu Ruckeln oder Abstürzen führen.</string>
+    <string name="sub_agents_concurrency_unit">Aufgaben</string>
     <string name="sub_agents_list_header">Subagenten</string>
     <string name="sub_agent_name">Name</string>
     <string name="sub_agent_description">Wann einsetzen</string>

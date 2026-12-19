@@ -2141,6 +2141,9 @@
     <string name="sub_agent_reasoning_footer_on">該子代理的每次執行都使用此強度，覆蓋模型分組的預設值。達不到該強度的模型會被限制在自身上限。</string>
     <string name="sub_agents_title">子代理</string>
     <string name="sub_agents_add">新增子代理</string>
+    <string name="sub_agents_concurrency_title">子代理任務上限</string>
+    <string name="sub_agents_concurrency_footer">同時執行的子代理任務上限。並發越高記憶體佔用越大，設定過高會導致嚴重卡頓甚至閃退。</string>
+    <string name="sub_agents_concurrency_unit">個</string>
     <string name="sub_agents_list_header">子代理</string>
     <string name="sub_agent_name">名稱</string>
     <string name="sub_agent_description">何時使用</string>

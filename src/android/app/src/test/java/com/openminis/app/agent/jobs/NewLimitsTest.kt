@@ -271,6 +271,6 @@ class NewLimitsTest {
     @Test
     fun `the model-facing tool text reads the per-parent constant`() {
         val tools = ProductionSources.read("tools/AgentTools.kt")
-        assertTrue(tools.contains("AgentJobRegistry.MAX_CONCURRENT_CHILD_JOBS_PER_PARENT} run at once in this conversation"))
+        assertTrue(tools.contains("AgentJobRegistry.maxConcurrentChildJobsPerParent} run at once in this conversation"))
     }
 }

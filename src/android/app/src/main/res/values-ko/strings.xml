@@ -1903,6 +1903,9 @@
     <string name="sub_agents_move_up">위로 이동</string>
     <string name="sub_agents_title">서브 에이전트</string>
     <string name="sub_agents_add">서브 에이전트 추가</string>
+    <string name="sub_agents_concurrency_title">서브 에이전트 동시 실행 한도</string>
+    <string name="sub_agents_concurrency_footer">동시에 실행할 수 있는 서브 에이전트 작업 수입니다. 높을수록 메모리를 더 많이 사용하며, 너무 높으면 느려지거나 앱이 종료될 수 있습니다.</string>
+    <string name="sub_agents_concurrency_unit">개</string>
     <string name="sub_agents_list_header">서브 에이전트</string>
     <string name="sub_agent_name">이름</string>
     <string name="sub_agent_description">사용 시점</string>

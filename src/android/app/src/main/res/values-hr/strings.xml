@@ -2091,6 +2091,9 @@
     <string name="agent_detail_delivery_value">Rezultat objavljen kao nova poruka</string>
     <string name="sub_agents_title">Podagenti</string>
     <string name="sub_agents_add">Dodaj podagenta</string>
+    <string name="sub_agents_concurrency_title">Ograničenje zadataka podagenta</string>
+    <string name="sub_agents_concurrency_footer">Najveći broj zadataka podagenta koji mogu istodobno raditi. Veće vrijednosti troše više memorije — previsoko može uzrokovati zapinjanje ili rušenje aplikacije.</string>
+    <string name="sub_agents_concurrency_unit">zadataka</string>
     <string name="sub_agents_list_header">Podagenti</string>
     <string name="sub_agents_list_footer">Asistent bira podagenta prema njegovu opisu, pa opis napišite kao \u201ckada ga koristiti\u201d. Redoslijed je onaj kojim ih vidi.</string>
     <string name="sub_agent_name">Naziv</string>

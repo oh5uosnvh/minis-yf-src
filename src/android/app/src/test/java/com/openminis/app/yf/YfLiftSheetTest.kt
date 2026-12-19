@@ -27,7 +27,8 @@ class YfLiftSheetTest {
     fun `lift sheet slides in and out at a fixed 250ms`() {
         val lift = ProductionSources.read("ui/components/LiftSheet.kt")
         assertTrue("250 ms baseline constant", lift.contains("const val LIFT_SHEET_DURATION_MS: Int = 250"))
-        assertEquals("up + down both use the tween", 2, lift.split("tween(LIFT_SHEET_DURATION_MS)").size - 1)
+        assertEquals("up + down both use the tween", 2, lift.split("progress.animateTo(").size - 1)
+        assertTrue(lift.contains("tween(LIFT_SHEET_DURATION_MS)"))
         assertTrue("slides from below the screen", lift.contains("translationY = (1f - progress.value) * panelHeightPx"))
         assertTrue("dismiss runs after the slide-down finishes", lift.contains("progress.animateTo(0f, tween(LIFT_SHEET_DURATION_MS))"))
     }

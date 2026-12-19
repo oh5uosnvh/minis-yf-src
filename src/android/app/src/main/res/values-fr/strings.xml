@@ -1905,6 +1905,9 @@
     <string name="sub_agents_move_up">Monter</string>
     <string name="sub_agents_title">Sous-agents</string>
     <string name="sub_agents_add">Ajouter un sous-agent</string>
+    <string name="sub_agents_concurrency_title">Limite de tâches de sous-agent</string>
+    <string name="sub_agents_concurrency_footer">Nombre maximal de tâches de sous-agent exécutées simultanément. Des valeurs plus élevées consomment plus de mémoire ; trop élevé peut causer des ralentissements ou un plantage.</string>
+    <string name="sub_agents_concurrency_unit">tâches</string>
     <string name="sub_agents_list_header">Sous-agents</string>
     <string name="sub_agent_name">Nom</string>
     <string name="sub_agent_description">Quand l’utiliser</string>

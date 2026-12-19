@@ -2094,6 +2094,9 @@
     <string name="agent_detail_delivery_value">结果以新消息送达</string>
     <string name="sub_agents_title">子代理</string>
     <string name="sub_agents_add">添加子代理</string>
+    <string name="sub_agents_concurrency_title">子代理任务上限</string>
+    <string name="sub_agents_concurrency_footer">同时运行的子代理任务上限。并发越高内存占用越大，设置过高会导致严重卡顿甚至闪退。</string>
+    <string name="sub_agents_concurrency_unit">个</string>
     <string name="sub_agents_list_header">子代理</string>
     <string name="sub_agents_list_footer">助手按描述来挑选子代理，所以描述要写成“什么时候该用它”。列表顺序就是它看到的顺序。</string>
     <string name="sub_agent_name">名称</string>

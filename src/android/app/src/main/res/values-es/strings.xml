@@ -1905,6 +1905,9 @@
     <string name="sub_agents_move_up">Mover arriba</string>
     <string name="sub_agents_title">Subagentes</string>
     <string name="sub_agents_add">Añadir subagente</string>
+    <string name="sub_agents_concurrency_title">Límite de tareas de subagente</string>
+    <string name="sub_agents_concurrency_footer">Máximo de tareas de subagente que pueden ejecutarse a la vez. Valores más altos usan más memoria; demasiado alto puede ralentizar mucho o cerrar la app.</string>
+    <string name="sub_agents_concurrency_unit">tareas</string>
     <string name="sub_agents_list_header">Subagentes</string>
     <string name="sub_agent_name">Nombre</string>
     <string name="sub_agent_description">Cuándo usarlo</string>

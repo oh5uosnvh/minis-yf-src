@@ -303,6 +303,8 @@ class MinisApp : Application(), ImageLoaderFactory {
         // the per-tool key, once, before anything reads it. Mirrors iOS
         // MinisApp.swift's AgentToolSwitch.migrateLegacyIfNeeded().
         com.openminis.app.tools.AgentToolSwitch.migrateLegacyIfNeeded(this)
+        // [YF-subagent-limit] Apply the user's 子代理任务上限 before any chat runs.
+        com.openminis.app.agent.jobs.SubAgentConcurrencySetting.applyStored(this)
 
         // T287-followup: ACRA spawns a separate reporter process named
         // "<package>:acra" (declared by the library's manifest) to send

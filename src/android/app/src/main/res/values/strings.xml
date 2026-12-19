@@ -2296,6 +2296,9 @@
     <string name="agent_detail_delivery_value">Result posted as a new message</string>
     <string name="sub_agents_title">Sub Agents</string>
     <string name="sub_agents_add">Add Sub Agent</string>
+    <string name="sub_agents_concurrency_title">Sub-agent task limit</string>
+    <string name="sub_agents_concurrency_footer">Max sub-agent tasks that can run at once. Higher values use more memory — too high can lag badly or crash the app.</string>
+    <string name="sub_agents_concurrency_unit">tasks</string>
     <string name="sub_agents_list_header">Sub Agents</string>
     <string name="sub_agents_list_footer">The assistant picks a sub agent by its description, so write the description as \u201cwhen to use this\u201d. Order is the order it sees them in.</string>
     <string name="sub_agent_name">Name</string>
