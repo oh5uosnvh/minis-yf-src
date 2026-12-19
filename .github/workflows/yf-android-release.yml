@@ -150,6 +150,13 @@ jobs:
             :app:assembleRelease
           ls -l app/build/outputs/apk/github/release/
 
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinisYF-1.15-yf.5-release
+          path: source/src/android/app/build/outputs/apk/github/release/app-github-release.apk
+          if-no-files-found: error
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.PAT }}
@@ -159,6 +166,7 @@ jobs:
           test -f "$APK"
           COMMIT=$(git -C source rev-parse HEAD)
           MAX=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '[.[].tag_name | select(startswith("yf-run-")) | sub("yf-run-"; "") | tonumber] | max // 0')
+          echo "previous max tag: $MAX"
           NEXT=$((MAX + 1))
           TAG="yf-run-${NEXT}"
           echo "publishing $TAG for $COMMIT"
@@ -166,6 +174,7 @@ jobs:
           NOTES=$(printf 'Minis YF 1.15-yf.5\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
             "$COMMIT" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}")
           gh release create "$TAG" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk" \
+            --repo "${GITHUB_REPOSITORY}" \
             --title "$TAG" \
             --target "$COMMIT" \
             --notes "$NOTES"
