@@ -1641,6 +1641,8 @@
     <string name="thinking_level_sheet_title">Denkintensiteit</string>
     <string name="model_picker_title">Model kiezen</string>
     <string name="model_picker_done">Gereed</string>
+    <string name="model_picker_select_all">Alles selecteren</string>
+    <string name="model_picker_clear_all">Wissen</string>
     <string name="model_picker_search_placeholder">Zoek modellen</string>
     <string name="model_picker_search_clear">Wissen</string>
     <string name="model_picker_groups_section">Modelgroepen</string>

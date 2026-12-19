@@ -1522,6 +1522,8 @@
     <string name="thinking_level_sheet_title">Düşünme Yoğunluğu</string>
     <string name="model_picker_title">Model Seç</string>
     <string name="model_picker_done">Bitti</string>
+    <string name="model_picker_select_all">Tümünü seç</string>
+    <string name="model_picker_clear_all">Temizle</string>
     <string name="model_picker_search_placeholder">Modellerde ara</string>
     <string name="model_picker_search_clear">Temizle</string>
     <string name="model_picker_groups_section">Model Grupları</string>

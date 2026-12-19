@@ -1641,6 +1641,8 @@
     <string name="thinking_level_sheet_title">شدت تفکر</string>
     <string name="model_picker_title">انتخاب مدل</string>
     <string name="model_picker_done">تمام</string>
+    <string name="model_picker_select_all">انتخاب همه</string>
+    <string name="model_picker_clear_all">پاک کردن</string>
     <string name="model_picker_search_placeholder">جستجوی مدل‌ها</string>
     <string name="model_picker_search_clear">پاک کردن</string>
     <string name="model_picker_groups_section">گروه‌های مدل</string>

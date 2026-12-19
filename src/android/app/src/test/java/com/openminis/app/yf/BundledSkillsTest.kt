@@ -15,7 +15,8 @@ import org.junit.Test
  *
  *   skills / files / per-file sha256 verified / idempotent second pass.
  *
- * The manifest is the oracle: 419 skills, 1040 files. Anything less fails.
+ * The manifest is the oracle: 481 skills, 1524 files (419+1040 original YF
+ * skills + 62/484 from the pojia package merged in). Anything less fails.
  */
 class BundledSkillsTest {
 
@@ -41,10 +42,10 @@ class BundledSkillsTest {
             println("[skills] manifest declares skills=${manifest!!.declaredSkillCount} files=${manifest.declaredFileCount}")
 
             assertTrue("first pass must extract", report.ran)
-            assertEquals("skill count must match the manifest", 419, report.skills)
-            assertEquals("file count must match the manifest", 1040, report.filesWritten)
+            assertEquals("skill count must match the manifest", 481, report.skills)
+            assertEquals("file count must match the manifest", 1524, report.filesWritten)
             assertEquals("every file must verify", report.verifiedTotal, report.verified)
-            assertEquals("no manifest file may be missing", 1040, report.verifiedTotal)
+            assertEquals("no manifest file may be missing", 1524, report.verifiedTotal)
             assertEquals(manifest.declaredSkillCount, report.skills)
             assertEquals(manifest.declaredFileCount, report.filesWritten)
 
@@ -52,6 +53,12 @@ class BundledSkillsTest {
             val sample = File(root, "401-403-bypass/SKILL.md")
             assertTrue("expected ${sample.absolutePath}", sample.isFile)
             assertTrue(sample.readText().isNotBlank())
+
+            // [YF-pojia-bundled] A pojia skill must land in the same tree, so the
+            // agent sees both libraries through one directory.
+            val pojiaSkill = File(root, "android-dev/SKILL.md")
+            assertTrue("expected ${pojiaSkill.absolutePath}", pojiaSkill.isFile)
+            assertTrue(pojiaSkill.readText().isNotBlank())
 
             val marker = BundledSkillsCore.markerFile(root)
             assertTrue("marker must exist", marker.isFile)

@@ -77,7 +77,7 @@ object PersonaStore {
             name = it.displayName,
             body = "",
             icon = it.emoji,
-            style = "",
+            style = it.style,
             lang = "auto",
             builtin = true,
         )
@@ -131,7 +131,8 @@ object PersonaStore {
             if (legacyIsMeaningful && legacy != null) add(PersonaCore.fromSoul(legacy))
             addAll(builtinStubs())
         }
-        val active = if (legacyIsMeaningful) PersonaCore.LEGACY_ID else PersonaCore.BUILTIN_YUFENG
+        // [YF-pojia-bundled] Fresh installs start on 小代码酱 (the pojia persona).
+        val active = if (legacyIsMeaningful) PersonaCore.LEGACY_ID else PersonaCore.BUILTIN_XIAODAIMA
         val set = PersonaSet(active = active, items = items)
         persist(context, set)
         set.activePersona()?.let { p ->
@@ -190,6 +191,9 @@ object PersonaStore {
                 // constants so the list and the prompt agree.
                 name = parsed.metadata.name.takeIf { it.isNotBlank() && it != SoulMetadata.DEFAULT.name } ?: builtin.displayName,
                 icon = builtin.emoji,
+                // [YF-pojia-bundled] The pojia soul ships its tone separately
+                // (prompts/soul.style.txt); carry it into the prompt.
+                style = parsed.metadata.style.ifBlank { builtin.style },
             ),
             body = parsed.body,
         )

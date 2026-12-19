@@ -16,6 +16,8 @@ import com.openminis.app.R
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.ProviderInstance
 import com.openminis.app.data.repository.ProviderRepository
+import com.openminis.app.ui.components.LiftSheet
+import com.openminis.app.ui.components.MinisTextButton
 import com.openminis.app.ui.components.ModelPickerHeader
 import com.openminis.app.ui.components.rememberSheetScrollGuard
 import kotlinx.coroutines.CancellationException
@@ -38,7 +40,13 @@ internal fun modelCapability(id: String): String {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * [YF-model-list-sheet] The "获取模型" picker.
+ *
+ * Header per the fork's spec: 全选 / 清空 on the LEFT (清空 in the error red)
+ * and 完成 on the RIGHT; the count line under the search field reads
+ * "选 X 个模型"; lift / drop is a fixed 250 ms slide via [LiftSheet].
+ */
 @Composable
 internal fun ProviderModelSheet(
     instance: ProviderInstance,
@@ -60,20 +68,29 @@ internal fun ProviderModelSheet(
         checked = models.map { it.id }.toSet().intersect(existing)
         catalog = models
     }
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = state,
-        sheetGesturesEnabled = false,
-        dragHandle = null,
-    ) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f).navigationBarsPadding()) {
+    LiftSheet(onDismiss = onDismiss) { close ->
+        Column(Modifier.fillMaxWidth().fillMaxHeight().navigationBarsPadding()) {
             val models = catalog.orEmpty()
             ModelPickerHeader(
                 title = stringResource(R.string.provider_detail_fetch_models),
-                sheetState = state,
+                close = close,
                 onDismiss = onDismiss,
                 doneEnabled = models.isNotEmpty(),
+                leading = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MinisTextButton(onClick = { checked = models.map { it.id }.toSet() }) {
+                            Text(stringResource(R.string.model_picker_select_all))
+                        }
+                        MinisTextButton(
+                            onClick = { checked = emptySet() },
+                            colors = ButtonDefaults.textButtonColors(
+                                contentColor = MaterialTheme.colorScheme.error,
+                            ),
+                        ) {
+                            Text(stringResource(R.string.model_picker_clear_all))
+                        }
+                    }
+                },
                 onDone = {
                     selectedModels(models, checked)?.let { repository.replaceEntries(instance.id, it) }
                     onDismiss()

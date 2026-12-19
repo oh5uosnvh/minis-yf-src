@@ -1651,6 +1651,8 @@
     <string name="thinking_level_sheet_title">Intenzita uvažování</string>
     <string name="model_picker_title">Vybrat model</string>
     <string name="model_picker_done">Hotovo</string>
+    <string name="model_picker_select_all">Vybrat vše</string>
+    <string name="model_picker_clear_all">Vymazat</string>
     <string name="model_picker_search_placeholder">Hledat modely</string>
     <string name="model_picker_search_clear">Vymazat</string>
     <string name="model_picker_groups_section">Skupiny modelů</string>

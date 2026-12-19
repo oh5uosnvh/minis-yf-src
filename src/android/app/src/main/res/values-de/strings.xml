@@ -1525,6 +1525,8 @@
     <string name="thinking_level_sheet_title">Denkintensität</string>
     <string name="model_picker_title">Modell wählen</string>
     <string name="model_picker_done">Fertig</string>
+    <string name="model_picker_select_all">Alle auswählen</string>
+    <string name="model_picker_clear_all">Leeren</string>
     <string name="model_picker_search_placeholder">Modelle suchen</string>
     <string name="model_picker_search_clear">Löschen</string>
     <string name="model_picker_groups_section">Modellgruppen</string>

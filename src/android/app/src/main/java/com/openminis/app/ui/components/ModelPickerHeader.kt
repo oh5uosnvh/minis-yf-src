@@ -13,34 +13,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.openminis.app.R
-import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * [YF-lift-sheet] Shared header for the picker sheets.
+ *
+ * Title centred, "完成" on the right, an optional [leading] slot on the left
+ * (the model-list sheet puts 全选 / 清空 there). Closing goes through [close],
+ * which runs the sheet's 250 ms slide-down and only then the caller's action;
+ * the drag handle area above the row also closes on a downward drag > 56dp.
+ */
 @Composable
 internal fun ModelPickerHeader(
     title: String,
-    sheetState: SheetState,
+    close: (() -> Unit) -> Unit,
     onDismiss: () -> Unit,
+    leading: (@Composable () -> Unit)? = null,
     doneEnabled: Boolean = true,
     onDone: () -> Unit = onDismiss,
 ) {
-    val scope = rememberCoroutineScope()
-    val dismiss by rememberUpdatedState(onDismiss)
     var closing by remember { mutableStateOf(false) }
-    fun close(action: () -> Unit) {
-        if (closing) return
-        closing = true
-        scope.launch {
-            try {
-                sheetState.hide()
-                if (!sheetState.isVisible) action()
-            } finally {
-                closing = false
-            }
-        }
-    }
     Column(
-        Modifier.fillMaxWidth().pointerInput(sheetState) {
+        Modifier.fillMaxWidth().pointerInput(close) {
             val threshold = 56.dp.toPx()
             var distance = 0f
             detectVerticalDragGestures(
@@ -48,7 +41,10 @@ internal fun ModelPickerHeader(
                 onVerticalDrag = { change, dy ->
                     change.consume()
                     distance += dy
-                    if (distance > threshold) close { dismiss() }
+                    if (distance > threshold && !closing) {
+                        closing = true
+                        close(onDismiss)
+                    }
                 },
             )
         },
@@ -56,12 +52,18 @@ internal fun ModelPickerHeader(
     ) {
         Spacer(Modifier.padding(top = 6.dp, bottom = 4.dp).size(32.dp, 4.dp)
             .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), RoundedCornerShape(2.dp)))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Spacer(Modifier.weight(1f))
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                MinisTextButton(onClick = { close(onDone) }, enabled = doneEnabled && !closing) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+            if (leading != null) {
+                Box(Modifier.align(Alignment.CenterStart)) { leading() }
+            }
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.Center),
+            )
+            Box(Modifier.align(Alignment.CenterEnd)) {
+                MinisTextButton(onClick = { if (!closing) { closing = true; close(onDone) } }, enabled = doneEnabled && !closing) {
                     Text(stringResource(R.string.model_picker_done))
                 }
             }

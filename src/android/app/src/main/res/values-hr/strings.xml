@@ -1666,6 +1666,8 @@
     <string name="thinking_level_sheet_title">Intenzitet razmišljanja</string>
     <string name="model_picker_title">Odaberite model</string>
     <string name="model_picker_done">Gotovo</string>
+    <string name="model_picker_select_all">Odaberi sve</string>
+    <string name="model_picker_clear_all">Očisti</string>
     <string name="model_picker_search_placeholder">Pretraži modele</string>
     <string name="model_picker_search_clear">Očisti</string>
     <string name="model_picker_groups_section">Grupe modela</string>

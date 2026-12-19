@@ -150,11 +150,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.openminis.app.ui.components.LiftSheet
 import com.openminis.app.ui.components.ModelPickerHeader
 import com.openminis.app.ui.components.rememberSheetScrollGuard
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -394,21 +393,11 @@ internal fun ModelPickerSheet(
         else searchResult?.sections?.map { it.key to it.entries } ?: baseSections
     val truncatedSearch = searchResult?.takeIf { query.isNotEmpty() && it.truncated }
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        sheetGesturesEnabled = false,
-        properties = androidx.compose.material3.ModalBottomSheetProperties(
-            shouldDismissOnBackPress = false,
-            shouldDismissOnClickOutside = false,
-        ),
-        dragHandle = null,
-    ) {
+    LiftSheet(onDismiss = onDismiss) { close ->
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.9f)
+                .fillMaxHeight()
                 // [T-android-model-picker-polish] navigationBarsPadding ALONE.
                 //
                 // This also carried a fixed `padding(bottom = 32.dp)`, so the
@@ -420,7 +409,7 @@ internal fun ModelPickerSheet(
                 // floats too high off the home indicator".
                 .navigationBarsPadding(),
         ) {
-            ModelPickerHeader(stringResource(R.string.model_picker_title), sheetState, onDismiss)
+            ModelPickerHeader(stringResource(R.string.model_picker_title), close, onDismiss)
 
             // ── Search bar (iOS: capsule rounded) ──
             //

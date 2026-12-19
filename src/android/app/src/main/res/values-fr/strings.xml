@@ -1525,6 +1525,8 @@
     <string name="thinking_level_sheet_title">Intensité de réflexion</string>
     <string name="model_picker_title">Choisir un modèle</string>
     <string name="model_picker_done">Terminé</string>
+    <string name="model_picker_select_all">Tout sélectionner</string>
+    <string name="model_picker_clear_all">Effacer</string>
     <string name="model_picker_search_placeholder">Rechercher des modèles</string>
     <string name="model_picker_search_clear">Effacer</string>
     <string name="model_picker_groups_section">Groupes de modèles</string>

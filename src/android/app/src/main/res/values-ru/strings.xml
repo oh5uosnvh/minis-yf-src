@@ -1526,6 +1526,8 @@
     <string name="thinking_level_sheet_title">Интенсивность размышления</string>
     <string name="model_picker_title">Выбор модели</string>
     <string name="model_picker_done">Готово</string>
+    <string name="model_picker_select_all">Выбрать все</string>
+    <string name="model_picker_clear_all">Очистить</string>
     <string name="model_picker_search_placeholder">Поиск моделей</string>
     <string name="model_picker_search_clear">Очистить</string>
     <string name="model_picker_groups_section">Группы моделей</string>

@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MovieCreation
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.filled.Visibility
@@ -664,13 +663,6 @@ fun ProviderDetailScreen(
                     }
                 },
                 showChevron = false,
-                trailing = {
-                    Icon(
-                        Icons.Default.Refresh,
-                        contentDescription = stringResource(R.string.provider_detail_refresh_models),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
                 showDivider = entries.isNotEmpty() || true,
             )
 

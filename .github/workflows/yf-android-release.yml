@@ -1,0 +1,171 @@
+name: yf-android-release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+env:
+  YF_REAL_GITHUB: obra/superpowers
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/local/lib/android/sdk/ndk \
+            /usr/share/swift 2>/dev/null || true
+          df -h /
+
+      - name: Checkout private source
+        uses: actions/checkout@v4
+        with:
+          repository: oh5uosnvh/minis-yf-src
+          token: ${{ secrets.PAT }}
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Source provenance
+        working-directory: source
+        run: |
+          echo "commit=$(git rev-parse HEAD)"
+          git log --oneline -1
+          git status --porcelain | head -20
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          java-package: jdk
+
+      - name: Use hosted Android SDK
+        run: |
+          test -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-36" \
+            "build-tools;35.0.0" "build-tools;36.0.0" \
+            "ndk;27.0.12077973" "ndk;28.0.13004108" "cmake;3.22.1" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.0.13004108" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.0.13004108" >> "$GITHUB_ENV"
+          ls "$ANDROID_HOME/ndk"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: source/deps/rclone-mobile/go.mod
+          cache: true
+          cache-dependency-path: source/deps/rclone-mobile/go.sum
+
+      - name: Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/.gradle/caches/modules-2
+          key: gradle-Linux-8111-${{ hashFiles('source/src/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-Linux-8111-
+
+      - name: Build native dependencies (proot, rootfs, rclone)
+        working-directory: source
+        run: |
+          set -x
+          chmod +x deps/*.sh scripts/*.sh
+          ./deps/build_proot.sh
+          ./scripts/prepare_android_sandbox.sh
+          go install golang.org/x/mobile/cmd/gomobile@latest
+          export PATH="$PATH:$(go env GOPATH)/bin"
+          gomobile init
+          ./deps/build_rclone_android.sh
+          mkdir -p src/android/app/libs
+          cp deps/build/rclone/rclone.aar src/android/app/libs/rclone.aar
+          ls -l src/android/app/libs src/android/app/src/main/assets | head -30
+
+      - name: Signing keystore (create once, persist in the private repo)
+        id: keystore
+        env:
+          PAT: ${{ secrets.PAT }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+        run: |
+          set -euo pipefail
+          echo "::add-mask::$KS_PASS"
+          API="https://api.github.com/repos/oh5uosnvh/minis-yf-src/contents/keys/minisyf.jks.b64"
+          mkdir -p "$RUNNER_TEMP/keys"
+          KS="$RUNNER_TEMP/keys/minisyf.jks"
+          code=$(curl -sS -o "$RUNNER_TEMP/ks.json" -w '%{http_code}' \
+            -H "Authorization: token $PAT" -H "Accept: application/vnd.github+json" "$API")
+          if [ "$code" = "200" ]; then
+            echo "keystore: reusing the one already in the private repo"
+            jq -r .content "$RUNNER_TEMP/ks.json" | tr -d '\n' | base64 -d > "$KS"
+          else
+            echo "keystore: none in the private repo (HTTP $code) — generating"
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias minisyf \
+              -keyalg RSA -keysize 4096 -validity 10000 \
+              -dname "CN=Minis YF, O=Minis YF, C=CN" \
+              -storepass "$KS_PASS" -keypass "$KS_PASS"
+            jq -n --arg c "$(base64 -w0 "$KS")" --arg m "ci: add the Minis YF signing keystore (password lives only in the repository secret)" \
+              '{message:$m, content:$c}' > "$RUNNER_TEMP/put.json"
+            curl -sS -X PUT -H "Authorization: token $PAT" \
+              -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" \
+              --data @"$RUNNER_TEMP/put.json" "$API" > /dev/null
+          fi
+          keytool -list -keystore "$KS" -storepass "$KS_PASS" | grep -i minisyf
+          echo "path=$KS" >> "$GITHUB_OUTPUT"
+
+      - name: Unit tests (YF fork rules)
+        working-directory: source/src/android
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvm.options=-Xmx4g \
+            -Pandroid.suppressUnsupportedCompileSdk=36 \
+            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*'
+          echo "--- test reports ---"
+          find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
+
+      - name: Build signed release APK
+        working-directory: source/src/android
+        env:
+          YF_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          YF_KEYSTORE_PASSWORD: ${{ secrets.KS_PASS }}
+          YF_KEY_ALIAS: minisyf
+          YF_KEY_PASSWORD: ${{ secrets.KS_PASS }}
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvm.options=-Xmx4g \
+            -Pandroid.suppressUnsupportedCompileSdk=36 \
+            :app:assembleRelease
+          ls -l app/build/outputs/apk/github/release/
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
+        run: |
+          set -euo pipefail
+          APK="source/src/android/app/build/outputs/apk/github/release/app-github-release.apk"
+          test -f "$APK"
+          COMMIT=$(git -C source rev-parse HEAD)
+          MAX=$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '[.[].tag_name | select(startswith("yf-run-")) | sub("yf-run-"; "") | tonumber] | max // 0')
+          NEXT=$((MAX + 1))
+          TAG="yf-run-${NEXT}"
+          echo "publishing $TAG for $COMMIT"
+          cp "$APK" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk"
+          NOTES=$(printf 'Minis YF 1.15-yf.5\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
+            "$COMMIT" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}")
+          gh release create "$TAG" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk" \
+            --title "$TAG" \
+            --target "$COMMIT" \
+            --notes "$NOTES"

@@ -14,29 +14,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.openminis.app.R
+import com.openminis.app.ui.components.LiftSheet
 import com.openminis.app.ui.components.ModelPickerHeader
 import com.openminis.app.ui.components.rememberSheetScrollGuard
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UserAgentPickerSheet(
     value: String,
     onPick: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = state,
-        sheetGesturesEnabled = false,
-        properties = ModalBottomSheetProperties(
-            shouldDismissOnBackPress = false,
-            shouldDismissOnClickOutside = false,
-        ),
-        dragHandle = null,
-    ) {
-        Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f).navigationBarsPadding()) {
-            ModelPickerHeader(stringResource(R.string.provider_ua_presets), state, onDismiss)
+    LiftSheet(onDismiss = onDismiss) { close ->
+        Column(Modifier.fillMaxWidth().fillMaxHeight().navigationBarsPadding()) {
+            ModelPickerHeader(stringResource(R.string.provider_ua_presets), close, onDismiss)
             LazyColumn(Modifier.weight(1f).selectableGroup().nestedScroll(rememberSheetScrollGuard())) {
                 items(builtInUserAgents, key = { it.name }) { preset ->
                     val selected = value == preset.value

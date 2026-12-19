@@ -1526,6 +1526,8 @@
     <string name="thinking_level_sheet_title">Intensywność myślenia</string>
     <string name="model_picker_title">Wybierz model</string>
     <string name="model_picker_done">Gotowe</string>
+    <string name="model_picker_select_all">Zaznacz wszystko</string>
+    <string name="model_picker_clear_all">Wyczyść</string>
     <string name="model_picker_search_placeholder">Szukaj modeli</string>
     <string name="model_picker_search_clear">Wyczyść</string>
     <string name="model_picker_groups_section">Grupy modeli</string>

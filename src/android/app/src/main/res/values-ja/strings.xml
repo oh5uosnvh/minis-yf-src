@@ -1529,6 +1529,8 @@
     <string name="thinking_level_sheet_title">思考の強度</string>
     <string name="model_picker_title">モデルを選択</string>
     <string name="model_picker_done">完了</string>
+    <string name="model_picker_select_all">すべて選択</string>
+    <string name="model_picker_clear_all">クリア</string>
     <string name="model_picker_search_placeholder">モデルを検索</string>
     <string name="model_picker_search_clear">クリア</string>
     <string name="model_picker_groups_section">モデルグループ</string>

@@ -38,10 +38,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -166,27 +164,18 @@ fun UnifiedModelPickerSheet(
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val cardShape = RoundedCornerShape(14.dp)
 
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        sheetGesturesEnabled = false,
-        properties = androidx.compose.material3.ModalBottomSheetProperties(
-            shouldDismissOnBackPress = false,
-            shouldDismissOnClickOutside = false,
-        ),
-        dragHandle = null,
-    ) {
-        // 0.9f fixed height + nav-bar inset, exactly like the main picker —
-        // a content-wrapping column here let the voice pickers (whose provider
-        // sections seed expanded) grow to cover the full screen.
+    LiftSheet(onDismiss = onDismiss) { close ->
+        // 0.9f fixed height (LiftSheet's default) + nav-bar inset, exactly like
+        // the main picker — a content-wrapping column here let the voice
+        // pickers (whose provider sections seed expanded) grow to cover the
+        // full screen.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .fillMaxHeight(0.9f)
+                .fillMaxHeight()
                 .navigationBarsPadding(),
         ) {
-            ModelPickerHeader(title, sheetState, onDismiss)
+            ModelPickerHeader(title, close, onDismiss)
 
             // ── Search bar — the main picker's exact OutlinedTextField
             // DecorationBox recipe (ChatModelPickerSheet [T-android-search-height]):

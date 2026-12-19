@@ -1646,6 +1646,8 @@
     <string name="thinking_level_sheet_title">Intensità del ragionamento</string>
     <string name="model_picker_title">Scegli modello</string>
     <string name="model_picker_done">Fine</string>
+    <string name="model_picker_select_all">Seleziona tutto</string>
+    <string name="model_picker_clear_all">Cancella</string>
     <string name="model_picker_search_placeholder">Cerca modelli</string>
     <string name="model_picker_search_clear">Cancella</string>
     <string name="model_picker_groups_section">Gruppi di modelli</string>

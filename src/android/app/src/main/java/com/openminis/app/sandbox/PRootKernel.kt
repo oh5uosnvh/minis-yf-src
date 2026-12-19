@@ -282,7 +282,9 @@ object PRootKernel {
         // [T-mcp-integration-android] mcp-servers is global (like memory/skills):
         // binding it here makes the in-PRoot minis-mcp-cli read/write the SAME
         // servers.json the Android Settings UI does (host: minis-global/mcp-servers).
-        listOf("memory", "skills", "shared", "mcp-servers").forEach { subdir ->
+        // [YF-pojia-bundled] pojia/ holds the 破甲 package tree (pojia.zip,
+        // hash-verified) so the agent shell reaches it at /var/minis/pojia.
+        listOf("memory", "skills", "shared", "mcp-servers", "pojia").forEach { subdir ->
             val hostDir = File(globalBase, subdir).also { it.mkdirs() }
             bindMounts["/var/minis/$subdir"] = hostDir.absolutePath
         }

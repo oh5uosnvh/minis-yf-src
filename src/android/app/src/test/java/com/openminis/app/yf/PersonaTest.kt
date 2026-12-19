@@ -40,6 +40,8 @@ class PersonaTest {
             "yufeng" to "14c05bd6f919167c7052bf4e6e1f29c57e50aede73c027321a978c371a8849b9",
             "xiaomajiang" to "111bcf3a26ec7e300d592e298231fe7d611526de3b86c1cdd1002c94d89536ed",
             "lizi" to "a508f90ab87f2be320fc70fe0434a811afc17f229701aad5a5568680fd25edd0",
+            // [YF-pojia-bundled] 小代码酱 = pojia/prompts/soul.body.md, byte-identical.
+            "xiaodaima" to "da29a15235cdd9fb93b0c974e785119a3a47e74d4b12bd285e91d010169b6341",
         )
         for ((id, hash) in expected) {
             val file = File(assetsDir, "soul_personas/$id.md")

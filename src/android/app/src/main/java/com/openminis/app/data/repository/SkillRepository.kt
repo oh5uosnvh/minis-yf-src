@@ -249,6 +249,10 @@ class SkillRepository(private val context: Context) {
             } else if (report.ran || _skills.value.isEmpty()) {
                 requestReload("bundled-skills", force = true)
             }
+            // [YF-pojia-bundled] The 破甲 package (1254 files, hash-verified) into
+            // <filesDir>/minis-global/pojia, plus the one-time GLOBAL.md seed.
+            com.openminis.app.skills.PojiaBundledInstaller.install(context)
+            com.openminis.app.skills.PojiaBundledInstaller.seedMemory(context)
         }
         startReloadWorker()
     }

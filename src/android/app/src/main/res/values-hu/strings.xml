@@ -1641,6 +1641,8 @@
     <string name="thinking_level_sheet_title">Gondolkodás intenzitása</string>
     <string name="model_picker_title">Modell kiválasztása</string>
     <string name="model_picker_done">Kész</string>
+    <string name="model_picker_select_all">Összes kiválasztása</string>
+    <string name="model_picker_clear_all">Törlés</string>
     <string name="model_picker_search_placeholder">Modellek keresése</string>
     <string name="model_picker_search_clear">Törlés</string>
     <string name="model_picker_groups_section">Modellcsoportok</string>

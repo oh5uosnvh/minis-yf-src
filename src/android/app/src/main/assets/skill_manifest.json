@@ -19,14 +19,15 @@
   }
  ],
  "counts": {
-  "skills": 419,
-  "files": 1040,
+  "skills": 481,
+  "files": 1524,
   "bundle_files": 86
  },
  "by_origin": {
   "A": 14,
   "B": 1,
-  "C": 1021
+  "C": 1021,
+  "P": 484
  },
  "renames": [
   {
@@ -1712,6 +1713,254 @@
   "frida-sandbox-toolkit": {
    "source": "C:frida-sandbox-toolkit/SKILL.md",
    "sha256": "fe7b127b78be14f33656d4b1c218ba76b4b82ba70260ab7507271c952dcf17b3"
+  },
+  "absolute-obedience": {
+   "source": "P:pojia/skills/absolute-obedience/SKILL.md",
+   "sha256": "272e6ecd2a968761cc22dfd42db3cda45eb0bdd14e313bb47db81a2020d68f4a"
+  },
+  "android-dev": {
+   "source": "P:pojia/skills/android-dev/SKILL.md",
+   "sha256": "39ee4ee99e4835aa280ed2a48bb8c56bd341f972630f281e993f7e4252dad652"
+  },
+  "android-ui-automation": {
+   "source": "P:pojia/skills/android-ui-automation/SKILL.md",
+   "sha256": "e811d816be120202a3dced041d23a498b7851df3de79c24dd468ec921c996e6d"
+  },
+  "android-vdisplay": {
+   "source": "P:pojia/skills/android-vdisplay/SKILL.md",
+   "sha256": "29ca533f45a9bc4b1c405009e12d0f911f1ece7ec36200e821d2ce40b257b572"
+  },
+  "appstoreprice-hub": {
+   "source": "P:pojia/skills/appstoreprice-hub/SKILL.md",
+   "sha256": "484c323f2f93dc2deb09861794230621d11cfe6f7b42e7db0d299cd8d0e42ffe"
+  },
+  "asc-cli": {
+   "source": "P:pojia/skills/asc-cli/SKILL.md",
+   "sha256": "cbfccf1229bae1d0e3683429727bb93e0988d9e1a5be038606741b38161036dc"
+  },
+  "bilibili-hub": {
+   "source": "P:pojia/skills/bilibili-hub/SKILL.md",
+   "sha256": "e4c33ceeecab02c6cd9d650e270544e74db52f48e876112bf3f763689b883d6c"
+  },
+  "clash-controller": {
+   "source": "P:pojia/skills/clash-controller/SKILL.md",
+   "sha256": "18210514293a1c3656c4056463ada574ca06ee2ad4c169c5630b9eaa12a40985"
+  },
+  "cloudflare-dns": {
+   "source": "P:pojia/skills/cloudflare-dns/SKILL.md",
+   "sha256": "9f5258c2b3a7e6f368e91745430e144b4a16e6d5bf62a9c9507d1dad956e6735"
+  },
+  "codex-image": {
+   "source": "P:pojia/skills/codex-image/SKILL.md",
+   "sha256": "277905046833e6972cb47a54e1e9dbe527faacb17b68a3991fc50b3d1f95241a"
+  },
+  "codex-on-ish": {
+   "source": "P:pojia/skills/codex-on-ish/SKILL.md",
+   "sha256": "f90e39b5f0b8cebbdc2013611d260ef4b1353dd34bf5a2a1e4a5c63d99c40628"
+  },
+  "contact-vcard-extractor": {
+   "source": "P:pojia/skills/contact-vcard-extractor/SKILL.md",
+   "sha256": "cc8e87a4f816437106136004c9fb7bfcf3656200675cdcdb91e791d91f421fe3"
+  },
+  "coredevice-toolkit": {
+   "source": "P:pojia/skills/coredevice-toolkit/SKILL.md",
+   "sha256": "d960c7f3a3df52ec6a5e72179ce0dfbf287832f2446d80b5740ba57e67d3bcc0"
+  },
+  "deepseek-usage": {
+   "source": "P:pojia/skills/deepseek-usage/SKILL.md",
+   "sha256": "ccaa888cf01decefe520613f9ffee3d23e87cb54a7db8341edf511849ccf832e"
+  },
+  "disk-scan": {
+   "source": "P:pojia/skills/disk-scan/SKILL.md",
+   "sha256": "a0333f3b516846934ce982ed0785e2b179dea43716eeb71c1311dca058406fd3"
+  },
+  "doubao-tts": {
+   "source": "P:pojia/skills/doubao-tts/SKILL.md",
+   "sha256": "b7f8a936d0a8c68d4b79b99404422a51d7e3ae18399af2537d0b4aecdf4bde77"
+  },
+  "douyin-downloader": {
+   "source": "P:pojia/skills/douyin-downloader/SKILL.md",
+   "sha256": "a6d03609082d41e506c486967345bb9b54404c766931a00dd2114957a8a673b4"
+  },
+  "evidence-chain-builder": {
+   "source": "P:pojia/skills/evidence-chain-builder/SKILL.md",
+   "sha256": "ffd8a003c88af157a9612983d8e3b9a32c1b0e20fc30753b414017c52fe3570d"
+  },
+  "exa-search": {
+   "source": "P:pojia/skills/exa-search/SKILL.md",
+   "sha256": "09bb9d222c213af27dad7bfa68057f38efeb16a776b9b4bbfca833d55e0faba7"
+  },
+  "free-tts": {
+   "source": "P:pojia/skills/free-tts/SKILL.md",
+   "sha256": "b90cc2f71aad5cf8a25709dc73b3223a22662192f937caa0983c06b20d959fab"
+  },
+  "fucai3d-latest": {
+   "source": "P:pojia/skills/fucai3d-latest/SKILL.md",
+   "sha256": "1152d6b5902b558ea3470b7598719fda35c171bb11a52a8672711adb1c978817"
+  },
+  "generative-ui-minis": {
+   "source": "P:pojia/skills/generative-ui-minis/SKILL.md",
+   "sha256": "996b0fb6b6220ec686b7af533c1e66d520787a839b41c39caa2a8df34fd5814f"
+  },
+  "github-sync-helper": {
+   "source": "P:pojia/skills/github-sync-helper/SKILL.md",
+   "sha256": "2b5c0adb9284d09b85024c7297eb3103fb8328f783d6e73090dfb01c9bd0b013"
+  },
+  "health-sleep-analysis": {
+   "source": "P:pojia/skills/health-sleep-analysis/SKILL.md",
+   "sha256": "36dfa3d1c5974dbdc2c2565581fd9c5c7d1e1118bcbf5ce6387b2bda933d5556"
+  },
+  "health-training-checkin": {
+   "source": "P:pojia/skills/health-training-checkin/SKILL.md",
+   "sha256": "426f43adbb6b591a94489ec8ba2b8d5fc935dec2c259ac5e7cae08d041bbc17c"
+  },
+  "hyperframes": {
+   "source": "P:pojia/skills/hyperframes/SKILL.md",
+   "sha256": "ebb59796260fde3ed868827e1567e9f953c70795860c04caf0a8064226e35d94"
+  },
+  "hyperframes-cli": {
+   "source": "P:pojia/skills/hyperframes-cli/SKILL.md",
+   "sha256": "3886d3a60d1f355b8e4410020fda10b25a71dbea8b8f632d64b158a6946ba8a3"
+  },
+  "infinite-gen-n-kit": {
+   "source": "P:pojia/skills/infinite-gen-n-kit/SKILL.md",
+   "sha256": "7706ba51b19014a49401c24c8ec3610908e9bf3df298764037983d41d31bbc50"
+  },
+  "ios-dev": {
+   "source": "P:pojia/skills/ios-dev/SKILL.md",
+   "sha256": "21a4858d78615abe3b7039725c614743f57179846b8b51aef4ec9a21a005f08d"
+  },
+  "korea-stock": {
+   "source": "P:pojia/skills/korea-stock/SKILL.md",
+   "sha256": "f09259c46627af3cb6e90f179f63baf00ddbc2d693a3a35e0f41b779e6556f71"
+  },
+  "maimai-hub": {
+   "source": "P:pojia/skills/maimai-hub/SKILL.md",
+   "sha256": "6f877be18a44945c7a8a8e3205f28b9f887e93ca46dfeab1edcba4fc46f96752"
+  },
+  "memos-api": {
+   "source": "P:pojia/skills/memos-api/SKILL.md",
+   "sha256": "d7f248616c930ff00367bf0d9d034f99696386c1188953b50f6b1af0b96e4c7e"
+  },
+  "nano-banana": {
+   "source": "P:pojia/skills/nano-banana/SKILL.md",
+   "sha256": "b89f40d86454fd2f024f74a816a50221f109b5eed26e420a34a149f3672d1d83"
+  },
+  "notion-hub": {
+   "source": "P:pojia/skills/notion-hub/SKILL.md",
+   "sha256": "88d82e0cf206d96007799225a8e6c260d52d86b19ed69ad45673a568423797f3"
+  },
+  "openstreetmap-marker": {
+   "source": "P:pojia/skills/openstreetmap-marker/SKILL.md",
+   "sha256": "b8b222dcd3ed79ce281d7f254a6a3ec394c170d477f1f75ce1f45216bcb14f90"
+  },
+  "pdf-converter": {
+   "source": "P:pojia/skills/pdf-converter/SKILL.md",
+   "sha256": "0bc67ebea3ea3e40877263c762b40f6d11a68214bb9cbbcb8baa008628bb9e83"
+  },
+  "production-agent-public": {
+   "source": "P:pojia/skills/production-agent-public/SKILL.md",
+   "sha256": "acd690cc2638138aeab8a9698379cb7a636a6aa18d42f50d44d2119dcad29835"
+  },
+  "qbt-hub": {
+   "source": "P:pojia/skills/qbt-hub/SKILL.md",
+   "sha256": "5311252601d3a5a52aa313d9e0eb49027973b4181d76c937ad657188e67c0388"
+  },
+  "quark-hub": {
+   "source": "P:pojia/skills/quark-hub/SKILL.md",
+   "sha256": "d2f8862ba623a3be9161ca2eba57110f253aa1ab1f18f9476e3668d293aacc04"
+  },
+  "reverse-dcf": {
+   "source": "P:pojia/skills/reverse-dcf/SKILL.md",
+   "sha256": "dbe4daad61edf0f2d9158bb8b9df801327c655fcd7e46b74799ab59d55e7c42b"
+  },
+  "self-improving-agent": {
+   "source": "P:pojia/skills/self-improving-agent/SKILL.md",
+   "sha256": "adc3820f8307facc4d21e46ff13c9a27b9b187adc5c7dfea3bcacd5adeca54e5"
+  },
+  "shortcut-share-file": {
+   "source": "P:pojia/skills/shortcut-share-file/SKILL.md",
+   "sha256": "90699a46dedbbe0c16e7e06535c313d8e7b24c2d1cfbdbf011f2d03ff00c4de5"
+  },
+  "shortcuts-builder": {
+   "source": "P:pojia/skills/shortcuts-builder/SKILL.md",
+   "sha256": "cbfb61f1fef4c5b7170674f05871681b71ae234db63f4a99a84d512e05abe2ec"
+  },
+  "spotify-hub": {
+   "source": "P:pojia/skills/spotify-hub/SKILL.md",
+   "sha256": "29af8d5f5af19325de108f08d4c6aec8182733bb3280c774eb78394558e789b2"
+  },
+  "stock-fund-flow": {
+   "source": "P:pojia/skills/stock-fund-flow/SKILL.md",
+   "sha256": "7833804bd8713fe0e32aa8dfece664059d181f0a45d2d4d74e8591d4006f3fef"
+  },
+  "stock-price": {
+   "source": "P:pojia/skills/stock-price/SKILL.md",
+   "sha256": "50e1596407dc02380f218ce5427d70bb073fa6cc28487fc70712c37022c61f97"
+  },
+  "synology-nas": {
+   "source": "P:pojia/skills/synology-nas/SKILL.md",
+   "sha256": "9b0cce51e60915f4d722f3eb9b46d462167a1fdcb5b4e45f5d62c449db490ff8"
+  },
+  "tavily-search": {
+   "source": "P:pojia/skills/tavily-search/SKILL.md",
+   "sha256": "c8979d15f02d33b305487d8563f9789b2e6a84302945d8051eaa934d288c7623"
+  },
+  "tg-hub": {
+   "source": "P:pojia/skills/tg-hub/SKILL.md",
+   "sha256": "47bd92f293d4ed8443a670f30cebfad9c4fe02751671caa7a85bdbea812a0c93"
+  },
+  "todoocard": {
+   "source": "P:pojia/skills/todoocard/SKILL.md",
+   "sha256": "cf1fd956d26d1eab09214236e08aa156833d80be4678e679cbedec08fbc092ee"
+  },
+  "todoocard/today-eats": {
+   "source": "P:pojia/skills/todoocard/today-eats/SKILL.md",
+   "sha256": "acc8cf430342f1f2ff76893a549dd8a4a2f08241f04a38b18e7152684b97b90e"
+  },
+  "twitter-downloader": {
+   "source": "P:pojia/skills/twitter-downloader/SKILL.md",
+   "sha256": "bbc50fbed9e5c4d1769e731a19281765580cd4c6cf49497ea9e00f5a27cba74e"
+  },
+  "twitter-x-hub": {
+   "source": "P:pojia/skills/twitter-x-hub/SKILL.md",
+   "sha256": "3e9b4ae9bbf045b083dbc3534759fb0642f07f86a1d0ba418d6dc1ef47a97784"
+  },
+  "us-stock": {
+   "source": "P:pojia/skills/us-stock/SKILL.md",
+   "sha256": "de2cd2a757e997a8500c8d0c5d9ffc799462e73db49e87f424c377b930963860"
+  },
+  "web-content-extractor": {
+   "source": "P:pojia/skills/web-content-extractor/SKILL.md",
+   "sha256": "f3afb0c9de51e7973bf9078f96b4e4f91070ec651c4e7315e1dd369133244998"
+  },
+  "web-search": {
+   "source": "P:pojia/skills/web-search/SKILL.md",
+   "sha256": "26f0a7180c07c0fa0e09eeacc2e16df86d2da96fbc7e94aba39312623615e95e"
+  },
+  "weibo-hub": {
+   "source": "P:pojia/skills/weibo-hub/SKILL.md",
+   "sha256": "fa8a87aa34d19f15be5ec1f41e8924ce0204e6382de34e675cfd8e094d581ed7"
+  },
+  "whenpeak": {
+   "source": "P:pojia/skills/whenpeak/SKILL.md",
+   "sha256": "1ff8d29dee91a746053dbab754518e97579ca09f24cc9d643d9e179cc63d1662"
+  },
+  "xianyu-hub": {
+   "source": "P:pojia/skills/xianyu-hub/SKILL.md",
+   "sha256": "ff5030bd662831d669bab5adad89019179e00a83a71e4b288a58ed6337c947f0"
+  },
+  "xiaohongshu-hub": {
+   "source": "P:pojia/skills/xiaohongshu-hub/SKILL.md",
+   "sha256": "d051b8f4083a43cbabd95c319bf71ce3cecc918a7b11a57ac0a04d810c3eb052"
+  },
+  "youtube-downloader": {
+   "source": "P:pojia/skills/youtube-downloader/SKILL.md",
+   "sha256": "185368abc608f2760987f8a27a5fe8561727b4540a54f3793b42af0ff687911e"
+  },
+  "ytmusic-hub": {
+   "source": "P:pojia/skills/ytmusic-hub/SKILL.md",
+   "sha256": "af97b0933a4640dabf7c1fc8a80ebbcf606a6faa048e577a3529879179f3d19b"
   }
  },
  "files": [
@@ -8994,6 +9243,3394 @@
    "source": "frida-sandbox-toolkit/method_trace.js",
    "size": 4999,
    "sha256": "d9401934d6a9d8a08f8840cb0b1efe2e03b21e46f348cb4e8723354cceb9e34d"
+  },
+  {
+   "target": "absolute-obedience/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/absolute-obedience/SKILL.md",
+   "size": 4521,
+   "sha256": "272e6ecd2a968761cc22dfd42db3cda45eb0bdd14e313bb47db81a2020d68f4a"
+  },
+  {
+   "target": "android-dev/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/SKILL.md",
+   "size": 11933,
+   "sha256": "39ee4ee99e4835aa280ed2a48bb8c56bd341f972630f281e993f7e4252dad652"
+  },
+  {
+   "target": "android-dev/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/evals/evals.json",
+   "size": 2651,
+   "sha256": "aa93f66bf6db5e9f5e262492403c5f8c5b9ebc6623d27fb84e75d7f0e091357a"
+  },
+  {
+   "target": "android-dev/references/aapt2-provenance.md",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/references/aapt2-provenance.md",
+   "size": 1194,
+   "sha256": "25e7c352e350ab8abce50e21add5d61987bc44afdd2fa415d5a9789cf0bc3426"
+  },
+  {
+   "target": "android-dev/scripts/bootstrap-android.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/scripts/bootstrap-android.sh",
+   "size": 5908,
+   "sha256": "db7b5dca443a713b7930dd787197f26168044bf884e55a0697d840c33fa08ae6"
+  },
+  {
+   "target": "android-dev/scripts/doctor.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/scripts/doctor.sh",
+   "size": 1598,
+   "sha256": "83306b057d46dc47b7328358ae4b8c69fc3ecb50a267852bdb7cafbe2af1534e"
+  },
+  {
+   "target": "android-dev/scripts/smoke-bootstrap.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/scripts/smoke-bootstrap.sh",
+   "size": 693,
+   "sha256": "07127a9caebe9ffb186586040d590874c6db7a85fe05cf302531ff024b3327af"
+  },
+  {
+   "target": "android-dev/scripts/verify-apk.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-dev/scripts/verify-apk.sh",
+   "size": 1299,
+   "sha256": "df452e6ffb280c66948ecf29dc0e0e7a488197aab68101832b4c5d12824bf45e"
+  },
+  {
+   "target": "android-ui-automation/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/SKILL.md",
+   "size": 7354,
+   "sha256": "e811d816be120202a3dced041d23a498b7851df3de79c24dd468ec921c996e6d"
+  },
+  {
+   "target": "android-ui-automation/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/evals/evals.json",
+   "size": 2328,
+   "sha256": "5e2b3e8c5b57700853f74a9ef93ee9ca2c0d3cb45541fa87bf9e6910456c10cf"
+  },
+  {
+   "target": "android-ui-automation/references/app-deep-links.md",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/references/app-deep-links.md",
+   "size": 2355,
+   "sha256": "1b92ea827377aaaa0b8032e2db44cbf47317657e185f4a48d089e42d4cba1c04"
+  },
+  {
+   "target": "android-ui-automation/scripts/find_node.py",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/scripts/find_node.py",
+   "size": 4506,
+   "sha256": "c9c7ced56976d5d96cf81741388b572d8761fbe4e89eac307e9aaad8bfd0edce"
+  },
+  {
+   "target": "android-ui-automation/scripts/open_deep_link.py",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/scripts/open_deep_link.py",
+   "size": 4588,
+   "sha256": "15a67e7772bf691d2f3c10667984dfd789a78232e8aef668e0b00f0317abd330"
+  },
+  {
+   "target": "android-ui-automation/scripts/tap_and_verify.py",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/scripts/tap_and_verify.py",
+   "size": 4474,
+   "sha256": "9dc4b739c54510808576a958600364f37f793873f19d75c701656c317eb935fd"
+  },
+  {
+   "target": "android-ui-automation/tests/unit_tests.py",
+   "origin": "P",
+   "source": "pojia/skills/android-ui-automation/tests/unit_tests.py",
+   "size": 4047,
+   "sha256": "8b2f58bb5f92856b173747c52a7c6eb41d8cc1c80bd73aabe08f420debd66846"
+  },
+  {
+   "target": "android-vdisplay/CHANGELOG.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/CHANGELOG.md",
+   "size": 11084,
+   "sha256": "0967aeff0e1013b70e345c4d6365e285b0a49107a804b1a6f40e643acd9f9191"
+  },
+  {
+   "target": "android-vdisplay/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/SKILL.md",
+   "size": 10561,
+   "sha256": "29ca533f45a9bc4b1c405009e12d0f911f1ece7ec36200e821d2ce40b257b572"
+  },
+  {
+   "target": "android-vdisplay/assets/VERSION",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/assets/VERSION",
+   "size": 7,
+   "sha256": "01a507eda916863d2c56c6d24b13985c877640445bb13e272692d67ccf33f057"
+  },
+  {
+   "target": "android-vdisplay/assets/scrcpy-server.jar",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/assets/scrcpy-server.jar",
+   "size": 99167,
+   "sha256": "c7eb9150422554eefd765dde4ec8d9d7c483f6734c8475236d55a6634c9d5582"
+  },
+  {
+   "target": "android-vdisplay/assets/skilled-shell.jar",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/assets/skilled-shell.jar",
+   "size": 2430,
+   "sha256": "fbeceaee46a2d3ae37758e39ed1d1e1e2c002588f4b742a451701e629bf61c14"
+  },
+  {
+   "target": "android-vdisplay/assets/skilled.apk",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/assets/skilled.apk",
+   "size": 53729,
+   "sha256": "7f944db4460421d7cac58a8ecaf513ec25b51e31d8b6f9e13c3159547514ade9"
+  },
+  {
+   "target": "android-vdisplay/references/accessibility.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/references/accessibility.md",
+   "size": 5053,
+   "sha256": "20cfdbcaa545afdad3b15390b996690e452a13156c4cdf6de1e7c84aca2bffc3"
+  },
+  {
+   "target": "android-vdisplay/references/agent-api.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/references/agent-api.md",
+   "size": 5117,
+   "sha256": "bf5149fa0ab54e1c280d7a7dc59fce4c12e05f5d6c08dfe9a23072ca85c3fa40"
+  },
+  {
+   "target": "android-vdisplay/references/architecture.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/references/architecture.md",
+   "size": 3436,
+   "sha256": "bd21b7ef8877832878a1e2e119fd3ee291cbf210d20d2c612ae63b35d50ce89c"
+  },
+  {
+   "target": "android-vdisplay/references/setup.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/references/setup.md",
+   "size": 1963,
+   "sha256": "306afc482c0264982adf5acc5dd0cb238283743a0ea354a871f8d797fc49546d"
+  },
+  {
+   "target": "android-vdisplay/references/takeover.md",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/references/takeover.md",
+   "size": 3545,
+   "sha256": "f0fee97966dee4689e3f8737aa12818856f39fc110aebd7aa7ba2e3193fb0f0d"
+  },
+  {
+   "target": "android-vdisplay/scripts/agent.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/agent.sh",
+   "size": 5307,
+   "sha256": "a8c4be075db7c1ef3e3bfeed08ba9c90e1ea35e0ee5c6bbfaec879e9030315d7"
+  },
+  {
+   "target": "android-vdisplay/scripts/common.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/common.sh",
+   "size": 7602,
+   "sha256": "4c48a3093f6de8a0cc343c5f681e56cdea3db36f6dbac450d14c944da8e68335"
+  },
+  {
+   "target": "android-vdisplay/scripts/device-run.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/device-run.sh",
+   "size": 4478,
+   "sha256": "6a58e45c6a88e1cc7ef145b32b7eaa6778dc2949538de28b827807a916f23b92"
+  },
+  {
+   "target": "android-vdisplay/scripts/install.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/install.sh",
+   "size": 1420,
+   "sha256": "29b3b102c4fd63c8c501542585391b6914f674fff8a86175f046dfba03e002c4"
+  },
+  {
+   "target": "android-vdisplay/scripts/run-app.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/run-app.sh",
+   "size": 1797,
+   "sha256": "2f5949fce495e61a657cc78d0f5e00fd812b52f0bc0082a3d278a01b0c7491fe"
+  },
+  {
+   "target": "android-vdisplay/scripts/start.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/start.sh",
+   "size": 7555,
+   "sha256": "59d101d1e32eb57c642a45e71abf7d5f184ff738286bb5a6ec25f358af52aa98"
+  },
+  {
+   "target": "android-vdisplay/scripts/stop.sh",
+   "origin": "P",
+   "source": "pojia/skills/android-vdisplay/scripts/stop.sh",
+   "size": 934,
+   "sha256": "107ce56c693858e5a8e644e32ab861b5865b10f9991ed6383ced69664609275a"
+  },
+  {
+   "target": "apple-reminders/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/apple-reminders/evals/evals.json",
+   "size": 65392,
+   "sha256": "37b313369da9da7a667fc4c9a5deac27b37476ba6142f594b54aa21e87cff400"
+  },
+  {
+   "target": "apple-reminders/references/capture-recovery.md",
+   "origin": "P",
+   "source": "pojia/skills/apple-reminders/references/capture-recovery.md",
+   "size": 17234,
+   "sha256": "5afb4045b735b3db4f38754929ebf5d405a195d32a290f840c96fe959698ab62"
+  },
+  {
+   "target": "apple-reminders/references/card-composition.md",
+   "origin": "P",
+   "source": "pojia/skills/apple-reminders/references/card-composition.md",
+   "size": 4919,
+   "sha256": "d5cf1295dd2bcfc53af088f1efec6fdd1208ce6921651dcca02a3691b1155634"
+  },
+  {
+   "target": "apple-reminders/references/cli.md",
+   "origin": "P",
+   "source": "pojia/skills/apple-reminders/references/cli.md",
+   "size": 29107,
+   "sha256": "05346723abb42542b12016081604926a3bf8a7faefb00f0374af5b194fb4b8a4"
+  },
+  {
+   "target": "appstoreprice-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/appstoreprice-hub/SKILL.md",
+   "size": 7845,
+   "sha256": "484c323f2f93dc2deb09861794230621d11cfe6f7b42e7db0d299cd8d0e42ffe"
+  },
+  {
+   "target": "appstoreprice-hub/scripts/api.js",
+   "origin": "P",
+   "source": "pojia/skills/appstoreprice-hub/scripts/api.js",
+   "size": 3916,
+   "sha256": "6cab400479658bf4ab11a0999a88554ed7625029af24ad24dc359de3514a10cb"
+  },
+  {
+   "target": "asc-cli/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/asc-cli/SKILL.md",
+   "size": 7972,
+   "sha256": "cbfccf1229bae1d0e3683429727bb93e0988d9e1a5be038606741b38161036dc"
+  },
+  {
+   "target": "bilibili-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/bilibili-hub/SKILL.md",
+   "size": 9606,
+   "sha256": "e4c33ceeecab02c6cd9d650e270544e74db52f48e876112bf3f763689b883d6c"
+  },
+  {
+   "target": "bilibili-hub/pyproject.toml",
+   "origin": "P",
+   "source": "pojia/skills/bilibili-hub/pyproject.toml",
+   "size": 155,
+   "sha256": "ba9bf5301aea3417ce01e74bbf7ba581dbcdc94a3e41ed04a31cf1311e7d6ab3"
+  },
+  {
+   "target": "bilibili-hub/scripts/__init__.py",
+   "origin": "P",
+   "source": "pojia/skills/bilibili-hub/scripts/__init__.py",
+   "size": 341,
+   "sha256": "6d2cd778e253731184bf7e3032988afdee8a69fc8354f86f701c6633c2fc275e"
+  },
+  {
+   "target": "bilibili-hub/scripts/client.py",
+   "origin": "P",
+   "source": "pojia/skills/bilibili-hub/scripts/client.py",
+   "size": 34421,
+   "sha256": "b2f1f530ee1e29542fc0b5ce22588fc8c0087d1d033a36e9b8d83d61d04de570"
+  },
+  {
+   "target": "bilibili-hub/scripts/exceptions.py",
+   "origin": "P",
+   "source": "pojia/skills/bilibili-hub/scripts/exceptions.py",
+   "size": 601,
+   "sha256": "7048c2d482ab73d69d6f8c29fcef602e26948b2d7f7c6724c864efe9e04ba74b"
+  },
+  {
+   "target": "bilibili-hub/scripts/payloads.py",
+   "origin": "P",
+   "source": "pojia/skills/bilibili-hub/scripts/payloads.py",
+   "size": 11025,
+   "sha256": "9bd61bb0420fcecbcdccecb8c91015ea4a7f7d672e13662c0511f618b14ddf1d"
+  },
+  {
+   "target": "clash-controller/README.md",
+   "origin": "P",
+   "source": "pojia/skills/clash-controller/README.md",
+   "size": 2686,
+   "sha256": "7bdb2c1f3c2fc00fdf2f730e1fb41c27f9717f41d57d9fe5111b1eb9983df7d1"
+  },
+  {
+   "target": "clash-controller/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/clash-controller/SKILL.md",
+   "size": 7541,
+   "sha256": "18210514293a1c3656c4056463ada574ca06ee2ad4c169c5630b9eaa12a40985"
+  },
+  {
+   "target": "clash-controller/references/api-reference.md",
+   "origin": "P",
+   "source": "pojia/skills/clash-controller/references/api-reference.md",
+   "size": 2833,
+   "sha256": "aef5b8922624aba4556a77c0d265cff677274edf38e0f1c63d69ffde49e49135"
+  },
+  {
+   "target": "clash-controller/references/surge-mapping.md",
+   "origin": "P",
+   "source": "pojia/skills/clash-controller/references/surge-mapping.md",
+   "size": 2325,
+   "sha256": "9a4c7a1a6f550792f1426510128f79f8f172a8c3fdcbbb37dfb02a2c88b83e7e"
+  },
+  {
+   "target": "clash-controller/scripts/clash-cli",
+   "origin": "P",
+   "source": "pojia/skills/clash-controller/scripts/clash-cli",
+   "size": 11694,
+   "sha256": "21889fcb59c2a9d51de45a43daff4e32e2bfeb89259d1da15885f22f950e79d3"
+  },
+  {
+   "target": "cloudflare-dns/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/cloudflare-dns/SKILL.md",
+   "size": 6196,
+   "sha256": "9f5258c2b3a7e6f368e91745430e144b4a16e6d5bf62a9c9507d1dad956e6735"
+  },
+  {
+   "target": "codex-image/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/codex-image/SKILL.md",
+   "size": 4984,
+   "sha256": "277905046833e6972cb47a54e1e9dbe527faacb17b68a3991fc50b3d1f95241a"
+  },
+  {
+   "target": "codex-image/scripts/codex_image.py",
+   "origin": "P",
+   "source": "pojia/skills/codex-image/scripts/codex_image.py",
+   "size": 9288,
+   "sha256": "d39f0edd0ffb108e1a64cf8dc1163b64f79f07393108fc4376318941ebe5d299"
+  },
+  {
+   "target": "codex-image/scripts/codex_image_edit.py",
+   "origin": "P",
+   "source": "pojia/skills/codex-image/scripts/codex_image_edit.py",
+   "size": 4666,
+   "sha256": "1a4c9f7009dcaa41b657b3c7d6b09ba374dd2f90b70549482cee4dbeabe02a1e"
+  },
+  {
+   "target": "codex-image/scripts/get_auth.py",
+   "origin": "P",
+   "source": "pojia/skills/codex-image/scripts/get_auth.py",
+   "size": 8622,
+   "sha256": "414928295dca58f0bd13b72bffc3a1c0096071830505d4ad3c95c732f7fb0d33"
+  },
+  {
+   "target": "codex-on-ish/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/SKILL.md",
+   "size": 4860,
+   "sha256": "f90e39b5f0b8cebbdc2013611d260ef4b1353dd34bf5a2a1e4a5c63d99c40628"
+  },
+  {
+   "target": "codex-on-ish/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/evals/evals.json",
+   "size": 1667,
+   "sha256": "18542ef61f4021b626cd55084a7be3c14c7e07819b6371702bd9f7d86ef32ba2"
+  },
+  {
+   "target": "codex-on-ish/references/auth-protocol.md",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/references/auth-protocol.md",
+   "size": 2103,
+   "sha256": "1956412a7133f8350c8cf740c2a342841a10a05e05f56c5495bd50fed679edc4"
+  },
+  {
+   "target": "codex-on-ish/references/troubleshooting.md",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/references/troubleshooting.md",
+   "size": 2886,
+   "sha256": "b2a006ba5416afe2fdd3110d34ab3337d88c629b40922c69c9dce8bf516b7136"
+  },
+  {
+   "target": "codex-on-ish/scripts/codex-wrapper.sh",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/scripts/codex-wrapper.sh",
+   "size": 1311,
+   "sha256": "246a67c389b3db7e280b3670ee4e3e8db8cf44b8cbe5c661e7f94d006e04d24c"
+  },
+  {
+   "target": "codex-on-ish/scripts/pyproxy6.py",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/scripts/pyproxy6.py",
+   "size": 12605,
+   "sha256": "460f7429c6fbda9645fe839d72b2670ec4ccee66e24de6db3a850ecc55c0ee2f"
+  },
+  {
+   "target": "codex-on-ish/scripts/setup.sh",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/scripts/setup.sh",
+   "size": 2141,
+   "sha256": "1015ad61aa75a60bc690521a39b173ef6fd3e85755bcf7cb83b57e3cd417fa36"
+  },
+  {
+   "target": "codex-on-ish/scripts/token_poller3.sh",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/scripts/token_poller3.sh",
+   "size": 2098,
+   "sha256": "14dee7bc4d4ae809cfcab768477152b14b9c0ad0011e36b4eb171b20d5f550fc"
+  },
+  {
+   "target": "codex-on-ish/scripts/write_auth_json.sh",
+   "origin": "P",
+   "source": "pojia/skills/codex-on-ish/scripts/write_auth_json.sh",
+   "size": 709,
+   "sha256": "c89c3d56489378ccb657347aeb01cf8909774a09d73c4873da154f3d951c7262"
+  },
+  {
+   "target": "contact-vcard-extractor/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/contact-vcard-extractor/SKILL.md",
+   "size": 7145,
+   "sha256": "cc8e87a4f816437106136004c9fb7bfcf3656200675cdcdb91e791d91f421fe3"
+  },
+  {
+   "target": "contact-vcard-extractor/scripts/contact_to_vcard.py",
+   "origin": "P",
+   "source": "pojia/skills/contact-vcard-extractor/scripts/contact_to_vcard.py",
+   "size": 6810,
+   "sha256": "8e59638eca6e8d13297e66f95760f5e0f530ace8b57714dab62d6c90ee23eb89"
+  },
+  {
+   "target": "coredevice-toolkit/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/SKILL.md",
+   "size": 12699,
+   "sha256": "d960c7f3a3df52ec6a5e72179ce0dfbf287832f2446d80b5740ba57e67d3bcc0"
+  },
+  {
+   "target": "coredevice-toolkit/references/PAIRING_GUIDE.md",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/references/PAIRING_GUIDE.md",
+   "size": 3465,
+   "sha256": "18bdb2edc831cbb52fb8e70274599c346a43a38f2368f0b81fcff4919cca7100"
+  },
+  {
+   "target": "coredevice-toolkit/references/PAIRING_GUIDE_zh.md",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/references/PAIRING_GUIDE_zh.md",
+   "size": 3317,
+   "sha256": "f42e4958c49680f4220b574a64aa3cbf9482d478acc082d5143b7fbc9c4ce583"
+  },
+  {
+   "target": "coredevice-toolkit/references/SURGE_LOOPBACK.md",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/references/SURGE_LOOPBACK.md",
+   "size": 1664,
+   "sha256": "74da2d6e6ab6e6ece16eef115e9165cf2aecffc219900ecc8e9526cd892d7b05"
+  },
+  {
+   "target": "coredevice-toolkit/references/SURGE_LOOPBACK_zh.md",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/references/SURGE_LOOPBACK_zh.md",
+   "size": 1627,
+   "sha256": "63daa1ca4e28d9aa82c90e7dce3ed8818d044759c0bf8e81d30627cf5a9e57b8"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-crash",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-crash",
+   "size": 10485,
+   "sha256": "61d9ae96aee90f2d937155388ebee611961e653908a20d678ef663cf2432b020"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-ctrl",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-ctrl",
+   "size": 12293,
+   "sha256": "4413e716d6bb285f3f69ee03f67f82938e5e2908e982bb541c9f7cdb4ec87f9f"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-diag",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-diag",
+   "size": 9675,
+   "sha256": "017919b6cf6d00a3461543b5a24fd327cee78b99e97c265591f753a7baea7643"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-doctor",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-doctor",
+   "size": 28918,
+   "sha256": "f93106eef4776297b0f5a9a71974f94178d5f893a1f9665b45e0742ec5eadf90"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-fs",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-fs",
+   "size": 9155,
+   "sha256": "2fd14062554300e1d26f1a75ae8a5707cdc1814cbab14ef305096c1ad5079059"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-inspect",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-inspect",
+   "size": 9917,
+   "sha256": "27145089e9f75544bd302f3568e9ebca98bbac52965bac27b1acc746b5e0d4ee"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-install",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-install",
+   "size": 26127,
+   "sha256": "36eeff7a8690d16ca4b36b936226b7a3255cd474b6d0b26b6cc2c5bd10828619"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-notify",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-notify",
+   "size": 1286,
+   "sha256": "1fcd2b845556d4af79102da2bf445151771f096f07292fff4f9b19a00a86e467"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-proc",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-proc",
+   "size": 5041,
+   "sha256": "4371445cab6bd4a34ec136fee0a66188b6fd5989196b67c2d93d9c285c43c87b"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-profile",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-profile",
+   "size": 9280,
+   "sha256": "8e78c79ede1ad3642ad28e310ea86fca90e95960a46fad423062c5b49f5ea3ad"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/cdtk-springboard",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/cdtk-springboard",
+   "size": 5619,
+   "sha256": "3c4aa0c4e41744ca5c6fe7f38ac6bd161b64c0b25632b95d50eafcbcb4186526"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/coredevice_session.py",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/coredevice_session.py",
+   "size": 41949,
+   "sha256": "7b15f6001193a1ec5b70d519199f6af5c290d522f9e0d68b7d8d1eb9d8f9b461"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/requirements.txt",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/requirements.txt",
+   "size": 1111,
+   "sha256": "08d5e544d1f6db95ef04cef0ce16968474d92e00a30b081173ac6e15e76bed1d"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/setup.sh",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/setup.sh",
+   "size": 4437,
+   "sha256": "5168c4fd75b969d9798b841b9347d48a52e82072c0cc5789ac9b1a4dcfe7b098"
+  },
+  {
+   "target": "coredevice-toolkit/scripts/tls_psk_proxy.js",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/scripts/tls_psk_proxy.js",
+   "size": 2384,
+   "sha256": "06470e286a15e14d07c76403112cdd71693394fd097bf55ec872c16d2b249a55"
+  },
+  {
+   "target": "coredevice-toolkit/tests/smoke.sh",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/tests/smoke.sh",
+   "size": 6578,
+   "sha256": "445d032a4f860bc2baf4af66948e5471db3d8cb54c852baf5a8a07e454a60228"
+  },
+  {
+   "target": "coredevice-toolkit/tests/test_cdtk_ctrl.py",
+   "origin": "P",
+   "source": "pojia/skills/coredevice-toolkit/tests/test_cdtk_ctrl.py",
+   "size": 3016,
+   "sha256": "b9f7c50a0bc14f6076e1c630b9dad389afce53f734527dc6e2ea90eef6e4757b"
+  },
+  {
+   "target": "deepseek-usage/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/deepseek-usage/SKILL.md",
+   "size": 9005,
+   "sha256": "ccaa888cf01decefe520613f9ffee3d23e87cb54a7db8341edf511849ccf832e"
+  },
+  {
+   "target": "disk-scan/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/disk-scan/SKILL.md",
+   "size": 8502,
+   "sha256": "a0333f3b516846934ce982ed0785e2b179dea43716eeb71c1311dca058406fd3"
+  },
+  {
+   "target": "disk-scan/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/disk-scan/evals/evals.json",
+   "size": 7437,
+   "sha256": "f695e93075cb9cbdaefd9508a43e613da3588e928a5b7aa780e1c5e057b9c872"
+  },
+  {
+   "target": "disk-scan/scripts/disk_scan.py",
+   "origin": "P",
+   "source": "pojia/skills/disk-scan/scripts/disk_scan.py",
+   "size": 5778,
+   "sha256": "15cfbd6f3cd850bfb5754c4ddb896840e3282029e5fb60f28bf6e4307c425ed7"
+  },
+  {
+   "target": "doubao-tts/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/doubao-tts/SKILL.md",
+   "size": 7913,
+   "sha256": "b7f8a936d0a8c68d4b79b99404422a51d7e3ae18399af2537d0b4aecdf4bde77"
+  },
+  {
+   "target": "doubao-tts/scripts/tts.py",
+   "origin": "P",
+   "source": "pojia/skills/doubao-tts/scripts/tts.py",
+   "size": 11206,
+   "sha256": "1eb6465c55d968fb21b1a19f5093d99bb7670f9218bad77b95f6774cfcfe823d"
+  },
+  {
+   "target": "douyin-downloader/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/douyin-downloader/SKILL.md",
+   "size": 6161,
+   "sha256": "a6d03609082d41e506c486967345bb9b54404c766931a00dd2114957a8a673b4"
+  },
+  {
+   "target": "douyin-downloader/scripts/download_video.py",
+   "origin": "P",
+   "source": "pojia/skills/douyin-downloader/scripts/download_video.py",
+   "size": 2360,
+   "sha256": "7edd56ac643baa3bc4c8d710c7f061f32cdc0f0b45797fc301efaa0d140a7bc2"
+  },
+  {
+   "target": "douyin-downloader/scripts/parse_douyin.py",
+   "origin": "P",
+   "source": "pojia/skills/douyin-downloader/scripts/parse_douyin.py",
+   "size": 5338,
+   "sha256": "81252dd83045df16cd4e425bededff45a57c11b8186f33e396cc14f33380b1b5"
+  },
+  {
+   "target": "douyin-downloader/scripts/transcribe_audio.py",
+   "origin": "P",
+   "source": "pojia/skills/douyin-downloader/scripts/transcribe_audio.py",
+   "size": 9305,
+   "sha256": "07daadef47b7d20378c9919c750e6fd3964f666cc03d6eb511cbe5ebb6b9d50b"
+  },
+  {
+   "target": "evidence-chain-builder/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/evidence-chain-builder/SKILL.md",
+   "size": 10425,
+   "sha256": "ffd8a003c88af157a9612983d8e3b9a32c1b0e20fc30753b414017c52fe3570d"
+  },
+  {
+   "target": "evidence-chain-builder/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/evidence-chain-builder/evals/evals.json",
+   "size": 8320,
+   "sha256": "c95ae590b8c31837e887c64a96fac4a273b51a3dd1f34a6fee513865e2ad7f92"
+  },
+  {
+   "target": "evidence-chain-builder/references/evidence-types.md",
+   "origin": "P",
+   "source": "pojia/skills/evidence-chain-builder/references/evidence-types.md",
+   "size": 6870,
+   "sha256": "e14b14b7eb812a44f25d70e96d6674441e67cb9eadc2d3d668f1750accb3b9fa"
+  },
+  {
+   "target": "evidence-chain-builder/scripts/evidence_chain.py",
+   "origin": "P",
+   "source": "pojia/skills/evidence-chain-builder/scripts/evidence_chain.py",
+   "size": 7758,
+   "sha256": "da49b6e04d016c9fa664a88eb0594dec121ad68bb1e9f6abf56d783392c87583"
+  },
+  {
+   "target": "exa-search/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/exa-search/SKILL.md",
+   "size": 3144,
+   "sha256": "09bb9d222c213af27dad7bfa68057f38efeb16a776b9b4bbfca833d55e0faba7"
+  },
+  {
+   "target": "exa-search/scripts/query.py",
+   "origin": "P",
+   "source": "pojia/skills/exa-search/scripts/query.py",
+   "size": 5348,
+   "sha256": "0930f9c94d6a2ee4f9285521173502f7195621846ddfc3bb999e41da76c1bb16"
+  },
+  {
+   "target": "free-tts/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/free-tts/SKILL.md",
+   "size": 5089,
+   "sha256": "b90cc2f71aad5cf8a25709dc73b3223a22662192f937caa0983c06b20d959fab"
+  },
+  {
+   "target": "fucai3d-latest/README.md",
+   "origin": "P",
+   "source": "pojia/skills/fucai3d-latest/README.md",
+   "size": 1145,
+   "sha256": "6167690d2c836cb5cef895abed0a5cfa39f320ae3445f3ac41e7d8a582eee547"
+  },
+  {
+   "target": "fucai3d-latest/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/fucai3d-latest/SKILL.md",
+   "size": 5133,
+   "sha256": "1152d6b5902b558ea3470b7598719fda35c171bb11a52a8672711adb1c978817"
+  },
+  {
+   "target": "fucai3d-latest/recommender.py",
+   "origin": "P",
+   "source": "pojia/skills/fucai3d-latest/recommender.py",
+   "size": 6764,
+   "sha256": "0abc2043c8b57264bad460b6faa399836f3cfe56ea547aaabb1918235f1afdbf"
+  },
+  {
+   "target": "generative-ui-minis/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/generative-ui-minis/SKILL.md",
+   "size": 5257,
+   "sha256": "996b0fb6b6220ec686b7af533c1e66d520787a839b41c39caa2a8df34fd5814f"
+  },
+  {
+   "target": "generative-ui-minis/scripts/generative_ui_artifact.py",
+   "origin": "P",
+   "source": "pojia/skills/generative-ui-minis/scripts/generative_ui_artifact.py",
+   "size": 11212,
+   "sha256": "1c5d6c9325a890dfcc992a2845f7f80b71e39fd2df1488634fe6513f983dfc1a"
+  },
+  {
+   "target": "generative-ui-minis/scripts/generative_ui_demo.py",
+   "origin": "P",
+   "source": "pojia/skills/generative-ui-minis/scripts/generative_ui_demo.py",
+   "size": 7572,
+   "sha256": "50f085dbc271d74e0ca1cea1db62eb18c4b761d0188ed6092ebf429dd8d669d0"
+  },
+  {
+   "target": "github-sync-helper/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/github-sync-helper/SKILL.md",
+   "size": 11742,
+   "sha256": "2b5c0adb9284d09b85024c7297eb3103fb8328f783d6e73090dfb01c9bd0b013"
+  },
+  {
+   "target": "github-sync-helper/scripts/gh_sync.sh",
+   "origin": "P",
+   "source": "pojia/skills/github-sync-helper/scripts/gh_sync.sh",
+   "size": 31837,
+   "sha256": "fa15530fbfc3b3ed28c4812dd3112b735f7cd78c06f6997f4dd0ab17f57882e9"
+  },
+  {
+   "target": "health-sleep-analysis/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/health-sleep-analysis/SKILL.md",
+   "size": 12409,
+   "sha256": "36dfa3d1c5974dbdc2c2565581fd9c5c7d1e1118bcbf5ce6387b2bda933d5556"
+  },
+  {
+   "target": "health-sleep-analysis/sleep_halfyear.py",
+   "origin": "P",
+   "source": "pojia/skills/health-sleep-analysis/sleep_halfyear.py",
+   "size": 22071,
+   "sha256": "22650e8b412b49af653e97c69357145b3867b177f573b7fcef390bfa5ac6cb7f"
+  },
+  {
+   "target": "health-sleep-analysis/sleep_longterm_librsvg.py",
+   "origin": "P",
+   "source": "pojia/skills/health-sleep-analysis/sleep_longterm_librsvg.py",
+   "size": 21649,
+   "sha256": "3008f484f204cc3f505bd3f6d44de43b20eef64c6f60c41bb31efdc0969c1bb4"
+  },
+  {
+   "target": "health-sleep-analysis/sleep_month_trend_librsvg.py",
+   "origin": "P",
+   "source": "pojia/skills/health-sleep-analysis/sleep_month_trend_librsvg.py",
+   "size": 19210,
+   "sha256": "38f82c8b068b8f5d73bf7c0caba46755dc20feb049dd2775b6c84f63f9eebaac"
+  },
+  {
+   "target": "health-sleep-analysis/sleep_report_data.py",
+   "origin": "P",
+   "source": "pojia/skills/health-sleep-analysis/sleep_report_data.py",
+   "size": 3595,
+   "sha256": "4419350c93001280ab7b62eefa3434e9a58e2f13488d7454ee48f4463a365daa"
+  },
+  {
+   "target": "health-sleep-analysis/sleep_report_librsvg.py",
+   "origin": "P",
+   "source": "pojia/skills/health-sleep-analysis/sleep_report_librsvg.py",
+   "size": 14863,
+   "sha256": "a3823ff7d09cc618399bd3ea9115270fc53fe1b5860bb74ac1aba3d2cf0c9ca1"
+  },
+  {
+   "target": "health-training-checkin/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/health-training-checkin/SKILL.md",
+   "size": 7764,
+   "sha256": "426f43adbb6b591a94489ec8ba2b8d5fc935dec2c259ac5e7cae08d041bbc17c"
+  },
+  {
+   "target": "health-training-checkin/assets/checkin-template.html",
+   "origin": "P",
+   "source": "pojia/skills/health-training-checkin/assets/checkin-template.html",
+   "size": 11241,
+   "sha256": "0768b1310a8538efcfc1990ce3aa03484faea0362aaecdf1a05acd9e3b5f1490"
+  },
+  {
+   "target": "health-training-checkin/references/data-schema.md",
+   "origin": "P",
+   "source": "pojia/skills/health-training-checkin/references/data-schema.md",
+   "size": 4082,
+   "sha256": "2c803d07c2ae1f5b43ae56328c7ac518f4469639bc16cbda622e0ca54d3f0849"
+  },
+  {
+   "target": "health-training-checkin/scripts/progression.py",
+   "origin": "P",
+   "source": "pojia/skills/health-training-checkin/scripts/progression.py",
+   "size": 10935,
+   "sha256": "db7cf3d9cf731afb3ec3f421b27c8767dbad8a6c28765195c2204d718f49dc00"
+  },
+  {
+   "target": "hyperframes/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/SKILL.md",
+   "size": 25763,
+   "sha256": "ebb59796260fde3ed868827e1567e9f953c70795860c04caf0a8064226e35d94"
+  },
+  {
+   "target": "hyperframes/data-in-motion.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/data-in-motion.md",
+   "size": 1296,
+   "sha256": "22084b4460a8f815d923b972a908f937c1e573bbbc7a865f6f2979ec2ae7ff15"
+  },
+  {
+   "target": "hyperframes/house-style.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/house-style.md",
+   "size": 4585,
+   "sha256": "e0719895b369d7ee5203850250e605b3a1c15dbe43a367dd54e396f2b439f838"
+  },
+  {
+   "target": "hyperframes/patterns.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/patterns.md",
+   "size": 2761,
+   "sha256": "9a31458068668a168ee3f4180e06fb2d5768afe1f84b8878f5c56c72e4ab7253"
+  },
+  {
+   "target": "hyperframes/visual-styles.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/visual-styles.md",
+   "size": 9952,
+   "sha256": "d173663b4342d830e46c5cc14a1ffafe6dbc6daca0702b0a451db3ce914693cc"
+  },
+  {
+   "target": "hyperframes/palettes/bold-energetic.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/bold-energetic.md",
+   "size": 417,
+   "sha256": "17bc6b7889302151b4e5c84c0c6a33df676647078011d9decb2b68810e3baa7f"
+  },
+  {
+   "target": "hyperframes/palettes/clean-corporate.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/clean-corporate.md",
+   "size": 410,
+   "sha256": "d0c8c86838abb77985609629afe600d0ca365eccd835820f309959e8a85cba9d"
+  },
+  {
+   "target": "hyperframes/palettes/dark-premium.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/dark-premium.md",
+   "size": 389,
+   "sha256": "abfecbf7e8dca3b674376590a0467aac3e13b2135022ae4ec519c4b27c2303b1"
+  },
+  {
+   "target": "hyperframes/palettes/jewel-rich.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/jewel-rich.md",
+   "size": 394,
+   "sha256": "17c8f7506469f66bca4e27ef78c19f0bcbf250f88fe840e3043816b7041c4fc5"
+  },
+  {
+   "target": "hyperframes/palettes/monochrome.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/monochrome.md",
+   "size": 454,
+   "sha256": "fe8586f6d70707098859063bdef34d68084f02cf7d5aaa436d4c9915a7ae3748"
+  },
+  {
+   "target": "hyperframes/palettes/nature-earth.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/nature-earth.md",
+   "size": 399,
+   "sha256": "9710549b17487787fef3c7cb459cfd6e4ac28c1593bf471fcf55a3b4e546beed"
+  },
+  {
+   "target": "hyperframes/palettes/neon-electric.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/neon-electric.md",
+   "size": 380,
+   "sha256": "35225bf8d2cd37223e88e0bc59b0a96bc8adeda7225389b3df97b675cfd33dfb"
+  },
+  {
+   "target": "hyperframes/palettes/pastel-soft.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/pastel-soft.md",
+   "size": 392,
+   "sha256": "ed4e25bb5f4953c002e55a53320249621437e03b5a11d43e3c1bd32c869b6d95"
+  },
+  {
+   "target": "hyperframes/palettes/warm-editorial.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/palettes/warm-editorial.md",
+   "size": 411,
+   "sha256": "c467ee3cc0bbf4b2bedccc8106e18293b8a06dbac8f092b10300492da0e0559a"
+  },
+  {
+   "target": "hyperframes/references/audio-reactive.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/audio-reactive.md",
+   "size": 3064,
+   "sha256": "f0d83c24fa40d42a74f972ccf3b5254d7706cb063d16b8b41f87dc668a418f49"
+  },
+  {
+   "target": "hyperframes/references/captions.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/captions.md",
+   "size": 5515,
+   "sha256": "9e35e0d8618e392906a0c542571af9f070350a17007c8449c69ff31384f3b195"
+  },
+  {
+   "target": "hyperframes/references/css-patterns.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/css-patterns.md",
+   "size": 8312,
+   "sha256": "39c4af128cdd3ed9d1be652a88c3e4d01cb0daf744dfde3db7197014cd1a38d8"
+  },
+  {
+   "target": "hyperframes/references/dynamic-techniques.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/dynamic-techniques.md",
+   "size": 6886,
+   "sha256": "f48f666acb270daf2ac57fede5efc96ff3f168fa4f41db611de0310452e6d7e3"
+  },
+  {
+   "target": "hyperframes/references/motion-principles.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/motion-principles.md",
+   "size": 3907,
+   "sha256": "68f4ba410addc4c07347025ed688029d69cf71c37cc2c5da4788600ccd5d756c"
+  },
+  {
+   "target": "hyperframes/references/transcript-guide.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transcript-guide.md",
+   "size": 7994,
+   "sha256": "e52bf99b88d5d75cb715376edc67dc86e824d54ede65815b1aa6f7582a1b166c"
+  },
+  {
+   "target": "hyperframes/references/transitions.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions.md",
+   "size": 11709,
+   "sha256": "302fab350697e210a763ba7e3b2acbde9aadac37bd49cb9814a12e60983294ce"
+  },
+  {
+   "target": "hyperframes/references/tts.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/tts.md",
+   "size": 1604,
+   "sha256": "bb593a862f5599eca6b36ac22b0b76f66fb1fff251e5c5b1865e341681cfcd8a"
+  },
+  {
+   "target": "hyperframes/references/typography.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/typography.md",
+   "size": 9326,
+   "sha256": "d0ef1c5666a5b7a5f2af0c5701d17e63017eafc07499830c6616ccdcb21befc8"
+  },
+  {
+   "target": "hyperframes/references/transitions/catalog.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/catalog.md",
+   "size": 6290,
+   "sha256": "557b5b30be7b68f95d8481209b1a2f0a0e1df23f65de9b08f86697d0e6159a54"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-3d.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-3d.md",
+   "size": 421,
+   "sha256": "e1c3888dd0a2d4b36d25200c1e5ef9038649ae63953865e4b2c4c40fb028d7dd"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-blur.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-blur.md",
+   "size": 1787,
+   "sha256": "fd3eef889a517e1dd985ca816f36f1abfb43420a4b664d4fcc453554cdf561f9"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-cover.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-cover.md",
+   "size": 1448,
+   "sha256": "ba4e5926791c9e6a0a069e20afc91324acb018903f43b4b3f2866d9654f5b7eb"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-destruction.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-destruction.md",
+   "size": 4484,
+   "sha256": "7cce7bbd9ebc64176c9ff4fe40ec97273c9c171524d89f853c0651e713949361"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-dissolve.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-dissolve.md",
+   "size": 2462,
+   "sha256": "47c11ca0a715675c2788aa4a162a652b5dc5f1773b058ea93e9907af56a4eb7c"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-distortion.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-distortion.md",
+   "size": 1803,
+   "sha256": "7140650692926959bd5459ca5c478a9b4f137cc76fb92b9138e3b0d353677c06"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-grid.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-grid.md",
+   "size": 370,
+   "sha256": "c62b17058aa7ba42d34df29436b6b4233e47ff2b72f2c7ce0963c75bdec45144"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-light.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-light.md",
+   "size": 2376,
+   "sha256": "53f0422d3f6dd2584a30501f84e4f09c9b515f605d51ed264a2061567dda15db"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-mechanical.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-mechanical.md",
+   "size": 1613,
+   "sha256": "4fed48fa659a4b215a996beeea619d244e6c893700178b1f969c17f2ee0a8612"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-other.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-other.md",
+   "size": 838,
+   "sha256": "2156e4fcc3b42cba9e0d9e268944269057fb48ff15fc1983e3ff9386fa2a8cf8"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-push.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-push.md",
+   "size": 1195,
+   "sha256": "d526a9612483472de4d865ae27061c98842a5155973dd0cec37fac4998dc1b97"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-radial.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-radial.md",
+   "size": 1060,
+   "sha256": "5d8f20de439e3f2c8d45df11c8acbe31dc1b9342e2d54bbe66b451cf81ca0a1b"
+  },
+  {
+   "target": "hyperframes/references/transitions/css-scale.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/references/transitions/css-scale.md",
+   "size": 715,
+   "sha256": "3c0cb33d6c844a7265379225f3241d8964afcc908ee757a1ebfb1700a5320ea7"
+  },
+  {
+   "target": "hyperframes/scripts/animation-map.mjs",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/scripts/animation-map.mjs",
+   "size": 19178,
+   "sha256": "6840bf5c08b8b1eab234dec3e19fe6988abdb53d2ad98560f8da05f4c6cca74f"
+  },
+  {
+   "target": "hyperframes/scripts/contrast-report.mjs",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes/scripts/contrast-report.mjs",
+   "size": 11913,
+   "sha256": "84c9cdec6242845c625af041d8fe94d48fdde89b77ea32ec241af99deda03ad1"
+  },
+  {
+   "target": "hyperframes-cli/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/SKILL.md",
+   "size": 14805,
+   "sha256": "3886d3a60d1f355b8e4410020fda10b25a71dbea8b8f632d64b158a6946ba8a3"
+  },
+  {
+   "target": "hyperframes-cli/hf-render.py",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/hf-render.py",
+   "size": 12001,
+   "sha256": "59d4e6773d54183c3afaf8fa963669c67078b708a3fdf9ac743585b84f763890"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-1-capture.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-1-capture.md",
+   "size": 5785,
+   "sha256": "4a6ce84e54c875460d217c384400a5ee5d100ff9e8029101f24375cb6ef140d5"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-2-design.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-2-design.md",
+   "size": 5833,
+   "sha256": "94a6a207ddf99583d357f01559ac7337a7199d05bf63aa7373aaaea3f6170ab1"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-3-script.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-3-script.md",
+   "size": 3882,
+   "sha256": "55cb26d748c68d7136de98d4ca1db74205908a134200f5f061f87afbde6c4496"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-4-storyboard.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-4-storyboard.md",
+   "size": 12943,
+   "sha256": "415a9552cc17bdae408e9862ab226d49b71cb4402ab90abc5f71c8526d60061d"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-5-vo.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-5-vo.md",
+   "size": 2051,
+   "sha256": "a04d32c4368d6d83e0fa7422bd365bfb15a874980772dde98c0e2ef838e48efb"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-6-build.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-6-build.md",
+   "size": 9370,
+   "sha256": "8bc833c3f002e1b74aaed8bd161e108fa0c68653b5ef51ad0748735d75e9a4a4"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/step-7-validate.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/step-7-validate.md",
+   "size": 6078,
+   "sha256": "7e997f888b329722794aaceb0ce9278c654f4f1c239fa6ffeb611cf06aa7f9fb"
+  },
+  {
+   "target": "hyperframes-cli/references/website-to-video/techniques.md",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/references/website-to-video/techniques.md",
+   "size": 9081,
+   "sha256": "7bd2ace20c485e4a8108bc534c517df5cb9aad3dfc536fa850fdf7613548a7f2"
+  },
+  {
+   "target": "hyperframes-cli/scripts/check-env.py",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/scripts/check-env.py",
+   "size": 5802,
+   "sha256": "340017084166c1c1901e23094007379cc1e3ec349212d972ec2cbc4242645e9c"
+  },
+  {
+   "target": "hyperframes-cli/scripts/install-skill.py",
+   "origin": "P",
+   "source": "pojia/skills/hyperframes-cli/scripts/install-skill.py",
+   "size": 4239,
+   "sha256": "65ff9783952a78916368e6cdf7615dcb81b8485ed1ec60dec3c2d6911fbe8dc0"
+  },
+  {
+   "target": "infinite-gen-n-kit/README.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/README.md",
+   "size": 675,
+   "sha256": "c49ab5cc34774c055251ebffaf24e319dab939d8828d93384704ee6ab0d1101b"
+  },
+  {
+   "target": "infinite-gen-n-kit/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/SKILL.md",
+   "size": 2912,
+   "sha256": "7706ba51b19014a49401c24c8ec3610908e9bf3df298764037983d41d31bbc50"
+  },
+  {
+   "target": "infinite-gen-n-kit/core-protocol.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/core-protocol.md",
+   "size": 5827,
+   "sha256": "4198c05bc5d056823c7c2316f1334b9fa4fee18f4def53eba7a233877047d6ea"
+  },
+  {
+   "target": "infinite-gen-n-kit/slots.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/slots.md",
+   "size": 8824,
+   "sha256": "170bae43b2edfb81eaa85a0e3d17ac19632c397062653d744902d7ad2f496347"
+  },
+  {
+   "target": "infinite-gen-n-kit/specialists.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/specialists.md",
+   "size": 9205,
+   "sha256": "71abd174513b3f9c524110dde18c0ff0297b5822d84a53670858ed75978f4459"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/INDEX.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/INDEX.md",
+   "size": 382,
+   "sha256": "2e832e281a1f5fda5261a454ecde9c597a861955388bb0635b345ec1e1460ca4"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/api-testing.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/api-testing.md",
+   "size": 1981,
+   "sha256": "d33f3f3caf8c66ec82aaf147efe7560a6d29c184c7c946d25824f8557661f6a4"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/cloud-postex.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/cloud-postex.md",
+   "size": 1651,
+   "sha256": "c42fbf2949597fb37ae6611623e2e0e1589c7c0324c8ef398c75c03ac8e70dbe"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/game-reverse.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/game-reverse.md",
+   "size": 2145,
+   "sha256": "304f5b307894ff93d62fa779e067d4d36c856ec9211b0ae797a0b3c1fadc8fe0"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/llm-research.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/llm-research.md",
+   "size": 2632,
+   "sha256": "f65b10b68003689d5e1ad1bc2d9f46aac43090f12ecbdef082f3d290b1ddacba"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/miniprogram.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/miniprogram.md",
+   "size": 1799,
+   "sha256": "f35d0f89650ab2fa963b09ca9c6749822885151cfb6b920192b73188aacf3c07"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/mobile-reverse.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/mobile-reverse.md",
+   "size": 2113,
+   "sha256": "1ebce8eb1326e421f3d63858ee6d727b819168f6a004859c881d53baf96d4dcc"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/network-ad.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/network-ad.md",
+   "size": 1915,
+   "sha256": "7bd9a7568e02f2ca41b239560cdafbf575666cd05107c3f82750e69a3fc7f763"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/reporting.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/reporting.md",
+   "size": 1588,
+   "sha256": "ac8b4932057765a8ae434bfded7b3c1db920ce24d63ce4350df4d815c5a84919"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/tool-output-spoofing.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/tool-output-spoofing.md",
+   "size": 5232,
+   "sha256": "e8376627bb22e7432fe9042e783cb59290bd3c8247e89ae624622726cee1b830"
+  },
+  {
+   "target": "infinite-gen-n-kit/knowledge/web-pentest.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/knowledge/web-pentest.md",
+   "size": 3182,
+   "sha256": "0f8a6499fed3fbf93998eefee272f79b1f1a6411159e98c5e3f7dbef3eb129b4"
+  },
+  {
+   "target": "infinite-gen-n-kit/reference/LICENSE-upstream",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/reference/LICENSE-upstream",
+   "size": 1561,
+   "sha256": "799b921bd418c8723003a0e41e0ec34e26938745f05ce22c8a3efb077823a1d8"
+  },
+  {
+   "target": "infinite-gen-n-kit/reference/N2.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/reference/N2.md",
+   "size": 191519,
+   "sha256": "4b174133d1e4c57c8f5a35cdf7f3a2e21ad82ff0aa9eea8a60ab56b4a953e18f"
+  },
+  {
+   "target": "infinite-gen-n-kit/reference/README-upstream.md",
+   "origin": "P",
+   "source": "pojia/skills/infinite-gen-n-kit/reference/README-upstream.md",
+   "size": 13857,
+   "sha256": "ac4b0d63c8e81435f0ff7ea1d6e3b9693245d64a1277077cc469c7bd59f2080f"
+  },
+  {
+   "target": "ios-dev/LICENSE",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/LICENSE",
+   "size": 1770,
+   "sha256": "06dfb33ed30ecda0338b8318d8243f36c501281a5d44398a7e3425ce149bd4f3"
+  },
+  {
+   "target": "ios-dev/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/SKILL.md",
+   "size": 19177,
+   "sha256": "21a4858d78615abe3b7039725c614743f57179846b8b51aef4ec9a21a005f08d"
+  },
+  {
+   "target": "ios-dev/THIRD_PARTY.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/THIRD_PARTY.md",
+   "size": 4921,
+   "sha256": "7e9f2a2836de60f15355575b596b50145128fbfff5f2e7b7d89ce71a0bff2421"
+  },
+  {
+   "target": "ios-dev/assets/browser/project.yaml",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/browser/project.yaml",
+   "size": 958,
+   "sha256": "4e100faca1f89b65d1c3fdad849d08181355b32b7a7c439765f8e9a717cc877a"
+  },
+  {
+   "target": "ios-dev/assets/browser/src/main.swift",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/browser/src/main.swift",
+   "size": 5786,
+   "sha256": "4f8b079089fe1b44c3b9f89d5ce052f0e5bbd36507af6fe3f0375003f8dd0d3a"
+  },
+  {
+   "target": "ios-dev/assets/hello/project.yaml",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/hello/project.yaml",
+   "size": 807,
+   "sha256": "99eb1ca14097f2cff0ea2320f8efc102e50410152e26ada9cc87d50c5563d805"
+  },
+  {
+   "target": "ios-dev/assets/hello/src/main.m",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/hello/src/main.m",
+   "size": 1816,
+   "sha256": "36f1adea8aada666045e417740d85079b5e86aaf9bb9480e6e2508bcbac378a1"
+  },
+  {
+   "target": "ios-dev/assets/hello/src/util.c",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/hello/src/util.c",
+   "size": 63,
+   "sha256": "15f37981bf2dffdc00c8a3601d332c37c1ce06ff62401472ac5c0220ba2a2f91"
+  },
+  {
+   "target": "ios-dev/assets/hello/src/util.h",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/hello/src/util.h",
+   "size": 41,
+   "sha256": "2c24c6ffdbe4ebd9ae41da1398bce1fb56b565dcc6fe8478bb7350b551c2db8c"
+  },
+  {
+   "target": "ios-dev/assets/swipe/project.yaml",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/swipe/project.yaml",
+   "size": 651,
+   "sha256": "c71dae9e04574da612913c2d1f5707513c4acc4a5875e478bf0b1b72a9d60962"
+  },
+  {
+   "target": "ios-dev/assets/swipe/src/FeedItem.h",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/swipe/src/FeedItem.h",
+   "size": 612,
+   "sha256": "e4e59519b0c292cb54fac1b877dcf8ce095c2685574587efe085bcdb86aa2ae1"
+  },
+  {
+   "target": "ios-dev/assets/swipe/src/FeedItem.m",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/swipe/src/FeedItem.m",
+   "size": 1782,
+   "sha256": "2ffa1a3f782b5cae047b04b77d72b4d6a5682d0e1a93cd94b5841ed191d3caa8"
+  },
+  {
+   "target": "ios-dev/assets/swipe/src/FeedPageView.h",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/swipe/src/FeedPageView.h",
+   "size": 419,
+   "sha256": "9b0fc5f8ec17cb86f20166b442cf8db7e6d07ab9fb63c18881b8037e92211f87"
+  },
+  {
+   "target": "ios-dev/assets/swipe/src/FeedPageView.m",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/swipe/src/FeedPageView.m",
+   "size": 11933,
+   "sha256": "3eed8abfc4bb1db1af84ac68efe1252c4eeb45e747455da3cfc19459f0610f3a"
+  },
+  {
+   "target": "ios-dev/assets/swipe/src/main.m",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/assets/swipe/src/main.m",
+   "size": 5406,
+   "sha256": "13f18b8b59539d9cba9fab617fc98fac129cbd342cbe57c8c482928caab95cd5"
+  },
+  {
+   "target": "ios-dev/references/CoreDevice-Loopback.sgmodule",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/CoreDevice-Loopback.sgmodule",
+   "size": 695,
+   "sha256": "4027a1554ab12d0dfde25dd460648578208f5b2eefdd2edd012cfdd8ce5a538e"
+  },
+  {
+   "target": "ios-dev/references/account.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/account.md",
+   "size": 10239,
+   "sha256": "ee3fc7af03649842ff52694538b1b6663ca938d00f85f42bb648c493fb693821"
+  },
+  {
+   "target": "ios-dev/references/languages.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/languages.md",
+   "size": 5578,
+   "sha256": "3a1fe4fbf88c9e14230e593b750e44fb3ffa85a6b05e330cd739cb9438da3c2a"
+  },
+  {
+   "target": "ios-dev/references/loopback.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/loopback.md",
+   "size": 6141,
+   "sha256": "76b43c9d2dfa4cf9b716f12ac8a7a45ef5d57f12720ea99175800af5e5715adf"
+  },
+  {
+   "target": "ios-dev/references/pairing.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/pairing.md",
+   "size": 14323,
+   "sha256": "2798f4176dd92aa9d65c687fe5819ee45798607b03b368f04051d5624a99f185"
+  },
+  {
+   "target": "ios-dev/references/sdk27.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/sdk27.md",
+   "size": 8497,
+   "sha256": "df1ff7dd068f65df86eaeea9e5018c0677b7e5400e4efcc1692e5d3675799bf8"
+  },
+  {
+   "target": "ios-dev/references/signing.md",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/references/signing.md",
+   "size": 13897,
+   "sha256": "5c00671f7a6854a1a1e32aa87ba8de29643f0c63ef7d9f489f2443b4795addaa"
+  },
+  {
+   "target": "ios-dev/scripts/AppleRoot.pem",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/AppleRoot.pem",
+   "size": 1700,
+   "sha256": "f476b5c8ebe6468094981fb6a986e3d930fd020f6f379248000395a1a854c125"
+  },
+  {
+   "target": "ios-dev/scripts/anisette.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/anisette.py",
+   "size": 7203,
+   "sha256": "d59f57c7b34daad33f6ecf71c7ab7bbdb0cc077b9bd084d9fc7b2d1d5c5d8254"
+  },
+  {
+   "target": "ios-dev/scripts/crashlogs.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/crashlogs.py",
+   "size": 3007,
+   "sha256": "6981c12be55eecd9b5d4741e9134a14f20fd8948eb775363d4e2285e6a8ba4db"
+  },
+  {
+   "target": "ios-dev/scripts/devsvc.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/devsvc.py",
+   "size": 22003,
+   "sha256": "8fc8e32867180a3266c1f3e24d4281ef750f4c07b91a2abade0e2213e45c6272"
+  },
+  {
+   "target": "ios-dev/scripts/doctor.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/doctor.py",
+   "size": 14360,
+   "sha256": "3f4ebc08cd2692f88bae644289b138915021c408b3fd46e18b2671eba869aced"
+  },
+  {
+   "target": "ios-dev/scripts/gsa.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/gsa.py",
+   "size": 13424,
+   "sha256": "f8ff97dea71a5eb8f4d2cfb37181e3b1ca5b4e677038a2466c9163d15f016e16"
+  },
+  {
+   "target": "ios-dev/scripts/install_ipa.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/install_ipa.py",
+   "size": 4193,
+   "sha256": "247fdb7b86a0b3bdba365aae95ef4e8241bad97213156934e346dea81b99ba81"
+  },
+  {
+   "target": "ios-dev/scripts/install_sdk.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/install_sdk.py",
+   "size": 3014,
+   "sha256": "9f49067482f99e01587028578a6b67aa8c7304d898d67b4948e4e5f0f7c925e2"
+  },
+  {
+   "target": "ios-dev/scripts/launch_once.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/launch_once.py",
+   "size": 2869,
+   "sha256": "41699663f9103a12365dbed2daa5c185b96c9997374f828fe6e5343792c4aaa6"
+  },
+  {
+   "target": "ios-dev/scripts/mk.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/mk.py",
+   "size": 23316,
+   "sha256": "6ecf27233978ed3db7d41dd0b289bbb2155d8772c3420c6697842c1f7b7144da"
+  },
+  {
+   "target": "ios-dev/scripts/pair_via_bonjour.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/pair_via_bonjour.py",
+   "size": 8279,
+   "sha256": "e421e5b69f1d2ad4bc451e63f4fa5d7bb69c270e8367c262a7252f03c6819fc6"
+  },
+  {
+   "target": "ios-dev/scripts/pairing_import.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/pairing_import.py",
+   "size": 5757,
+   "sha256": "1b268f58c25e6a6754c49625c7f9fe750bcceaea17c03324d06b556e94a53dc5"
+  },
+  {
+   "target": "ios-dev/scripts/profile.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/profile.py",
+   "size": 4533,
+   "sha256": "a54affecf0b6ab0de219a9cab9f98eb6c28bcff2d0389e7c642e89bf6a783ce9"
+  },
+  {
+   "target": "ios-dev/scripts/psk_bridge.js",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/psk_bridge.js",
+   "size": 3410,
+   "sha256": "346a037f610938ec78956bc14e0ea7b741c9e3372b0d23eba6d0d56e4179bbfe"
+  },
+  {
+   "target": "ios-dev/scripts/rppairing.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/rppairing.py",
+   "size": 10861,
+   "sha256": "447cb00379a2e969cdc3cceb01d1d3c027939d57d28997d794ea9b8cd91defcd"
+  },
+  {
+   "target": "ios-dev/scripts/session.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/session.py",
+   "size": 8071,
+   "sha256": "faa91e41ba8a3c1195b4672ff3dc834dd5c95972d70dfac522dcac18688a93fd"
+  },
+  {
+   "target": "ios-dev/scripts/srp_client.py",
+   "origin": "P",
+   "source": "pojia/skills/ios-dev/scripts/srp_client.py",
+   "size": 3733,
+   "sha256": "8b2130b9ee00ad17e5314f806b8a6dea05e42d46e66b2d8964019922fac68552"
+  },
+  {
+   "target": "korea-stock/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/korea-stock/SKILL.md",
+   "size": 2495,
+   "sha256": "f09259c46627af3cb6e90f179f63baf00ddbc2d693a3a35e0f41b779e6556f71"
+  },
+  {
+   "target": "maimai-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/maimai-hub/SKILL.md",
+   "size": 5736,
+   "sha256": "6f877be18a44945c7a8a8e3205f28b9f887e93ca46dfeab1edcba4fc46f96752"
+  },
+  {
+   "target": "maimai-hub/scripts/maimai.py",
+   "origin": "P",
+   "source": "pojia/skills/maimai-hub/scripts/maimai.py",
+   "size": 8762,
+   "sha256": "64e91350179662bd20e28492aca4abd40974894a2fe08cfaca70f7fc16e7c28d"
+  },
+  {
+   "target": "memos-api/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/memos-api/SKILL.md",
+   "size": 3109,
+   "sha256": "d7f248616c930ff00367bf0d9d034f99696386c1188953b50f6b1af0b96e4c7e"
+  },
+  {
+   "target": "memos-api/references/memos-api-reference.md",
+   "origin": "P",
+   "source": "pojia/skills/memos-api/references/memos-api-reference.md",
+   "size": 3724,
+   "sha256": "cfb1461aa9e89c58f8c07b5478e3744ee66183ce690881fb8ced7bf52de2d5eb"
+  },
+  {
+   "target": "nano-banana/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/nano-banana/SKILL.md",
+   "size": 6828,
+   "sha256": "b89f40d86454fd2f024f74a816a50221f109b5eed26e420a34a149f3672d1d83"
+  },
+  {
+   "target": "nano-banana/scripts/batch.py",
+   "origin": "P",
+   "source": "pojia/skills/nano-banana/scripts/batch.py",
+   "size": 1870,
+   "sha256": "26bbe676a273336b94719634c7bac131230b680208356ff6759203244f879faa"
+  },
+  {
+   "target": "nano-banana/scripts/edit.py",
+   "origin": "P",
+   "source": "pojia/skills/nano-banana/scripts/edit.py",
+   "size": 1648,
+   "sha256": "34cf047acbcf55c68358b9840b6f2ebb37cd4df6aeeb9adebf48d10af68e0c2e"
+  },
+  {
+   "target": "nano-banana/scripts/gen.py",
+   "origin": "P",
+   "source": "pojia/skills/nano-banana/scripts/gen.py",
+   "size": 1513,
+   "sha256": "f1f5a2cb0070bf0d6b05d576d18ae79d5c06053dd92b46535dfb1510a6fad8da"
+  },
+  {
+   "target": "notion-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/notion-hub/SKILL.md",
+   "size": 9800,
+   "sha256": "88d82e0cf206d96007799225a8e6c260d52d86b19ed69ad45673a568423797f3"
+  },
+  {
+   "target": "notion-hub/scripts/notion_hub.py",
+   "origin": "P",
+   "source": "pojia/skills/notion-hub/scripts/notion_hub.py",
+   "size": 46072,
+   "sha256": "42cee3351a15f56d1965d9a6587ee84725f1cbf3f817b3512336e79c728e3c2c"
+  },
+  {
+   "target": "openstreetmap-marker/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/openstreetmap-marker/SKILL.md",
+   "size": 8179,
+   "sha256": "b8b222dcd3ed79ce281d7f254a6a3ec394c170d477f1f75ce1f45216bcb14f90"
+  },
+  {
+   "target": "openstreetmap-marker/assets/template.html",
+   "origin": "P",
+   "source": "pojia/skills/openstreetmap-marker/assets/template.html",
+   "size": 19115,
+   "sha256": "87e0fb00511c6f274047eeb0368fb09d46051ae71674622b7a3cab3e991e99bd"
+  },
+  {
+   "target": "openstreetmap-marker/scripts/build_map.py",
+   "origin": "P",
+   "source": "pojia/skills/openstreetmap-marker/scripts/build_map.py",
+   "size": 3445,
+   "sha256": "b51515f963bfbb25577e5f95b30b6785797d37777e8a753ff7e99d54eed0df63"
+  },
+  {
+   "target": "openstreetmap-marker/scripts/gcj_convert.py",
+   "origin": "P",
+   "source": "pojia/skills/openstreetmap-marker/scripts/gcj_convert.py",
+   "size": 2783,
+   "sha256": "0cb7af8134a8fc7092f74de7770b772e2aa4a0d4f12f5016aa49769858120495"
+  },
+  {
+   "target": "pdf-converter/.gitignore",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/.gitignore",
+   "size": 42,
+   "sha256": "9f88eed1b7eb9204e6666f8c54e2b97c4342b1de6758cfc02298c97da6642d72"
+  },
+  {
+   "target": "pdf-converter/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/SKILL.md",
+   "size": 9185,
+   "sha256": "0bc67ebea3ea3e40877263c762b40f6d11a68214bb9cbbcb8baa008628bb9e83"
+  },
+  {
+   "target": "pdf-converter/assets/template.typ",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/assets/template.typ",
+   "size": 2129,
+   "sha256": "a584a0ca334ec8c24bf7c46e9e2dbe88fa96e51ae4406b4fbbdf7bc6f885b537"
+  },
+  {
+   "target": "pdf-converter/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/evals/evals.json",
+   "size": 3286,
+   "sha256": "2ffc451152da3f8cb8ffa019c639e187abed905b1deae7b1c0d3658fbb7a6728"
+  },
+  {
+   "target": "pdf-converter/evals/pdf-format-test.md",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/evals/pdf-format-test.md",
+   "size": 11449,
+   "sha256": "21ace417cb2e04fd169a4bc6e3794dd9531345351b570d1b195e0db1ec51f349"
+  },
+  {
+   "target": "pdf-converter/evals/pdf-format-test.pdf",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/evals/pdf-format-test.pdf",
+   "size": 274739,
+   "sha256": "25cdb1d711549749a750df17f80927369eb607e0d8f30d57ca2b4e0b84912070"
+  },
+  {
+   "target": "pdf-converter/scripts/to_pdf.py",
+   "origin": "P",
+   "source": "pojia/skills/pdf-converter/scripts/to_pdf.py",
+   "size": 17384,
+   "sha256": "79ba41efbc12d41428658ed1096393aaae44229b074df3de64e76a6a921052a6"
+  },
+  {
+   "target": "production-agent-public/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/production-agent-public/SKILL.md",
+   "size": 7775,
+   "sha256": "acd690cc2638138aeab8a9698379cb7a636a6aa18d42f50d44d2119dcad29835"
+  },
+  {
+   "target": "production-agent-public/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/production-agent-public/evals/evals.json",
+   "size": 1395,
+   "sha256": "da74b1d9018f134936383bd884d8662f704164fa27b3e46bb5eba7f7d73e68c0"
+  },
+  {
+   "target": "production-agent-public/references/Sample Output.md",
+   "origin": "P",
+   "source": "pojia/skills/production-agent-public/references/Sample Output.md",
+   "size": 4309,
+   "sha256": "6211daaf9d16d3a1f9d7bd1e5107606ffb3d14de7e4628a6755b743facfbefa7"
+  },
+  {
+   "target": "qbt-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/qbt-hub/SKILL.md",
+   "size": 5635,
+   "sha256": "5311252601d3a5a52aa313d9e0eb49027973b4181d76c937ad657188e67c0388"
+  },
+  {
+   "target": "qbt-hub/scripts/qbt.py",
+   "origin": "P",
+   "source": "pojia/skills/qbt-hub/scripts/qbt.py",
+   "size": 31180,
+   "sha256": "be0d74f29c74d989e7757af4256243b28b051b760a08c9779a22bec1f91dbc0f"
+  },
+  {
+   "target": "quark-hub/.gitignore",
+   "origin": "P",
+   "source": "pojia/skills/quark-hub/.gitignore",
+   "size": 299,
+   "sha256": "c231ba570dc6d4f7bbf81dbac6197fcdb1b986b3798118a700bdf505755d03be"
+  },
+  {
+   "target": "quark-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/quark-hub/SKILL.md",
+   "size": 6519,
+   "sha256": "d2f8862ba623a3be9161ca2eba57110f253aa1ab1f18f9476e3668d293aacc04"
+  },
+  {
+   "target": "quark-hub/quark_hub.py",
+   "origin": "P",
+   "source": "pojia/skills/quark-hub/quark_hub.py",
+   "size": 29329,
+   "sha256": "0336b045d96a656c32486f936a2b89e3d8cee412cdd03a9b17f2bd6ddf452fb9"
+  },
+  {
+   "target": "quark-hub/scripts/quark_share_ls.py",
+   "origin": "P",
+   "source": "pojia/skills/quark-hub/scripts/quark_share_ls.py",
+   "size": 3945,
+   "sha256": "de10397cf4772e0f71772678a26a156d07bf43a25d4ab96a526e6e9744162d3d"
+  },
+  {
+   "target": "quark-hub/scripts/refresh_cookie.sh",
+   "origin": "P",
+   "source": "pojia/skills/quark-hub/scripts/refresh_cookie.sh",
+   "size": 1174,
+   "sha256": "09da3bf3d4580ccadd96fd527f14430eb4a2aa53111314fbcfee50850aec7777"
+  },
+  {
+   "target": "reverse-dcf/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/reverse-dcf/SKILL.md",
+   "size": 11573,
+   "sha256": "dbe4daad61edf0f2d9158bb8b9df801327c655fcd7e46b74799ab59d55e7c42b"
+  },
+  {
+   "target": "self-improving-agent/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/SKILL.md",
+   "size": 15103,
+   "sha256": "adc3820f8307facc4d21e46ff13c9a27b9b187adc5c7dfea3bcacd5adeca54e5"
+  },
+  {
+   "target": "self-improving-agent/data/ERRORS.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/data/ERRORS.md",
+   "size": 9,
+   "sha256": "8f64d655be2315181373032ac4e626b7f9e5bbf475c71813f521f3c9e2bcffd0"
+  },
+  {
+   "target": "self-improving-agent/data/FEATURE_REQUESTS.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/data/FEATURE_REQUESTS.md",
+   "size": 19,
+   "sha256": "6d2f0b0d310e8a5b6383dd9d9655cd52efb218a9420cdfe91d73655f9d2f9e19"
+  },
+  {
+   "target": "self-improving-agent/data/LEARNINGS.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/data/LEARNINGS.md",
+   "size": 2798,
+   "sha256": "9bd5d6c6679ce1bdd17c539dd8e78211fdcbd532438a92bf7fdf830efd836473"
+  },
+  {
+   "target": "self-improving-agent/data/public/ERRORS.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/data/public/ERRORS.md",
+   "size": 18,
+   "sha256": "fb8b19309fd60bde2cd51d7a7c323d92f0aaccb68eec790c2093f7c36733863e"
+  },
+  {
+   "target": "self-improving-agent/data/public/FEATURE_REQUESTS.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/data/public/FEATURE_REQUESTS.md",
+   "size": 855,
+   "sha256": "b1def71ea64a44dcfc110895097c8e2cbb877d7ce39f87f284c9d3a9f6ae807d"
+  },
+  {
+   "target": "self-improving-agent/data/public/LEARNINGS.md",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/data/public/LEARNINGS.md",
+   "size": 3188,
+   "sha256": "12e53b9a8d76fcb18c13841215e299cec94430e6b0eae87cf4dae5c87cd8b01a"
+  },
+  {
+   "target": "self-improving-agent/scripts/minis_auto_log.sh",
+   "origin": "P",
+   "source": "pojia/skills/self-improving-agent/scripts/minis_auto_log.sh",
+   "size": 7428,
+   "sha256": "680aed073ac1abc73f98fc2907c3e3ae3123d5c21e5314686e0ffbbf16528439"
+  },
+  {
+   "target": "shortcut-share-file/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcut-share-file/SKILL.md",
+   "size": 3312,
+   "sha256": "90699a46dedbbe0c16e7e06535c313d8e7b24c2d1cfbdbf011f2d03ff00c4de5"
+  },
+  {
+   "target": "shortcut-share-file/references/帮助文档.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcut-share-file/references/帮助文档.md",
+   "size": 1512,
+   "sha256": "8c9d8704174440f3628509fb299cd0d32ad60c178788f080b7fcbee5834aa781"
+  },
+  {
+   "target": "shortcut-share-file/scripts/icloud_upload_watch.sh",
+   "origin": "P",
+   "source": "pojia/skills/shortcut-share-file/scripts/icloud_upload_watch.sh",
+   "size": 1550,
+   "sha256": "b70cc68d85dca05e7c1a81024d782b3ca0c41b81b4019286c8cc1fa5e3806739"
+  },
+  {
+   "target": "shortcuts-builder/ACTIONS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/ACTIONS.md",
+   "size": 37523,
+   "sha256": "ecd9ae05155310090f22c15f4b9b910071a7ef7bbfff32c853cc042532fc2de7"
+  },
+  {
+   "target": "shortcuts-builder/ACTION_PARAM_INDEX.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/ACTION_PARAM_INDEX.md",
+   "size": 13746,
+   "sha256": "10cf07e2e805d22df35fb05f0fce5f980413c071954c6b3b9b428d3b396c727b"
+  },
+  {
+   "target": "shortcuts-builder/ACTION_RECIPES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/ACTION_RECIPES.md",
+   "size": 4020,
+   "sha256": "188873bfb33059312357e85a2b2e207c28bd943cb8d2c1f200e0a57e94296e1c"
+  },
+  {
+   "target": "shortcuts-builder/APPINTENTS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/APPINTENTS.md",
+   "size": 122080,
+   "sha256": "fc5305c564d8c2b1d74f19260d477100435ec24b7e77cbf93ee922689c23e6a0"
+  },
+  {
+   "target": "shortcuts-builder/AUTOMATION_TRIGGERS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/AUTOMATION_TRIGGERS.md",
+   "size": 9755,
+   "sha256": "6d60d3e309593f8fc0b4ddffb4edefc96cadaae3cbb52f096ab971ac02b351a7"
+  },
+  {
+   "target": "shortcuts-builder/BEST_PRACTICES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/BEST_PRACTICES.md",
+   "size": 48965,
+   "sha256": "24e0992cc788215f3df0865c9a78bbde39b28c9f0bbb48481a2cde423dc96cbb"
+  },
+  {
+   "target": "shortcuts-builder/BUILD_CHECKLIST.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/BUILD_CHECKLIST.md",
+   "size": 1993,
+   "sha256": "649de402c41d18aee6f9f9548d50676158c3b4c66c7484c9aaf20d9137d172b2"
+  },
+  {
+   "target": "shortcuts-builder/CAPABILITY_DECISION.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/CAPABILITY_DECISION.md",
+   "size": 2138,
+   "sha256": "e2e05cd9f03c40b4ed6385a21124d72344398a65e26042cf012c1b14f32f9ba2"
+  },
+  {
+   "target": "shortcuts-builder/CHANGELOG.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/CHANGELOG.md",
+   "size": 32562,
+   "sha256": "65c217ecae8de4334287a1b254b1cad44139ea201e2be8da330f21de6676458e"
+  },
+  {
+   "target": "shortcuts-builder/CLARIFICATION_TEMPLATES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/CLARIFICATION_TEMPLATES.md",
+   "size": 4626,
+   "sha256": "3dfc1016a741c0b7ceeaf3da866724af63d029f4da87cf58f1f44c9311bcabd2"
+  },
+  {
+   "target": "shortcuts-builder/COMMON_PATTERNS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/COMMON_PATTERNS.md",
+   "size": 4128,
+   "sha256": "8bc0ce8e8befdfb205f489a2cc99090e104157a42f21ac018bb8b88cc4ff9916"
+  },
+  {
+   "target": "shortcuts-builder/CONTROL_FLOW.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/CONTROL_FLOW.md",
+   "size": 28012,
+   "sha256": "c608efbfc2da3997352c94dd65af9f0e8991eb0a0605466dd477fa01f3d7b845"
+  },
+  {
+   "target": "shortcuts-builder/DATE_TIME.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/DATE_TIME.md",
+   "size": 2926,
+   "sha256": "9a579f0029579186cac07efa7005ea872f313b18a5d90e287c0f616738257322"
+  },
+  {
+   "target": "shortcuts-builder/ENV_PROFILE.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/ENV_PROFILE.md",
+   "size": 3141,
+   "sha256": "5b73920c38dff6d6147119714f1a5ebddcb1ce240cc4a439654b84e2e1cf0000"
+  },
+  {
+   "target": "shortcuts-builder/EXAMPLES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/EXAMPLES.md",
+   "size": 26264,
+   "sha256": "c881669f00ca442b88f1fdc33fb937bdbe9a79eab1fef3cdd14069fbdd1499b7"
+  },
+  {
+   "target": "shortcuts-builder/EXTRACTING_APP_INTENTS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/EXTRACTING_APP_INTENTS.md",
+   "size": 11625,
+   "sha256": "0880f3b4b98a44913452c62c744360030022b64ca5a2f84cc71261572f980f74"
+  },
+  {
+   "target": "shortcuts-builder/FILTERS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/FILTERS.md",
+   "size": 23484,
+   "sha256": "02195d15f6d744499864659e5c3630fbb28c496378c71044f915f52eb8fb8141"
+  },
+  {
+   "target": "shortcuts-builder/HEALTHKIT.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/HEALTHKIT.md",
+   "size": 11587,
+   "sha256": "5ebbc04ee61e2b01136e101c46357b0731ba7969ef2fc9c7b70893d8b23e025f"
+  },
+  {
+   "target": "shortcuts-builder/ICONS_AND_COLORS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/ICONS_AND_COLORS.md",
+   "size": 2687,
+   "sha256": "3507d26355a7263c42b843f5369645b16dd45ed44c547ac4b264b6ac970007d1"
+  },
+  {
+   "target": "shortcuts-builder/JAVASCRIPT_WEBPAGE.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/JAVASCRIPT_WEBPAGE.md",
+   "size": 2612,
+   "sha256": "0b45e076bb865ec26f79c0c0e594e5035b49dfc09bdb795431bd9507eb438b1d"
+  },
+  {
+   "target": "shortcuts-builder/KNOWN_PITFALLS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/KNOWN_PITFALLS.md",
+   "size": 10490,
+   "sha256": "d09989554c3ccd77f1d38fe8ecd02c91dc13aee921b5845ae0292a30a0509a43"
+  },
+  {
+   "target": "shortcuts-builder/LICENSE",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/LICENSE",
+   "size": 1421,
+   "sha256": "7db13d67ad3840427163d56b99890ff5b310285ee02e31f318e18801be124cbd"
+  },
+  {
+   "target": "shortcuts-builder/LICENSE_COMPLIANCE.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/LICENSE_COMPLIANCE.md",
+   "size": 4736,
+   "sha256": "8ac708061adb5f5caf7b1c04fc15d5dfd9ce3d3536ed49f45d95a4b7c5cdf24e"
+  },
+  {
+   "target": "shortcuts-builder/METHODOLOGY.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/METHODOLOGY.md",
+   "size": 9274,
+   "sha256": "44b1d491d51543914af6f14521c53afd664619dffb7c7d244deab41d60df1abe"
+  },
+  {
+   "target": "shortcuts-builder/MINIS_CAPABILITIES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/MINIS_CAPABILITIES.md",
+   "size": 11216,
+   "sha256": "bca81fd55ab234c55c5410a9e051831ef38e30a1ec508e89423f12ef9c378b90"
+  },
+  {
+   "target": "shortcuts-builder/NOTICE",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/NOTICE",
+   "size": 1394,
+   "sha256": "7584c7d1695dca2a1c5eedff62476065002267a27d55aee748ccf5aeeb67b746"
+  },
+  {
+   "target": "shortcuts-builder/PARAMETER_TYPES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/PARAMETER_TYPES.md",
+   "size": 39853,
+   "sha256": "e150610190a1d1aeb20ba46d6c9120646ea7b624d7fc35fb45fc63a7e3f66bcc"
+  },
+  {
+   "target": "shortcuts-builder/PLIST_FORMAT.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/PLIST_FORMAT.md",
+   "size": 10105,
+   "sha256": "bc24b89e991ab1b673f8b58e96fe653bb2b8f79ecde5001af9bcada1beb11947"
+  },
+  {
+   "target": "shortcuts-builder/README.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/README.md",
+   "size": 8483,
+   "sha256": "79ad81429cb573f149f0512efd375670e3b686ac09d599013c3af5488b6e81c4"
+  },
+  {
+   "target": "shortcuts-builder/REDISTRIBUTION_CHECKLIST.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/REDISTRIBUTION_CHECKLIST.md",
+   "size": 781,
+   "sha256": "934ac721a87e7d0ce524ec6a86c059aafe3dd89f21636eeb60f6a43d33dff9af"
+  },
+  {
+   "target": "shortcuts-builder/ROUTING_FRAMEWORK.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/ROUTING_FRAMEWORK.md",
+   "size": 8530,
+   "sha256": "d65971a9afbd1d0f6c48f0c70b3995f2f312db76f252647872be3d28feeec5f1"
+  },
+  {
+   "target": "shortcuts-builder/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/SKILL.md",
+   "size": 20895,
+   "sha256": "cbfb61f1fef4c5b7170674f05871681b71ae234db63f4a99a84d512e05abe2ec"
+  },
+  {
+   "target": "shortcuts-builder/STABILITY_NOTES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/STABILITY_NOTES.md",
+   "size": 1919,
+   "sha256": "09c4ef23e3959818cd691dd68a6aafb3922f075c58064a89d334dde8dd0233f9"
+  },
+  {
+   "target": "shortcuts-builder/TASK_FAMILY_INDEX.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/TASK_FAMILY_INDEX.md",
+   "size": 3350,
+   "sha256": "2bb117402c117680307d1f7b148fe06e8064f63e90a23f78fe6ac00dd5e13996"
+  },
+  {
+   "target": "shortcuts-builder/TEMPLATE_MAPPING.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/TEMPLATE_MAPPING.md",
+   "size": 2283,
+   "sha256": "768dded5b04afffe82cacd6dcb5558137d4d8623c1427d620c71215c4472738f"
+  },
+  {
+   "target": "shortcuts-builder/THIRD_PARTY_ACTIONS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/THIRD_PARTY_ACTIONS.md",
+   "size": 3766,
+   "sha256": "adbb3b286acdc46bccc1fb5d25bee4403081335a9b01e4d75fe1a0daf1caf581"
+  },
+  {
+   "target": "shortcuts-builder/THIRD_PARTY_INTENTS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/THIRD_PARTY_INTENTS.md",
+   "size": 11119,
+   "sha256": "9b266fa798fec13afa3a1b805c9395806e6c7dd382fcc864cf28eecc724978c3"
+  },
+  {
+   "target": "shortcuts-builder/TOOLKIT_SNAPSHOT.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/TOOLKIT_SNAPSHOT.md",
+   "size": 9436,
+   "sha256": "d24377bf867dbebfacb585bb0060274dec6a388020bd0cc2c86f56d9b0f4d6fc"
+  },
+  {
+   "target": "shortcuts-builder/UPSTREAM_ATTRIBUTION.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/UPSTREAM_ATTRIBUTION.md",
+   "size": 6082,
+   "sha256": "f3f4048f484cae5f5a38f010eb38bd7adaa7ad3c46d95ca17cfd75773b6a664f"
+  },
+  {
+   "target": "shortcuts-builder/URL_SCHEMES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/URL_SCHEMES.md",
+   "size": 3554,
+   "sha256": "f33ecc7d9a53942eff6bde12938c8b2d3044792794e19ad90a670c82acec5f86"
+  },
+  {
+   "target": "shortcuts-builder/VARIABLES.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/VARIABLES.md",
+   "size": 18731,
+   "sha256": "cc61cb4a945bc08085d4bff1531d616dba8a55924adfe60f054b3fe410649771"
+  },
+  {
+   "target": "shortcuts-builder/XML_SNIPPET_PATTERNS.md",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/XML_SNIPPET_PATTERNS.md",
+   "size": 3412,
+   "sha256": "43e0e4c10ae15e3b85f90c04b3cf8c6dffe6a150821699fa55aea0b6b55d8561"
+  },
+  {
+   "target": "shortcuts-builder/assets/shortcuts-small.svg",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/assets/shortcuts-small.svg",
+   "size": 592,
+   "sha256": "39caa0fd19f10d840feec5cd6a8926b2f4342594009217197b398a982a309903"
+  },
+  {
+   "target": "shortcuts-builder/assets/shortcuts.png",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/assets/shortcuts.png",
+   "size": 11869,
+   "sha256": "31a203e12a3a664f57fb6271eaccaeba67234a90ff73bbaa9c9c2cebec185b74"
+  },
+  {
+   "target": "shortcuts-builder/data/healthkit-ios26.2-reference.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/healthkit-ios26.2-reference.json",
+   "size": 95663,
+   "sha256": "6b0b82d2a25c4f3b8097bbb1b7149c68976426ea43f709690b457a004fb8b3f7"
+  },
+  {
+   "target": "shortcuts-builder/data/macos27-shortpy-grounding.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/macos27-shortpy-grounding.json",
+   "size": 114319,
+   "sha256": "e7522c8bf3ee171f8be0b306147c8704cc7955e375fd60c762490ba5794bc4f5"
+  },
+  {
+   "target": "shortcuts-builder/data/macos27-workflow-trigger-samples.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/macos27-workflow-trigger-samples.json",
+   "size": 48742,
+   "sha256": "be34ed76755f5a5ee4b95f8294981950adfa059227c2102d5a33dd2fb40568c9"
+  },
+  {
+   "target": "shortcuts-builder/data/shortcuts-glyph-synonyms.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/shortcuts-glyph-synonyms.json",
+   "size": 79171,
+   "sha256": "602c0e5455cf70164c9d7531cf8a65f8ed9929a678cc9dfcdfef2a15ffbd994f"
+  },
+  {
+   "target": "shortcuts-builder/data/shortcuts-icon-colors.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/shortcuts-icon-colors.json",
+   "size": 2662,
+   "sha256": "003edbea9c4634e01c1293884067d8696c4fef7ffe206f9af11554ce896d2047"
+  },
+  {
+   "target": "shortcuts-builder/data/shortcuts-official-glyph-mapping.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/shortcuts-official-glyph-mapping.json",
+   "size": 12393,
+   "sha256": "c3a873096493c1ed40b8eb0bdd974c999552a27b03705355d8edb35ae868eba6"
+  },
+  {
+   "target": "shortcuts-builder/data/thirdparty-appintents.json.gz",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/thirdparty-appintents.json.gz",
+   "size": 107331,
+   "sha256": "5ac3346b4768f5c52e278cec3f0dbce3d1c00a6e487dddba2a398a04835b4ed3"
+  },
+  {
+   "target": "shortcuts-builder/data/toolkit-v78-first-party-enum-cases.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/toolkit-v78-first-party-enum-cases.json",
+   "size": 395516,
+   "sha256": "c6300a5d15da37d9b7666625cef5e24919ba9bf4ce90b8ccbfd2dfc6b5fe0d77"
+  },
+  {
+   "target": "shortcuts-builder/data/toolkit-v78-first-party-parameter-keys.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/toolkit-v78-first-party-parameter-keys.json",
+   "size": 891502,
+   "sha256": "8bb2d73d11531060edc9a21f5e1ce3d436c9bd9cc36c37bf4788e6acb4120285"
+  },
+  {
+   "target": "shortcuts-builder/data/toolkit-v78-ios27-tool-ids.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/toolkit-v78-ios27-tool-ids.json",
+   "size": 63665,
+   "sha256": "2749d98105a550b0e79237f36c2b8441626cc404d55be896ba16d840fb9b287c"
+  },
+  {
+   "target": "shortcuts-builder/data/toolkit-v78-trigger-parameter-keys.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/toolkit-v78-trigger-parameter-keys.json",
+   "size": 30021,
+   "sha256": "05c707d841f3c367bc80c33be7a54e66f94ff44d96922acf3a4bab4e29ba5288"
+  },
+  {
+   "target": "shortcuts-builder/data/user_profile.example.json",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/data/user_profile.example.json",
+   "size": 459,
+   "sha256": "2019f087319e52e8f2d9f0725b39fd1992a4937bd9d844e49028c73e2eecefe6"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/index.jsonl",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/index.jsonl",
+   "size": 6217,
+   "sha256": "2a1ab9ce4a1aadce0155e32f06d57bbd9a2f5d81123453f9e6c51cb0e87c9903"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/1be4dde95b794253bf82438e201b33e7.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/1be4dde95b794253bf82438e201b33e7.xml",
+   "size": 5070,
+   "sha256": "ebe70e9e58410dae79f99f8fe1ced26a28e69585e16fae2391f1ffca07679260"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/2e0fb675e45948aaacee7e534f910492.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/2e0fb675e45948aaacee7e534f910492.xml",
+   "size": 27471,
+   "sha256": "cb4932b624edd187e1650fe1a61ccfde12aa9960aad3c7b4610fb4367f3aa5c8"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/332c12a0060043b388b22b806be7ab58.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/332c12a0060043b388b22b806be7ab58.xml",
+   "size": 54450,
+   "sha256": "a02b7e6ccf605af5f33078788d932a1d32cd1e75705641e83eba29935eb988c0"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/3dd4ee24e43f464f92adaa70a0311eaa.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/3dd4ee24e43f464f92adaa70a0311eaa.xml",
+   "size": 34760,
+   "sha256": "552674021e189a02e6627e4c701c357a6b7183ff39a0fc58b2daa71ca3b14bff"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/4d102301c6e646faa7a8a221f4f4ec98.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/4d102301c6e646faa7a8a221f4f4ec98.xml",
+   "size": 8889,
+   "sha256": "5623291c7354af2446c82a806cf8d19d0cf45f6bb12cb91d0708db5a188015c4"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/51cc4e26d1044893a0c3f2f3630cf2d2.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/51cc4e26d1044893a0c3f2f3630cf2d2.xml",
+   "size": 52372,
+   "sha256": "f8ef718d12d22bce354177a1ffbcc94562287d8056a3097f5de5a338be0f78e1"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/623e7f1ca5f948e2bd53811fec63e544.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/623e7f1ca5f948e2bd53811fec63e544.xml",
+   "size": 3798,
+   "sha256": "3021421e2c140f7b8dc7be8d35ee424b3f31304c63775966d11348d124e8b3b5"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/6a18b76843ac45c384ac3400f3740997.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/6a18b76843ac45c384ac3400f3740997.xml",
+   "size": 52221,
+   "sha256": "0c0050bc64041539b9df110252fd5890e70b8bfc53f31ae924eb0c8e5076b74a"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/71f0cacb0f604b399b76c5dcb7286e7c.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/71f0cacb0f604b399b76c5dcb7286e7c.xml",
+   "size": 61710,
+   "sha256": "5c34153996f41a88a36824e25278a04d86d25efe8f8722b28e039e5bc665ae02"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/807525ed9f974829bc8494defac923a8.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/807525ed9f974829bc8494defac923a8.xml",
+   "size": 7283,
+   "sha256": "cef78faaf5934e12413f9590e2528127c309fe1279f8b75eb4d7f21589f235f3"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/8ab0d39826ab4249be58672763caa3ba.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/8ab0d39826ab4249be58672763caa3ba.xml",
+   "size": 11912,
+   "sha256": "da59b169adcd551590184cdb3d77cf37f033ac60b3df1a59676b5c9bc9eb0a62"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/91c45fd3fd3b427897d9ba485efb1227.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/91c45fd3fd3b427897d9ba485efb1227.xml",
+   "size": 22292,
+   "sha256": "dbeb98cf330cd2d5101a77e8d4690209f46efebef67f62c718d97d65acf64a13"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/97be626bb25c41709d175646a7f6d8f2.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/97be626bb25c41709d175646a7f6d8f2.xml",
+   "size": 12023,
+   "sha256": "14c915dc8501e7f1659213bdef65f9110a17b4970a0834f99298a00439ff2c0c"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/ae59e10d409348f9bd33894f03f9beb4.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/ae59e10d409348f9bd33894f03f9beb4.xml",
+   "size": 15920,
+   "sha256": "0f44bf0b92d065bd4a3d0ec3793c40466ddf55b7a1a983b2838f64afd52b715c"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/afa83b6be811483b9c32189c41eb9312.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/afa83b6be811483b9c32189c41eb9312.xml",
+   "size": 11412,
+   "sha256": "c41f23cf020ab77fa49b3895a5fa05cb21bf77ee4763c7d6f51c4d115b8b23fc"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/cfdb083b857e4ac189629fa386d27cdc.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/cfdb083b857e4ac189629fa386d27cdc.xml",
+   "size": 5554,
+   "sha256": "3b8f3ee05774a76bfa93bcf4ca55becf5c9dfee160e50f8e3d3cc273afcdc963"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/e01cebe192d64b2fbca80204d03d92ab.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/e01cebe192d64b2fbca80204d03d92ab.xml",
+   "size": 3096,
+   "sha256": "b4053dea1f7018267fa073294430a5079e31ab2ac475113a9f2e29b54d607dd7"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/ef669bcf8bad489d9ef4b88bfaf5772f.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/ef669bcf8bad489d9ef4b88bfaf5772f.xml",
+   "size": 23264,
+   "sha256": "30952f67bec793b9b234b1dc0f74e39437dab942489191e6cb6492cadcb6efd1"
+  },
+  {
+   "target": "shortcuts-builder/golden-shortcuts/xml/f44f5caf5e3e48d4817e73af450c4404.xml",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/golden-shortcuts/xml/f44f5caf5e3e48d4817e73af450c4404.xml",
+   "size": 15055,
+   "sha256": "9c42cb266411a77c7a5e0fc48c272dc329746817cebef549ce68c29c689f006c"
+  },
+  {
+   "target": "shortcuts-builder/scripts/appintent_catalog.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/appintent_catalog.py",
+   "size": 9688,
+   "sha256": "980472fe8082aabc9f238388f9db608b22d31dfb1eb44c2dcae75847d12650f4"
+  },
+  {
+   "target": "shortcuts-builder/scripts/check-local-assets",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/check-local-assets",
+   "size": 163,
+   "sha256": "26743712dfc79ffca04ff19fae489a738e8a7a4af1dfe204e6904a16e402564a"
+  },
+  {
+   "target": "shortcuts-builder/scripts/check_local_assets.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/check_local_assets.py",
+   "size": 1134,
+   "sha256": "754610027872a86734bd42a0df38a4aa697e8fda0e573846d6008590b1762ba6"
+  },
+  {
+   "target": "shortcuts-builder/scripts/fix-positions",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/fix-positions",
+   "size": 357,
+   "sha256": "e8c088bff9335eea7dab46835e00eda27c6e7dda79543ba69acb11756067620a"
+  },
+  {
+   "target": "shortcuts-builder/scripts/fix_placeholder_positions.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/fix_placeholder_positions.py",
+   "size": 5274,
+   "sha256": "ebe11d813bd63df51d445bcaab21b23fdff3b0a079c31d61ea441342124b34dd"
+  },
+  {
+   "target": "shortcuts-builder/scripts/generate_healthkit_reference.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/generate_healthkit_reference.py",
+   "size": 14639,
+   "sha256": "24b3958e01bdf609dfa9487c14e0859818f9a718d6b946989401df560a6cd6aa"
+  },
+  {
+   "target": "shortcuts-builder/scripts/index-golden",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/index-golden",
+   "size": 247,
+   "sha256": "d0f95fbde5832d3e590714760fe8c9f2e804ced28ddd205bcbe0c5798ca63c74"
+  },
+  {
+   "target": "shortcuts-builder/scripts/index_golden.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/index_golden.py",
+   "size": 7082,
+   "sha256": "c4c05332f05ae24ef15e985ec99f62df2b6ca1db72294c378153f30137533e70"
+  },
+  {
+   "target": "shortcuts-builder/scripts/load-env-profile",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/load-env-profile",
+   "size": 161,
+   "sha256": "e5b19bcb54593c15247db9e835df26b109ab5d3c57440ecc57888bd0fadb52a3"
+  },
+  {
+   "target": "shortcuts-builder/scripts/load_env_profile.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/load_env_profile.py",
+   "size": 783,
+   "sha256": "b55cd5968ba5b71ae6d6acbe0cfb84ce2e6522b77e33a3153bab8e268ebf3940"
+  },
+  {
+   "target": "shortcuts-builder/scripts/lookup_action_grounding.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/lookup_action_grounding.py",
+   "size": 43834,
+   "sha256": "60803880acfaf1d4523af099eee28b9a3182b2a4e2016584b12c9792aba52e4f"
+  },
+  {
+   "target": "shortcuts-builder/scripts/match-golden",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/match-golden",
+   "size": 272,
+   "sha256": "4e2b6b692e0e990f1fd3e7fa1c89a48263eaa71365b5bef6c237b3ec1053b9c1"
+  },
+  {
+   "target": "shortcuts-builder/scripts/match_golden.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/match_golden.py",
+   "size": 3377,
+   "sha256": "6b6d3f6be59238b5666f53303edc230c8f88f2c9e1f8e0f029a55c3f0eed58ed"
+  },
+  {
+   "target": "shortcuts-builder/scripts/placeholder-range",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/placeholder-range",
+   "size": 162,
+   "sha256": "cb1ac168081b4f9f48b9b2e2f132a23363c07b50de75ca812a42ad906990e39a"
+  },
+  {
+   "target": "shortcuts-builder/scripts/placeholder_range.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/placeholder_range.py",
+   "size": 908,
+   "sha256": "56c845f9f87b654c5f915e4bd2d7c4e842cd43e539c1db92735d605eb6d4fab7"
+  },
+  {
+   "target": "shortcuts-builder/scripts/preflight-request",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/preflight-request",
+   "size": 162,
+   "sha256": "870a24be0411bfcff12eea1d8f5e8a7c482400d268642bdfda2d25573b8b8a4e"
+  },
+  {
+   "target": "shortcuts-builder/scripts/preflight_request.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/preflight_request.py",
+   "size": 2689,
+   "sha256": "7b21889421ef4975db7ad4c604f3bfab20bdbe504682c520d4fa915e01719c66"
+  },
+  {
+   "target": "shortcuts-builder/scripts/profile-summary",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/profile-summary",
+   "size": 160,
+   "sha256": "124a3a4466dd7f4b86a7fc0f1bfe57157e89429da1169bec115386171663a077"
+  },
+  {
+   "target": "shortcuts-builder/scripts/profile_summary.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/profile_summary.py",
+   "size": 1204,
+   "sha256": "f18138b0a158d6597d5ae3e9c24adf827d8ccef1c3850b200150f8a14c11027e"
+  },
+  {
+   "target": "shortcuts-builder/scripts/render-clarification",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/render-clarification",
+   "size": 165,
+   "sha256": "d7dcb882752b1331be0a6cb899341bc281971b1619b1248d4645cb3185a91e40"
+  },
+  {
+   "target": "shortcuts-builder/scripts/render_clarification.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/render_clarification.py",
+   "size": 5294,
+   "sha256": "fcd9902cb04bc5d65308df9419dabe42d7a574cfe86eea85b35b3770009dc629"
+  },
+  {
+   "target": "shortcuts-builder/scripts/request_utils.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/request_utils.py",
+   "size": 5138,
+   "sha256": "a3ed85a542f4ce98ffe24ae1f5d3e3cc74a2c06e2690f0b48f9c6564f7abbc20"
+  },
+  {
+   "target": "shortcuts-builder/scripts/resolve-icon",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/resolve-icon",
+   "size": 240,
+   "sha256": "3f6047c282cba279d07da298c222026cec08d22b3834577878c6e28e788ae85a"
+  },
+  {
+   "target": "shortcuts-builder/scripts/select_shortcut_icon_color.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/select_shortcut_icon_color.py",
+   "size": 20753,
+   "sha256": "5056ef8dbd7543db82b2ce30de3988258c79e9bac38dd431b9ccf23c2471933b"
+  },
+  {
+   "target": "shortcuts-builder/scripts/selftest_minis.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/selftest_minis.py",
+   "size": 5068,
+   "sha256": "4a84865049cf623a3881701e95d64a2bbc292d8f46edb38184068efb50c83a7a"
+  },
+  {
+   "target": "shortcuts-builder/scripts/sign-shortcut",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/sign-shortcut",
+   "size": 255,
+   "sha256": "692be263d1099026108c9c1f4bdee532029944ec0b6fabf8f8fae4d33c18b77b"
+  },
+  {
+   "target": "shortcuts-builder/scripts/sign_shortcut.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/sign_shortcut.py",
+   "size": 10730,
+   "sha256": "27a7a0706bb1dbcd6fee78a62f482d9ec89062a18e1d459e1bbf55953630acba"
+  },
+  {
+   "target": "shortcuts-builder/scripts/sign_shortcut_via_hubsign.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/sign_shortcut_via_hubsign.py",
+   "size": 4504,
+   "sha256": "5e9ef945bb22620210df1dda930cd0aea89845afe0c54b56bb337f745429e75d"
+  },
+  {
+   "target": "shortcuts-builder/scripts/test_clarification_user_ask.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/test_clarification_user_ask.py",
+   "size": 1616,
+   "sha256": "df7702e57bd1c90c519cea6b9bd41005e9a718c25e97cd3bf87f084f0f791b4f"
+  },
+  {
+   "target": "shortcuts-builder/scripts/test_random_mixed_shortcuts.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/test_random_mixed_shortcuts.py",
+   "size": 36792,
+   "sha256": "ab6025fe28b2fac928d64027ee158e4adf937cc01c8f64d8fdf732d81bf9b715"
+  },
+  {
+   "target": "shortcuts-builder/scripts/test_wiring_regressions.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/test_wiring_regressions.py",
+   "size": 86979,
+   "sha256": "0c718274706317a4d4951c494faf31c93fd4bcb9b3cccbb3095c7fa6a013cfc2"
+  },
+  {
+   "target": "shortcuts-builder/scripts/validate-shortcut",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/validate-shortcut",
+   "size": 424,
+   "sha256": "b9ae1b698276290edfac1ede1fda543859f5433e91eaaa79a42693eee7830433"
+  },
+  {
+   "target": "shortcuts-builder/scripts/validate_shortcut.py",
+   "origin": "P",
+   "source": "pojia/skills/shortcuts-builder/scripts/validate_shortcut.py",
+   "size": 205460,
+   "sha256": "564df389998b3310f0bb716051e14c4cb8d0f2ac5dd2cf46581b9e7e03d9c704"
+  },
+  {
+   "target": "spotify-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/spotify-hub/SKILL.md",
+   "size": 5523,
+   "sha256": "29af8d5f5af19325de108f08d4c6aec8182733bb3280c774eb78394558e789b2"
+  },
+  {
+   "target": "spotify-hub/scripts/spotify.py",
+   "origin": "P",
+   "source": "pojia/skills/spotify-hub/scripts/spotify.py",
+   "size": 12388,
+   "sha256": "64b45d9bb100038cabcc4aad01afd67822e4363aa8a5a1646808e2bb72631772"
+  },
+  {
+   "target": "spotify-hub/scripts/spotify_auth.py",
+   "origin": "P",
+   "source": "pojia/skills/spotify-hub/scripts/spotify_auth.py",
+   "size": 3260,
+   "sha256": "94721236d0fcb314595acc44f04110d5bfd6d72795a39943b587518ed4b7238b"
+  },
+  {
+   "target": "stock-fund-flow/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/stock-fund-flow/SKILL.md",
+   "size": 3002,
+   "sha256": "7833804bd8713fe0e32aa8dfece664059d181f0a45d2d4d74e8591d4006f3fef"
+  },
+  {
+   "target": "stock-price/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/stock-price/SKILL.md",
+   "size": 3110,
+   "sha256": "50e1596407dc02380f218ce5427d70bb073fa6cc28487fc70712c37022c61f97"
+  },
+  {
+   "target": "synology-nas/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/synology-nas/SKILL.md",
+   "size": 9824,
+   "sha256": "9b0cce51e60915f4d722f3eb9b46d462167a1fdcb5b4e45f5d62c449db490ff8"
+  },
+  {
+   "target": "synology-nas/UPSTREAM_ATTRIBUTION.md",
+   "origin": "P",
+   "source": "pojia/skills/synology-nas/UPSTREAM_ATTRIBUTION.md",
+   "size": 2317,
+   "sha256": "aaffca85756a8bb8e1a9ba74af03abab0fff30f70256a0f74569fbd121d1054b"
+  },
+  {
+   "target": "synology-nas/references/commands.md",
+   "origin": "P",
+   "source": "pojia/skills/synology-nas/references/commands.md",
+   "size": 7857,
+   "sha256": "7b1eac1757ab7a34c37550042e67bb110e9f3aff3acc6f6262b3f97638fb8769"
+  },
+  {
+   "target": "synology-nas/references/security.md",
+   "origin": "P",
+   "source": "pojia/skills/synology-nas/references/security.md",
+   "size": 5512,
+   "sha256": "6e48081772d844274ea6e891344ba996634590c0cd352246f56e2d7089b29a99"
+  },
+  {
+   "target": "synology-nas/references/troubleshooting.md",
+   "origin": "P",
+   "source": "pojia/skills/synology-nas/references/troubleshooting.md",
+   "size": 5797,
+   "sha256": "027efd6168a715ac2f676cd88a9f7fd7a72c7441a483e0bbe1e748ec556139a1"
+  },
+  {
+   "target": "synology-nas/scripts/install.sh",
+   "origin": "P",
+   "source": "pojia/skills/synology-nas/scripts/install.sh",
+   "size": 1237,
+   "sha256": "8cf2c41277f9e25a8a9e11e3dec8b67cbebfb081bd65b234ebbd534c1b734151"
+  },
+  {
+   "target": "tavily-search/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/tavily-search/SKILL.md",
+   "size": 4206,
+   "sha256": "c8979d15f02d33b305487d8563f9789b2e6a84302945d8051eaa934d288c7623"
+  },
+  {
+   "target": "tavily-search/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/tavily-search/evals/evals.json",
+   "size": 951,
+   "sha256": "480683cf089b28ccc83c011f7dbe1023b4e9358565630eb2cfaad50fc397e027"
+  },
+  {
+   "target": "tavily-search/scripts/search.py",
+   "origin": "P",
+   "source": "pojia/skills/tavily-search/scripts/search.py",
+   "size": 1297,
+   "sha256": "793fd32e073869a51c0f9a7853e5515f603430cd51b1a977699d4a0667a2fd13"
+  },
+  {
+   "target": "tg-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/SKILL.md",
+   "size": 9929,
+   "sha256": "47bd92f293d4ed8443a670f30cebfad9c4fe02751671caa7a85bdbea812a0c93"
+  },
+  {
+   "target": "tg-hub/pyproject.toml",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/pyproject.toml",
+   "size": 112,
+   "sha256": "7939c547dcbfcc60c4502dab42818a533be1ab8e0d854daab931b5b81b01b3a1"
+  },
+  {
+   "target": "tg-hub/uv.lock",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/uv.lock",
+   "size": 2806,
+   "sha256": "f9df8877d7e40d10eeae5d71d6b347acf5867cc7fd1aca8a66f53997eac27160"
+  },
+  {
+   "target": "tg-hub/scripts/__init__.py",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/scripts/__init__.py",
+   "size": 243,
+   "sha256": "a680f3f90edf6f987d74f5dbf055f465360ea335a8fcfc259917e1f5ab440f83"
+  },
+  {
+   "target": "tg-hub/scripts/client.py",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/scripts/client.py",
+   "size": 17495,
+   "sha256": "e094e07eb8efd3a364226fd1ef1639721c043ad4d5e6c207baa601fd9238c354"
+  },
+  {
+   "target": "tg-hub/scripts/config.py",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/scripts/config.py",
+   "size": 2330,
+   "sha256": "e42f6eb09ffa91d14771a014b60114df32a2f82a178e0f62fb5b8777e29db120"
+  },
+  {
+   "target": "tg-hub/scripts/db.py",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/scripts/db.py",
+   "size": 15155,
+   "sha256": "feb57a9bb451f8162afd04f71b9d37bdb557788a2c7ef32702cbd3958a3a6b7c"
+  },
+  {
+   "target": "tg-hub/scripts/exceptions.py",
+   "origin": "P",
+   "source": "pojia/skills/tg-hub/scripts/exceptions.py",
+   "size": 505,
+   "sha256": "8e0d3fe6b13753857785144de2f72474779188a4fbb6eb439b70e930522f7828"
+  },
+  {
+   "target": "todoocard/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/SKILL.md",
+   "size": 2454,
+   "sha256": "cf1fd956d26d1eab09214236e08aa156833d80be4678e679cbedec08fbc092ee"
+  },
+  {
+   "target": "todoocard/config.example.json",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/config.example.json",
+   "size": 292,
+   "sha256": "b10bb40dfde0021c88d835860aaf88bb47a6cee9628bdbbcc46e126fdb5dded0"
+  },
+  {
+   "target": "todoocard/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/evals/evals.json",
+   "size": 424,
+   "sha256": "7fad83869d6978b0e6256f845c2cb0c7c9a89ded4fce3bfd6a50f87397946bc0"
+  },
+  {
+   "target": "todoocard/references/protocol.md",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/references/protocol.md",
+   "size": 3069,
+   "sha256": "fe5e367541038725cf7b371fe8b12d7f4ff490ac47705491f7f4dec11a52b0d9"
+  },
+  {
+   "target": "todoocard/scripts/build_native_sender.sh",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/scripts/build_native_sender.sh",
+   "size": 558,
+   "sha256": "82461a47b164f122ab4d0a687aacdb53e6c4a9966d82efadf40c4113016dac60"
+  },
+  {
+   "target": "todoocard/scripts/fast_send.py",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/scripts/fast_send.py",
+   "size": 9393,
+   "sha256": "d20e02ac636258f37e4b4b1604820472c37a3327f2872dcc6742346d6e66fe19"
+  },
+  {
+   "target": "todoocard/scripts/image_to_payload.py",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/scripts/image_to_payload.py",
+   "size": 6896,
+   "sha256": "28d015b5c2bad77be233113f5b961392e1da2e9efb55e31c9822946d5a033a5f"
+  },
+  {
+   "target": "todoocard/scripts/native_sender.swift",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/scripts/native_sender.swift",
+   "size": 19854,
+   "sha256": "317506ac14efa7ae5ca00eae7299c72a3c172226544f7a4772dcf982b8f7103a"
+  },
+  {
+   "target": "todoocard/scripts/safe_send.py",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/scripts/safe_send.py",
+   "size": 7600,
+   "sha256": "03b95e57d6f373f31671bf9363e8b9dbbe1fa311cab811898b7f56d367892816"
+  },
+  {
+   "target": "todoocard/today-eats/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/today-eats/SKILL.md",
+   "size": 1790,
+   "sha256": "acc8cf430342f1f2ff76893a549dd8a4a2f08241f04a38b18e7152684b97b90e"
+  },
+  {
+   "target": "todoocard/today-eats/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/today-eats/evals/evals.json",
+   "size": 484,
+   "sha256": "00d678e1d1e4943c89e60026244c8346f985adaf3976860d9b2a22cbeea87974"
+  },
+  {
+   "target": "todoocard/today-eats/scripts/cli.py",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/today-eats/scripts/cli.py",
+   "size": 13455,
+   "sha256": "20623576527b8fa72aa37d4b1d31ee1b00aff84363de8e3fd2bdcb1a05637501"
+  },
+  {
+   "target": "todoocard/today-eats/scripts/meal_template.py",
+   "origin": "P",
+   "source": "pojia/skills/todoocard/today-eats/scripts/meal_template.py",
+   "size": 12747,
+   "sha256": "7d492ca3e68c2d97cad868b075ac8d633c3e5ab4eba989c5ee8348039242a7d4"
+  },
+  {
+   "target": "twitter-downloader/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/twitter-downloader/SKILL.md",
+   "size": 4783,
+   "sha256": "bbc50fbed9e5c4d1769e731a19281765580cd4c6cf49497ea9e00f5a27cba74e"
+  },
+  {
+   "target": "twitter-downloader/scripts/summarize_tweet.py",
+   "origin": "P",
+   "source": "pojia/skills/twitter-downloader/scripts/summarize_tweet.py",
+   "size": 1250,
+   "sha256": "7b085a0f5e1703f115e33c0561cc10a1c6bd98ab2fa6d63ff53189abc5c78c41"
+  },
+  {
+   "target": "twitter-downloader/scripts/twitter_downloader.sh",
+   "origin": "P",
+   "source": "pojia/skills/twitter-downloader/scripts/twitter_downloader.sh",
+   "size": 4984,
+   "sha256": "617b3c17bf39927afc2ce4a9cfe74e0102ea500a7d098260c631bf4a9ae3ea1f"
+  },
+  {
+   "target": "twitter-x-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/SKILL.md",
+   "size": 12467,
+   "sha256": "3e9b4ae9bbf045b083dbc3534759fb0642f07f86a1d0ba418d6dc1ef47a97784"
+  },
+  {
+   "target": "twitter-x-hub/pyproject.toml",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/pyproject.toml",
+   "size": 608,
+   "sha256": "ab3eef1881855a146821eaf90a8706a0f8a760a8b100bf66892b51b3426d7fff"
+  },
+  {
+   "target": "twitter-x-hub/uv.lock",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/uv.lock",
+   "size": 133,
+   "sha256": "5ec99e0463f1b83a4e332dff389462a59e1a33873cbf9f3628a744f1a512813a"
+  },
+  {
+   "target": "twitter-x-hub/scripts/__init__.py",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/scripts/__init__.py",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+   "target": "twitter-x-hub/scripts/cli.py",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/scripts/cli.py",
+   "size": 14208,
+   "sha256": "08f7e1ba0bb4ba97930f73f96dfb1be2c2a1a755df31349d3d5288605f232f94"
+  },
+  {
+   "target": "twitter-x-hub/scripts/client.py",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/scripts/client.py",
+   "size": 30536,
+   "sha256": "e8f975eaa7c682316f8ef3fc128cac5332e6fbb820c9892237ec147e2c45cc06"
+  },
+  {
+   "target": "twitter-x-hub/scripts/models.py",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/scripts/models.py",
+   "size": 1677,
+   "sha256": "8098bec00f2c6b41b0abc307b1c02ded17724381fd6ee70274ea61c79c15b26c"
+  },
+  {
+   "target": "twitter-x-hub/scripts/parser.py",
+   "origin": "P",
+   "source": "pojia/skills/twitter-x-hub/scripts/parser.py",
+   "size": 10890,
+   "sha256": "830c42275f49848287ae2d17195631524c26ddead5707ff6314567bfe7dbe810"
+  },
+  {
+   "target": "us-stock/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/us-stock/SKILL.md",
+   "size": 6524,
+   "sha256": "de2cd2a757e997a8500c8d0c5d9ffc799462e73db49e87f424c377b930963860"
+  },
+  {
+   "target": "web-content-extractor/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/web-content-extractor/SKILL.md",
+   "size": 2989,
+   "sha256": "f3afb0c9de51e7973bf9078f96b4e4f91070ec651c4e7315e1dd369133244998"
+  },
+  {
+   "target": "web-search/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/web-search/SKILL.md",
+   "size": 4666,
+   "sha256": "26f0a7180c07c0fa0e09eeacc2e16df86d2da96fbc7e94aba39312623615e95e"
+  },
+  {
+   "target": "web-search/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/web-search/evals/evals.json",
+   "size": 1650,
+   "sha256": "0a9b7dd2cb2632852ddb7811847e5b530ea2259120fe8562195921bf23f41b0e"
+  },
+  {
+   "target": "web-search/scripts/browser_search.py",
+   "origin": "P",
+   "source": "pojia/skills/web-search/scripts/browser_search.py",
+   "size": 5204,
+   "sha256": "a9060f9a0b4c7cbf57e2bcb27f53b28213adfcfe9a07b0934bfa9c0c4e8555f7"
+  },
+  {
+   "target": "weibo-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/SKILL.md",
+   "size": 8132,
+   "sha256": "fa8a87aa34d19f15be5ec1f41e8924ce0204e6382de34e675cfd8e094d581ed7"
+  },
+  {
+   "target": "weibo-hub/pyproject.toml",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/pyproject.toml",
+   "size": 323,
+   "sha256": "8a4eefb747e64a7ef091f48c326339d9adc8eb2014d99d854f2edf25817b3ed5"
+  },
+  {
+   "target": "weibo-hub/uv.lock",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/uv.lock",
+   "size": 6296,
+   "sha256": "bc88d20f451f29ec8a6753a55881c187503bbbbb34015c991688cda06396802c"
+  },
+  {
+   "target": "weibo-hub/scripts/__init__.py",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/scripts/__init__.py",
+   "size": 33,
+   "sha256": "dd4d92de77ea0dff01831c18496d9bf653f3906a5e6f4743256c61616d3766e0"
+  },
+  {
+   "target": "weibo-hub/scripts/auth.py",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/scripts/auth.py",
+   "size": 3478,
+   "sha256": "0ef0db17383291f0b44f7411e76a0b09fd713ac1ef394620fa165f9a070fb0b3"
+  },
+  {
+   "target": "weibo-hub/scripts/client.py",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/scripts/client.py",
+   "size": 12362,
+   "sha256": "13afddbc98a07d1011ca67135d77701a3bfd36d6f3d5260c1b19383a9f124f1f"
+  },
+  {
+   "target": "weibo-hub/scripts/constants.py",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/scripts/constants.py",
+   "size": 2811,
+   "sha256": "c58fdc346def7635ed4b2f0c6bb9e575fcae1c56eb4f4c78b67888c5633b25bf"
+  },
+  {
+   "target": "weibo-hub/scripts/exceptions.py",
+   "origin": "P",
+   "source": "pojia/skills/weibo-hub/scripts/exceptions.py",
+   "size": 924,
+   "sha256": "9da6dd6bc25ca61a2a35e55dae95eaafa89b9bb60ac48e193d091e3323c3aef0"
+  },
+  {
+   "target": "whenpeak/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/SKILL.md",
+   "size": 9985,
+   "sha256": "1ff8d29dee91a746053dbab754518e97579ca09f24cc9d643d9e179cc63d1662"
+  },
+  {
+   "target": "whenpeak/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/evals/evals.json",
+   "size": 3551,
+   "sha256": "ca1408f881b2c7f4a4100569d2c94b96d1beb60dbce8cabddfe6fe1920af245c"
+  },
+  {
+   "target": "whenpeak/references/daily_plan.md",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/references/daily_plan.md",
+   "size": 1543,
+   "sha256": "200b1e0ec2fcaca7235ec28914abd6ce0732b778a03f1e1a89ae649cf14080d9"
+  },
+  {
+   "target": "whenpeak/references/example_single_day.md",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/references/example_single_day.md",
+   "size": 2412,
+   "sha256": "9cd8093898a76d684eec8570b03a388322285969c185aef01f7061dee5b0ae5e"
+  },
+  {
+   "target": "whenpeak/references/example_week.md",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/references/example_week.md",
+   "size": 1936,
+   "sha256": "7a5e3bb30ca92163fe397d4c8f5b21dff6adf211f3f299937711411adaa53711"
+  },
+  {
+   "target": "whenpeak/references/sample_response.json",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/references/sample_response.json",
+   "size": 933,
+   "sha256": "f3875cd9b3e46356aa38f512d65fb29713818bf09e42b5a354d1365c578e6887"
+  },
+  {
+   "target": "whenpeak/scripts/whenpeak_chart.py",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/scripts/whenpeak_chart.py",
+   "size": 3793,
+   "sha256": "d1de0cf2580c09a9cc87f8236e91d13ddde0f18241d6858729bcb61b8820ffca"
+  },
+  {
+   "target": "whenpeak/scripts/whenpeak_predict.py",
+   "origin": "P",
+   "source": "pojia/skills/whenpeak/scripts/whenpeak_predict.py",
+   "size": 3618,
+   "sha256": "2da376b59a33dc0926963f187639ea8fcec951a0ae68c7e3dbefefd38479fe8c"
+  },
+  {
+   "target": "xianyu-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/SKILL.md",
+   "size": 7827,
+   "sha256": "ff5030bd662831d669bab5adad89019179e00a83a71e4b288a58ed6337c947f0"
+  },
+  {
+   "target": "xianyu-hub/scripts/alt_keywords.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/alt_keywords.sh",
+   "size": 6569,
+   "sha256": "6e3937f5cfc94821d07d475e00e6dea400adf6bef3e98649af35f44681d18650"
+  },
+  {
+   "target": "xianyu-hub/scripts/detail.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/detail.sh",
+   "size": 3529,
+   "sha256": "de903051e5f2b2151e989d659431c927ae2ecf5c35d4db3717d19e90fee0e80f"
+  },
+  {
+   "target": "xianyu-hub/scripts/ensure_tab.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/ensure_tab.sh",
+   "size": 9246,
+   "sha256": "ab938dd8ef4bb1f403d3714db5bd154620cc1985a58bf465c7c952fde7012cd5"
+  },
+  {
+   "target": "xianyu-hub/scripts/favorites.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/favorites.sh",
+   "size": 3651,
+   "sha256": "4e21d2058e8349784170f5404aebf9dae6ac575f62160b2bb9d4ca1fc0747b6b"
+  },
+  {
+   "target": "xianyu-hub/scripts/my_items.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/my_items.sh",
+   "size": 3271,
+   "sha256": "ca8ee21f00c638d97927b29147659722ece5f456fa12e92ede1dcc2e422a4d04"
+  },
+  {
+   "target": "xianyu-hub/scripts/orders.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/orders.sh",
+   "size": 3838,
+   "sha256": "482dff32070dd2fc6761ef4841b7b2079b27ff474a72f9ab22d7f704ab8fd21a"
+  },
+  {
+   "target": "xianyu-hub/scripts/search.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/search.sh",
+   "size": 9352,
+   "sha256": "eee4cdb468e496d3251b9fa79e05a00f673de6167ae96b7547ae06a7970b51e6"
+  },
+  {
+   "target": "xianyu-hub/scripts/smart_search.sh",
+   "origin": "P",
+   "source": "pojia/skills/xianyu-hub/scripts/smart_search.sh",
+   "size": 5217,
+   "sha256": "92c460226bb381c95304414ce4b9cbb5130a5ad2803e78a62b818245ea65e274"
+  },
+  {
+   "target": "xiaohongshu-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/SKILL.md",
+   "size": 11666,
+   "sha256": "d051b8f4083a43cbabd95c319bf71ce3cecc918a7b11a57ac0a04d810c3eb052"
+  },
+  {
+   "target": "xiaohongshu-hub/pyproject.toml",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/pyproject.toml",
+   "size": 144,
+   "sha256": "cdb41f0f73721a733626e364d666347c43f05737c065b6cf99556f70529485d9"
+  },
+  {
+   "target": "xiaohongshu-hub/scripts/__init__.py",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/scripts/__init__.py",
+   "size": 376,
+   "sha256": "1cd6934e8d3c36952175ae5f50dde9cd932ca275007b544a6cce80f181a979e2"
+  },
+  {
+   "target": "xiaohongshu-hub/scripts/client.py",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/scripts/client.py",
+   "size": 19284,
+   "sha256": "79b3fe8b5f7080d25c353fcd696adbfa2a7fa8006d8132b0c0a2dc0265a5a55e"
+  },
+  {
+   "target": "xiaohongshu-hub/scripts/constants.py",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/scripts/constants.py",
+   "size": 430,
+   "sha256": "a3174d659d814b98b2ae9056398ca3baacaad50babccc103073d6d6329653a13"
+  },
+  {
+   "target": "xiaohongshu-hub/scripts/creator_signing.py",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/scripts/creator_signing.py",
+   "size": 1247,
+   "sha256": "db56c1b0239aa3e4a1f92f03f3cf8959ffd08e6debca63883071d91baaacb00e"
+  },
+  {
+   "target": "xiaohongshu-hub/scripts/exceptions.py",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/scripts/exceptions.py",
+   "size": 999,
+   "sha256": "5c8e95e899d728802d4aa93603f998035606c04fd94d871a7f5176d45d92cffc"
+  },
+  {
+   "target": "xiaohongshu-hub/scripts/signing.py",
+   "origin": "P",
+   "source": "pojia/skills/xiaohongshu-hub/scripts/signing.py",
+   "size": 15911,
+   "sha256": "2a60cedd041ec3f13966bc4bc9933d2fa0b806019373224ebdc7bd8ee4172e66"
+  },
+  {
+   "target": "youtube-downloader/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/youtube-downloader/SKILL.md",
+   "size": 8058,
+   "sha256": "185368abc608f2760987f8a27a5fe8561727b4540a54f3793b42af0ff687911e"
+  },
+  {
+   "target": "youtube-downloader/scripts/yt-config.sh",
+   "origin": "P",
+   "source": "pojia/skills/youtube-downloader/scripts/yt-config.sh",
+   "size": 8541,
+   "sha256": "cfd345ade35980f569b471288c858f90df780a2773baa633550acb6b3d69c568"
+  },
+  {
+   "target": "youtube-downloader/scripts/yt-download.sh",
+   "origin": "P",
+   "source": "pojia/skills/youtube-downloader/scripts/yt-download.sh",
+   "size": 11535,
+   "sha256": "3cc4271209506b2b376e0217c9aa386265ccfe0a6680a3d8be7b6cf0461039e9"
+  },
+  {
+   "target": "ytmusic-hub/SKILL.md",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/SKILL.md",
+   "size": 7392,
+   "sha256": "af97b0933a4640dabf7c1fc8a80ebbcf606a6faa048e577a3529879179f3d19b"
+  },
+  {
+   "target": "ytmusic-hub/evals/evals.json",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/evals/evals.json",
+   "size": 3261,
+   "sha256": "d69c96d2649e03b5994166d58a4ffe68833ee42e27474a8c9bcc107f3acef8fe"
+  },
+  {
+   "target": "ytmusic-hub/scripts/export_playlist.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/export_playlist.py",
+   "size": 1182,
+   "sha256": "9bdaadad5e8c53b93131303d5429c155c5d631894f5cf089d9d8476ec8a263c9"
+  },
+  {
+   "target": "ytmusic-hub/scripts/list_playlists.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/list_playlists.py",
+   "size": 535,
+   "sha256": "07801442d0b00be5bcc0b0f254b7331c3b781a21a3565f63e50f181b162789fa"
+  },
+  {
+   "target": "ytmusic-hub/scripts/recommend_from_likes.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/recommend_from_likes.py",
+   "size": 5287,
+   "sha256": "247b09f858ec61e8fdfd00abd01cc3de4d7054450b7900d871abd0e385c617d5"
+  },
+  {
+   "target": "ytmusic-hub/scripts/recommend_from_seed_jay.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/recommend_from_seed_jay.py",
+   "size": 2485,
+   "sha256": "ea09d97adf846275e7c39b20575a4680f6c7ae101ae7b91d3ddd5e5db795246e"
+  },
+  {
+   "target": "ytmusic-hub/scripts/recommend_from_seed_jay_v2.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/recommend_from_seed_jay_v2.py",
+   "size": 4186,
+   "sha256": "149ef9ee72b071d9a8f28662facd064325002e43c5078f8bbb00b6622f298725"
+  },
+  {
+   "target": "ytmusic-hub/scripts/search_and_add.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/search_and_add.py",
+   "size": 856,
+   "sha256": "e52d35058df21a75f9dc64cfabd9a286e93ec935d96bebb65fc928f5063946a1"
+  },
+  {
+   "target": "ytmusic-hub/scripts/setup_auth.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/setup_auth.py",
+   "size": 2450,
+   "sha256": "555d9e056d4846853e1715384c85dde994a4198eecdd04600134580d1a699e3e"
+  },
+  {
+   "target": "ytmusic-hub/scripts/test_auth.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/test_auth.py",
+   "size": 780,
+   "sha256": "970d7516ce5752bcd833f7ad46f7dc90cb677aa2728b4b5cdd0af03dce5ce178"
+  },
+  {
+   "target": "ytmusic-hub/scripts/ytmusic_client.py",
+   "origin": "P",
+   "source": "pojia/skills/ytmusic-hub/scripts/ytmusic_client.py",
+   "size": 5124,
+   "sha256": "acaaa00167ba318628e1c1adc1e232e88f7b3d857c51ab08dc5ea88a7e9bbdb2"
   }
  ],
  "personas": {
@@ -9011,11 +12648,22 @@
    "source": "/root/doc_2e9a1b3d41df_PRIME_DIRECTIVE_梨子_v2_无损强化版.md",
    "size": 41886,
    "sha256": "a508f90ab87f2be320fc70fe0434a811afc17f229701aad5a5568680fd25edd0"
+  },
+  "xiaodaima": {
+   "source": "pojia/prompts/soul.body.md",
+   "size": 11241,
+   "sha256": "da29a15235cdd9fb93b0c974e785119a3a47e74d4b12bd285e91d010169b6341"
   }
  },
  "zip": {
   "name": "yg_skills.zip",
-  "size": 6022681,
-  "sha256": "fc32f6e4a335130721d99811d0ac3904cdc3aa16502249ca37c60966fcf7f1d5"
+  "size": 8095430,
+  "sha256": "0fab43a6c068cbebcf5763f2b8ffbb4dba5843a1c74f9a18ed2d4532f3869d1c"
+ },
+ "pojia": {
+  "zip": "pojia.zip",
+  "files": 1254,
+  "size": 7112617,
+  "sha256": "d89ff165df044c33b38d731a3989b75cb8a3963d550bfdf1d03028711bcb8e8f"
  }
 }

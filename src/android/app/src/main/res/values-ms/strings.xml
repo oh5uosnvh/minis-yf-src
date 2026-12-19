@@ -1522,6 +1522,8 @@
     <string name="thinking_level_sheet_title">Keamatan Penaakulan</string>
     <string name="model_picker_title">Pilih Model</string>
     <string name="model_picker_done">Selesai</string>
+    <string name="model_picker_select_all">Pilih semua</string>
+    <string name="model_picker_clear_all">Kosongkan</string>
     <string name="model_picker_search_placeholder">Cari model</string>
     <string name="model_picker_search_clear">Kosongkan</string>
     <string name="model_picker_groups_section">Kumpulan Model</string>

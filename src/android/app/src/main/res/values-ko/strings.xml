@@ -1525,6 +1525,8 @@
     <string name="thinking_level_sheet_title">사고 강도</string>
     <string name="model_picker_title">모델 선택</string>
     <string name="model_picker_done">완료</string>
+    <string name="model_picker_select_all">모두 선택</string>
+    <string name="model_picker_clear_all">지우기</string>
     <string name="model_picker_search_placeholder">모델 검색</string>
     <string name="model_picker_search_clear">지우기</string>
     <string name="model_picker_groups_section">모델 그룹</string>

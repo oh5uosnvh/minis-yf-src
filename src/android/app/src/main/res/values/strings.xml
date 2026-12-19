@@ -1149,7 +1149,7 @@
     <string name="provider_detail_status">Status</string>
     <string name="provider_detail_enabled">Enabled</string>
     <string name="provider_detail_refresh_models">Refresh Models</string>
-    <string name="provider_refresh_model_list">Refresh model list</string>
+    <string name="provider_refresh_model_list">Model list</string>
     <string name="provider_refreshing_models">Refreshing…</string>
     <string name="provider_refresh_auth_failed_title">Sign-in expired</string>
     <string name="provider_refresh_auth_failed_body">The model list could not be refreshed because this provider rejected the saved sign-in. Sign in again, then refresh.</string>
@@ -1160,7 +1160,7 @@
     <string name="provider_detail_add_custom_model">Add Model</string>
     <string name="provider_detail_fetch_models">Fetch Models</string>
     <string name="provider_fetch_failed">No models returned or request failed. Your list is unchanged.</string>
-    <string name="provider_fetch_replace">Done replaces the entire list with the %1$d selected models.</string>
+    <string name="provider_fetch_replace">%1$d models selected</string>
     <string name="provider_detail_delete_provider">Delete Provider</string>
     <string name="provider_detail_delete_model">Delete Model</string>
     <string name="provider_detail_hide_model">Hide Model</string>
@@ -1838,6 +1838,8 @@
     <string name="thinking_level_sheet_title">Thinking Intensity</string>
     <string name="model_picker_title">Choose Model</string>
     <string name="model_picker_done">Done</string>
+    <string name="model_picker_select_all">Select all</string>
+    <string name="model_picker_clear_all">Clear</string>
     <string name="model_picker_search_placeholder">Search models</string>
     <string name="model_picker_search_clear">Clear</string>
     <string name="model_picker_groups_section">Model Groups</string>

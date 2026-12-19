@@ -1522,6 +1522,8 @@
     <string name="thinking_level_sheet_title">Lakas ng Pag-iisip</string>
     <string name="model_picker_title">Pumili ng Model</string>
     <string name="model_picker_done">Tapos</string>
+    <string name="model_picker_select_all">Piliin lahat</string>
+    <string name="model_picker_clear_all">I-clear</string>
     <string name="model_picker_search_placeholder">Maghanap ng model</string>
     <string name="model_picker_search_clear">I-clear</string>
     <string name="model_picker_groups_section">Mga Model Group</string>

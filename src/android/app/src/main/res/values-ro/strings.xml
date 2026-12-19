@@ -1524,6 +1524,8 @@
     <string name="thinking_level_sheet_title">Intensitatea gândirii</string>
     <string name="model_picker_title">Alege modelul</string>
     <string name="model_picker_done">Gata</string>
+    <string name="model_picker_select_all">Selectează tot</string>
+    <string name="model_picker_clear_all">Golește</string>
     <string name="model_picker_search_placeholder">Caută modele</string>
     <string name="model_picker_search_clear">Golește</string>
     <string name="model_picker_groups_section">Grupuri de modele</string>

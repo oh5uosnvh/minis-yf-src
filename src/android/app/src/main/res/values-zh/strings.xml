@@ -1049,7 +1049,7 @@
     <string name="provider_detail_status">状态</string>
     <string name="provider_detail_enabled">已启用</string>
     <string name="provider_detail_refresh_models">刷新模型</string>
-    <string name="provider_refresh_model_list">刷新模型列表</string>
+    <string name="provider_refresh_model_list">模型列表</string>
     <string name="provider_refreshing_models">正在刷新…</string>
     <string name="provider_refresh_auth_failed_title">登录已失效</string>
     <string name="provider_refresh_auth_failed_body">无法刷新模型列表：该服务商拒绝了已保存的登录凭据。请重新登录后再刷新。</string>
@@ -1060,7 +1060,7 @@
     <string name="provider_detail_add_custom_model">添加模型</string>
     <string name="provider_detail_fetch_models">获取模型</string>
     <string name="provider_fetch_failed">获取失败或未返回模型，原列表保持不变。</string>
-    <string name="provider_fetch_replace">已选 %1$d 个模型。点完成将替换整个列表，未勾选的模型会被移除。</string>
+    <string name="provider_fetch_replace">选 %1$d 个模型</string>
     <string name="provider_detail_delete_provider">删除 AI 服务商</string>
     <string name="provider_detail_delete_model">Delete Model</string>
     <string name="provider_detail_hide_model">隐藏模型</string>
@@ -1675,6 +1675,8 @@
     <string name="thinking_level_sheet_title">思考强度</string>
     <string name="model_picker_title">选择模型</string>
     <string name="model_picker_done">完成</string>
+    <string name="model_picker_select_all">全选</string>
+    <string name="model_picker_clear_all">清空</string>
     <string name="model_picker_search_placeholder">搜索模型</string>
     <string name="model_picker_search_clear">清除</string>
     <string name="model_picker_groups_section">模型分组</string>

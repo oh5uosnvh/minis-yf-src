@@ -1523,6 +1523,8 @@
     <string name="thinking_level_sheet_title">ความเข้มข้นของการคิด</string>
     <string name="model_picker_title">เลือกโมเดล</string>
     <string name="model_picker_done">เสร็จสิ้น</string>
+    <string name="model_picker_select_all">เลือกทั้งหมด</string>
+    <string name="model_picker_clear_all">ล้าง</string>
     <string name="model_picker_search_placeholder">ค้นหาโมเดล</string>
     <string name="model_picker_search_clear">ล้าง</string>
     <string name="model_picker_groups_section">กลุ่มโมเดล</string>
