@@ -58,8 +58,11 @@ class QuotaRelayTest {
         val o = run(t).getOrThrow()
         assertEquals(RelayKind.newAPI, o.relayKind)
         assertEquals(2, t.hits.size)
+        // [YF-magpie-quota] new-api's units are dollars at 500000 per $1
+        // (magpie's newAPIKeyPath), not a bare "quota" counter.
         val p = o.snapshot.pools.first()
-        assertTrue(p.unit == QuotaUnit.Custom("quota") && same(p.amounts?.total, "1000000"))
+        assertTrue(p.unit == QuotaUnit.Currency("USD") && same(p.amounts?.total, "2") &&
+            same(p.amounts?.used, "0.5") && same(p.amounts?.remaining, "1.5"))
         assertEquals(0.25, QuotaBarRules.poolFraction(p)!!, 1e-9)
     }
 
