@@ -5,6 +5,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -53,7 +55,22 @@ object PluginModels {
         val publishedAt: Long?,
     ) {
         val officialName: String get() = name
+
+        /**
+         * [YF-plugin-market-real] The live catalogue's `title` is often
+         * "owner/package" while `name` is the package; show the package name
+         * when the title is only the owner-qualified form.
+         */
+        fun displayTitle(languageTag: String): String {
+            val raw = title.pick(languageTag).trim()
+            if (raw.isEmpty()) return name
+            val last = raw.substringAfterLast('/')
+            return if (raw.contains('/') && last == name.substringAfterLast('/')) last else raw
+        }
     }
+
+    /** One category from the index's `metadata.categories` table. */
+    data class Category(val id: String, val title: LocalizedText)
 
     /** `policy.json` — official identity + permanently-blocked versions. */
     data class Policy(
@@ -97,6 +114,8 @@ object PluginModels {
         val workshop: Workshop?,
         val title: String,
         val generatedAt: String?,
+        /** Categories the index itself declares, in its own order. */
+        val categories: List<Category> = emptyList(),
     )
 
     /** The kinds the workshop schema defines today. Anything else is IGNORED,
@@ -133,6 +152,12 @@ object PluginModels {
     private fun JsonObject.arr(key: String): JsonArray? = (this[key] as? JsonArray)
 
     private fun textOf(el: JsonElement?): LocalizedText {
+        // [YF-plugin-market-real] The live catalogue (awesome-dsh-plugin.com /
+        // dsh-plugin-catalog) sends a plain string for `title`, while the DSH
+        // spec sends a language map. Accept both.
+        (el as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotBlank() }?.let { s ->
+            return LocalizedText(mapOf("en" to s))
+        }
         val o = el as? JsonObject ?: return LocalizedText(emptyMap())
         val out = LinkedHashMap<String, String>()
         for ((k, v) in o) {
@@ -156,7 +181,12 @@ object PluginModels {
             if (version.isBlank()) continue
             val publishedAt = (versions?.firstOrNull() as? JsonObject)
                 ?.let { v -> v["publishTimestamp"]?.let { runCatching { it.jsonPrimitive.content.toLong() }.getOrNull() } }
-            val category = p.obj("metadata")?.str("category")?.takeIf { it in CATEGORIES } ?: "other"
+            // [YF-plugin-market-real] The live catalogue uses 23 category ids
+            // (workflow / ui / memory ...), not only the 5 of plugin.schema.json.
+            // Keep whatever non-empty id it declares; the UI builds its chips
+            // from the snapshot's categories table.
+            val category = p.obj("metadata")?.str("category")?.trim()?.lowercase()
+                ?.takeIf { it.isNotEmpty() } ?: "other"
             val screenshots = p.arr("screenshots")
                 ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
                 ?.filter { it.startsWith("https://") }
@@ -241,11 +271,25 @@ object PluginModels {
         return Workshop(schema, generatedAt, entries, withdrawn, features)
     }
 
+    private fun parseCategories(root: JsonObject?): List<Category> {
+        val table = root?.obj("metadata")?.obj("categories") ?: return emptyList()
+        val out = ArrayList<Category>()
+        for ((id, v) in table) {
+            val title = when (v) {
+                is JsonObject -> textOf(v["title"])
+                else -> textOf(v)
+            }
+            if (id.isNotBlank()) out.add(Category(id.trim().lowercase(), title))
+        }
+        return out
+    }
+
     /** Build a full snapshot from the three raw documents. */
     fun parseSnapshot(indexText: String?, policyText: String?, workshopText: String?): MarketSnapshot {
+        val root = objOrNull(indexText)
         val title = parseTitle(indexText).ifBlank { "DSH Go plugins" }
         val generated = runCatching {
-            objOrNull(workshopText)?.str("generatedAt")
+            objOrNull(workshopText)?.str("generatedAt") ?: root?.str("updated")
         }.getOrNull()
         return MarketSnapshot(
             plugins = parseIndexPlugins(indexText),
@@ -253,6 +297,65 @@ object PluginModels {
             workshop = parseWorkshop(workshopText),
             title = title,
             generatedAt = generated,
+            categories = parseCategories(root),
+        )
+    }
+
+    /** Serialize a snapshot compactly, so the next launch does not re-parse a
+     *  multi-megabyte catalogue. */
+    fun encodeCompact(snap: MarketSnapshot): String {
+        val root = buildJsonObject {
+            put("compact", 1)
+            put("title", snap.title)
+            snap.generatedAt?.let { put("generatedAt", it) }
+            put("categories", kotlinx.serialization.json.JsonArray(snap.categories.map { c ->
+                buildJsonObject {
+                    put("id", c.id)
+                    put("title", buildJsonObject { c.title.values.forEach { (k, v) -> put(k, v) } })
+                }
+            }))
+            put("plugins", kotlinx.serialization.json.JsonArray(snap.plugins.map { p ->
+                buildJsonObject {
+                    put("name", p.name)
+                    put("version", p.version)
+                    put("category", p.category)
+                    put("title", buildJsonObject { p.title.values.forEach { (k, v) -> put(k, v) } })
+                    put("description", buildJsonObject { p.summary.values.forEach { (k, v) -> put(k, v) } })
+                    put("versions", kotlinx.serialization.json.JsonArray(listOf(buildJsonObject {
+                        put("version", p.version)
+                        p.publishedAt?.let { put("publishTimestamp", it) }
+                    })))
+                    put("metadata", buildJsonObject { put("category", p.category) })
+                    p.homepage?.let { put("homepage", it) }
+                    if (p.screenshots.isNotEmpty()) {
+                        put("screenshots", kotlinx.serialization.json.JsonArray(p.screenshots.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+                    }
+                }
+            }))
+        }
+        return json.encodeToString(JsonObject.serializer(), root)
+    }
+
+    /** Inverse of [encodeCompact]; null when the text is not a compact cache. */
+    fun parseCompact(text: String?): MarketSnapshot? {
+        val root = objOrNull(text) ?: return null
+        // Only a compact cache carries the marker; a raw index.json (older
+        // cache format) falls back to parseSnapshot, which also reads the
+        // index's metadata.categories.
+        if (root.str("compact") != "1") return null
+        val plugins = root.arr("plugins") ?: return null
+        val cats = (root["categories"] as? JsonArray)?.mapNotNull { el ->
+            val o = el as? JsonObject ?: return@mapNotNull null
+            val id = o.str("id") ?: return@mapNotNull null
+            Category(id, textOf(o["title"]))
+        } ?: emptyList()
+        return MarketSnapshot(
+            plugins = parseIndexPlugins(text),
+            policy = Policy(),
+            workshop = null,
+            title = root.str("title") ?: "DSH Go plugins",
+            generatedAt = root.str("generatedAt"),
+            categories = cats,
         )
     }
 }

@@ -40,8 +40,20 @@ import kotlinx.serialization.json.put
 object PluginMarket {
 
     private const val TAG = "PluginMarket"
-    const val DEFAULT_BASE = "https://go.dshtui.com/market/"
+
+    /**
+     * [YF-plugin-market-real] The live DSH plugin catalogue. The old default
+     * `go.dshtui.com` no longer resolves (NXDOMAIN), which left the page as an
+     * empty shell. awesome-dsh-plugin.com serves the 8,600+ entry DSH format-1
+     * index.json (title / description in en+zh, 23 categories); the jsDelivr
+     * copy of the same index (npm package dsh-plugin-catalog) is the mirror.
+     */
+    const val DEFAULT_BASE = "https://awesome-dsh-plugin.com/"
+    val FALLBACK_BASES: List<String> = listOf(
+        "https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/",
+    )
     private const val REGISTRY = "https://registry.npmjs.org/"
+    const val INSPECT_MAX_BYTES: Long = 12L * 1024 * 1024
 
     /** The capabilities this Android build cannot provide, shown verbatim on the
      *  detail page so "installed" never silently means "installed and useless". */
@@ -69,7 +81,51 @@ object PluginMarket {
         val personaInjected: Boolean = false,
         val unsupported: List<String> = emptyList(),
         val blocked: Boolean = false,
+        /** [YF-plugin-market-real] false when nothing in the package can run in
+         *  this build (JS-only plugin): files are kept, but the plugin is inert. */
+        val effective: Boolean = true,
     )
+
+    /** What a package would contribute in this build, read from its tarball. */
+    data class RemoteInspect(
+        val kind: String,
+        val skillCount: Int,
+        val persona: Boolean,
+        val unsupported: List<String>,
+        val effective: Boolean,
+    )
+
+    /**
+     * [YF-plugin-market-real] Look inside the npm tarball before installing:
+     * which part of the plugin this build can actually apply (skills, persona
+     * prompt) and which part needs the Node host. Skips tarballs over
+     * [INSPECT_MAX_BYTES] so opening a detail page never downloads 30 MB.
+     */
+    suspend fun inspectRemote(name: String, version: String, maxBytes: Long = INSPECT_MAX_BYTES): RemoteInspect? =
+        withContext(Dispatchers.IO) {
+            if (!PluginModels.isExactVersion(version)) return@withContext null
+            val meta = fetchNpmMeta(name, version) ?: return@withContext null
+            if (meta.unpackedSize > maxBytes) return@withContext null
+            val bytes = runCatching { httpGetBytes(meta.tarball) }.getOrNull() ?: return@withContext null
+            if (bytes.size > maxBytes) return@withContext null
+            val entries = runCatching { PluginTar.readEntries(bytes) }.getOrNull() ?: return@withContext null
+            val cls = runCatching { PluginPackageCore.inspect(entries) }.getOrNull() ?: return@withContext null
+            when (cls) {
+                is PluginPackageCore.Classification.SkillPack -> RemoteInspect(
+                    kind = "skill", skillCount = cls.skills.size, persona = false,
+                    unsupported = emptyList(), effective = cls.skills.isNotEmpty(),
+                )
+                is PluginPackageCore.Classification.Cordis -> {
+                    val persona = cls.spec.personaPrefix.isNotBlank() ||
+                        cls.spec.personaSuffix.isNotBlank() || cls.spec.postPrompt.isNotBlank()
+                    RemoteInspect(
+                        kind = "cordis", skillCount = cls.skills.size, persona = persona,
+                        unsupported = cls.unsupported.map { "${it.feature} — ${it.why}" },
+                        effective = persona || cls.skills.isNotEmpty(),
+                    )
+                }
+            }
+        }
 
     // -- Cache -----------------------------------------------------------
 
@@ -89,9 +145,17 @@ object PluginMarket {
         val idx = indexFile(context)
         if (!idx.isFile) return null
         val index = runCatching { idx.readText() }.getOrNull() ?: return null
-        val policy = runCatching { policyFile(context).takeIf { it.isFile }?.readText() }.getOrNull()
-        val workshop = runCatching { workshopFile(context).takeIf { it.isFile }?.readText() }.getOrNull()
-        val snap = PluginModels.parseSnapshot(index, policy, workshop)
+        // The compact cache written by refresh() is recognised by its shape;
+        // a raw index.json from an older build still parses.
+        val policyText = runCatching { policyFile(context).takeIf { it.isFile }?.readText() }.getOrNull()
+        val snap = runCatching { PluginModels.parseCompact(index) }.getOrNull()?.let { compact ->
+            // The compact cache does not carry policy.json; keep reading it
+            // from disk so official / blocked badges survive a cache load.
+            if (policyText != null) compact.copy(policy = PluginModels.parsePolicy(policyText)) else compact
+        } ?: run {
+            val workshop = runCatching { workshopFile(context).takeIf { it.isFile }?.readText() }.getOrNull()
+            PluginModels.parseSnapshot(index, policyText, workshop)
+        }
         return if (snap.plugins.isEmpty()) null else snap
     }
 
@@ -102,30 +166,41 @@ object PluginMarket {
      */
     suspend fun refresh(context: Context, baseUrl: String): Result<PluginModels.MarketSnapshot> =
         withContext(Dispatchers.IO) {
-            val base = baseUrl.trim().let { if (it.endsWith("/")) it else "$it/" }
-            try {
-                val index = httpGetString(base + "index.json")
-                    ?: return@withContext Result.failure(Exception("index.json 拉取失败"))
-                val policy = runCatching { httpGetString(base + "policy.json") }.getOrNull()
-                val workshop = runCatching { httpGetString(base + "dsh-go.json") }.getOrNull()
-                val snap = PluginModels.parseSnapshot(index, policy, workshop)
-                if (snap.plugins.isEmpty()) {
-                    return@withContext Result.failure(Exception("index.json 无有效插件条目"))
+            val primary = baseUrl.trim().let { if (it.endsWith("/")) it else "$it/" }
+            // Only the built-in default gets the mirrors: a user-supplied
+            // address is taken literally.
+            val bases = if (primary == DEFAULT_BASE) listOf(primary) + FALLBACK_BASES else listOf(primary)
+            var lastError: Exception? = null
+            for (base in bases) {
+                try {
+                    val index = httpGetString(base + "index.json")
+                    if (index == null) {
+                        lastError = Exception("index.json 拉取失败（$base）")
+                        continue
+                    }
+                    val policy = runCatching { httpGetString(base + "policy.json") }.getOrNull()
+                    val workshop = runCatching { httpGetString(base + "dsh-go.json") }.getOrNull()
+                    val snap = PluginModels.parseSnapshot(index, policy, workshop)
+                    if (snap.plugins.isEmpty()) {
+                        lastError = Exception("index.json 无有效插件条目（$base）")
+                        continue
+                    }
+                    val dir = cacheDir(context)
+                    dir.mkdirs()
+                    runCatching {
+                        indexFile(context).writeText(PluginModels.encodeCompact(snap))
+                        if (policy != null) policyFile(context).writeText(policy)
+                        if (workshop != null) workshopFile(context).writeText(workshop)
+                        stampFile(context).writeText(System.currentTimeMillis().toString())
+                    }
+                    AppLogger.info(TAG, "market refresh ok plugins=${snap.plugins.size} base=$base")
+                    return@withContext Result.success(snap)
+                } catch (e: Exception) {
+                    AppLogger.warning(TAG, "market refresh failed base=$base: ${e.message}")
+                    lastError = e
                 }
-                val dir = cacheDir(context)
-                dir.mkdirs()
-                runCatching {
-                    indexFile(context).writeText(index)
-                    if (policy != null) policyFile(context).writeText(policy)
-                    if (workshop != null) workshopFile(context).writeText(workshop)
-                    stampFile(context).writeText(System.currentTimeMillis().toString())
-                }
-                AppLogger.info(TAG, "market refresh ok plugins=${snap.plugins.size} base=$base")
-                Result.success(snap)
-            } catch (e: Exception) {
-                AppLogger.warning(TAG, "market refresh failed base=$base: ${e.message}")
-                Result.failure(e)
             }
+            Result.failure(lastError ?: Exception("插件市场不可达"))
         }
 
     // -- npm metadata ----------------------------------------------------
@@ -273,13 +348,26 @@ object PluginMarket {
                 "persona=${personaPrefix.isNotBlank() || personaSuffix.isNotBlank() || postPrompt.isNotBlank()} " +
                 "unsupported=${unsupported.size}",
         )
+        val personaInjected = personaPrefix.isNotBlank() || personaSuffix.isNotBlank() || postPrompt.isNotBlank()
+        val effective = personaInjected || skillIds.isNotEmpty()
         InstallResult(
             ok = true,
             pluginId = pluginId,
-            message = "安装成功",
+            // [YF-plugin-market-real] An inert (JS-only) plugin is never sold as
+            // a working install: the files are kept, and the message says so.
+            message = if (effective) {
+                buildString {
+                    append("安装成功")
+                    if (skillIds.isNotEmpty()) append(" · ${skillIds.size} 个技能已生效")
+                    if (personaInjected) append(" · 人格提示词已注入")
+                }
+            } else {
+                "已保存文件，但本版无法运行它的 JS 功能（无 Node 宿主），插件未生效"
+            },
             skillCount = skillIds.size,
-            personaInjected = personaPrefix.isNotBlank() || personaSuffix.isNotBlank() || postPrompt.isNotBlank(),
+            personaInjected = personaInjected,
             unsupported = unsupported,
+            effective = effective,
         )
     }
 

@@ -96,13 +96,24 @@ fun PluginMarketScreen(
             plugin = plugin,
             snapshot = market.snapshot,
             installedVersion = installed.firstOrNull { it.packageName == plugin.name }?.version,
+            installedInert = installed.firstOrNull { it.packageName == plugin.name }?.let { inst ->
+                inst.personaPrefix.isBlank() && inst.personaSuffix.isBlank() && inst.postPrompt.isBlank() && inst.skillIds.isEmpty()
+            } == true,
             onInstall = {
                 scope.launch {
                     busyName = plugin.name
                     message = null
                     val r = pluginRepository.install(plugin, skillRepository)
                     busyName = null
-                    message = r.message
+                    // [YF-plugin-market-real] Name the outcome: skills that went
+                    // live, persona injected, or an inert JS-only plugin.
+                    message = if (r.ok) {
+                        buildString {
+                            append(r.message)
+                            if (r.skillCount > 0 && !r.message.contains("技能")) append(" · ${r.skillCount} 个技能")
+                            if (r.personaInjected && !r.message.contains("persona") && !r.message.contains("人格")) append(" · persona 已注入")
+                        }
+                    } else r.message
                 }
             },
             onUninstall = {
@@ -127,9 +138,20 @@ fun PluginMarketScreen(
             val q = search.trim().lowercase()
             val matchesSearch = q.isEmpty() ||
                 p.name.lowercase().contains(q) ||
+                p.displayTitle(lang).lowercase().contains(q) ||
                 p.title.pick(lang).lowercase().contains(q) ||
-                p.summary.pick(lang).lowercase().contains(q)
+                p.summary.pick(lang).lowercase().contains(q) ||
+                p.summary.pick("en").lowercase().contains(q)
             matchesCat && matchesSearch
+        }
+        // [YF-plugin-market-real] Chips come from the index's own categories
+        // table (23 ids in the live catalogue), not a fixed 5-item list.
+        val catTable = snapshot?.categories.orEmpty()
+        val catTitles = remember(catTable) { catTable.associate { it.id to it.title } }
+        val catIds = remember(allPlugins, catTable) {
+            val present = allPlugins.map { it.category }.filter { it.isNotBlank() }.distinct()
+            if (catTable.isNotEmpty()) catTable.map { it.id }.filter { it in present } + present.filter { id -> catTable.none { it.id == id } }
+            else present
         }
 
         LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -202,11 +224,12 @@ fun PluginMarketScreen(
                             onClick = { category = null },
                             label = { Text(stringResource(R.string.plugins_category_all)) },
                         )
-                        for (cat in PluginModels.CATEGORIES) {
+                        for (cat in catIds) {
+                            val label = catTitles[cat]?.pick(lang)?.takeIf { it.isNotBlank() } ?: cat
                             FilterChip(
                                 selected = category == cat,
                                 onClick = { category = if (category == cat) null else cat },
-                                label = { Text(cat) },
+                                label = { Text(label) },
                             )
                         }
                     }
@@ -221,6 +244,15 @@ fun PluginMarketScreen(
                             market.error != null -> stringResource(R.string.plugins_refresh_failed)
                             else -> stringResource(R.string.plugins_no_plugins)
                         },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    )
+                }
+            } else if (filtered.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.plugins_search_no_match, search.trim()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.fillMaxWidth().padding(24.dp),
@@ -243,7 +275,13 @@ fun PluginMarketScreen(
                                 message = null
                                 val r = pluginRepository.install(plugin, skillRepository)
                                 busyName = null
-                                message = r.message
+                                message = if (r.ok) {
+                                    buildString {
+                                        append(r.message)
+                                        if (r.skillCount > 0 && !r.message.contains("技能")) append(" · ${r.skillCount} 个技能")
+                                        if (r.personaInjected && !r.message.contains("persona") && !r.message.contains("人格")) append(" · persona 已注入")
+                                    }
+                                } else r.message
                             }
                         },
                         onUninstall = {
@@ -326,7 +364,7 @@ private fun PluginRow(
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = plugin.title.pick(lang).ifBlank { plugin.name },
+                        text = plugin.displayTitle(lang),
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
@@ -406,6 +444,7 @@ private fun PluginDetailScreen(
     plugin: PluginModels.MarketPlugin,
     snapshot: PluginModels.MarketSnapshot?,
     installedVersion: String?,
+    installedInert: Boolean = false,
     busy: Boolean,
     message: String?,
     onInstall: () -> Unit,
@@ -421,17 +460,23 @@ private fun PluginDetailScreen(
     // fetched from the npm packument for the exact version. Best-effort: when the
     // registry is unreachable it degrades to a placeholder, never crashes.
     var npmMeta by remember(plugin.name, plugin.version) { mutableStateOf<PluginMarket.NpmMeta?>(null) }
+    var inspect by remember(plugin.name, plugin.version) { mutableStateOf<PluginMarket.RemoteInspect?>(null) }
+    var inspecting by remember(plugin.name, plugin.version) { mutableStateOf(true) }
     LaunchedEffect(plugin.name, plugin.version) {
         npmMeta = runCatching { PluginMarket.fetchNpmMeta(plugin.name, plugin.version) }.getOrNull()
+        // [YF-plugin-market-real] What this build can actually apply from this
+        // package (skills / persona) vs what needs the Node host.
+        inspect = runCatching { PluginMarket.inspectRemote(plugin.name, plugin.version) }.getOrNull()
+        inspecting = false
     }
 
-    SettingsScaffold(title = plugin.title.pick(lang).ifBlank { plugin.name }, onBack = onBack, scrollable = false) {
+    SettingsScaffold(title = plugin.displayTitle(lang), onBack = onBack, scrollable = false) {
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             item {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = plugin.title.pick(lang).ifBlank { plugin.name },
+                            text = plugin.displayTitle(lang),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -463,9 +508,65 @@ private fun PluginDetailScreen(
                             }
                         }
                     }
+                    if (installedInert) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(R.string.plugins_installed_inert),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                     if (message != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+
+            // [YF-plugin-market-real] The honest "what works here" panel.
+            item {
+                SettingsSection(header = stringResource(R.string.plugins_effective_header)) {
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        when {
+                            inspecting -> Text(
+                                text = stringResource(R.string.plugins_effective_inspecting),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            inspect == null -> Text(
+                                text = stringResource(R.string.plugins_effective_unknown),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            else -> {
+                                val ins = inspect!!
+                                val lines = buildList {
+                                    add(stringResource(
+                                        if (ins.kind == "skill") R.string.plugins_effective_kind_skill else R.string.plugins_effective_kind_cordis,
+                                    ))
+                                    if (ins.skillCount > 0) add(stringResource(R.string.plugins_effective_skills, ins.skillCount))
+                                    if (ins.persona) add(stringResource(R.string.plugins_effective_persona))
+                                    if (!ins.effective) add(stringResource(R.string.plugins_effective_inert))
+                                }
+                                lines.forEach { line ->
+                                    Text(
+                                        text = "· $line",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (ins.effective) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                                    )
+                                }
+                                if (ins.unsupported.isNotEmpty()) {
+                                    Spacer(Modifier.height(6.dp))
+                                    ins.unsupported.forEach { u ->
+                                        Text(
+                                            text = "✕ $u",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }

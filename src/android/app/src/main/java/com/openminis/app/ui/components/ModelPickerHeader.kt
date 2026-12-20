@@ -60,6 +60,10 @@ internal fun ModelPickerHeader(
                 title,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
+                // [YF-picker-contrast] Explicit theme foreground: the Dialog
+                // window can fall back to the platform light theme, which left
+                // dark text on the dark sheet (invisible in dark mode).
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.align(Alignment.Center),
             )
             Box(Modifier.align(Alignment.CenterEnd)) {

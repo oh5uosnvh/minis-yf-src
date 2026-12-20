@@ -1,5 +1,6 @@
 package com.openminis.app.yf
 
+import com.openminis.app.ProductionSources
 import com.openminis.app.agent.PluginPromptRenderer
 import com.openminis.app.skills.PluginMarket
 import com.openminis.app.skills.PluginModels
@@ -98,6 +99,91 @@ class PluginMarketTest {
         assertTrue(PluginModels.parseIndexPlugins("{not json").isEmpty())
         assertTrue(PluginModels.parseIndexPlugins("").isEmpty())
         assertTrue(PluginModels.parseIndexPlugins(null).isEmpty())
+    }
+
+    // [YF-plugin-market-real] The live catalogue (awesome-dsh-plugin.com,
+    // 8,600+ entries) differs from the spec sample: `title` is a plain string,
+    // categories are 23 ids (workflow/ui/memory...), descriptions are en+zh.
+
+    @Test
+    fun liveCatalogueShapeParsesTitleAsPlainStringAndKeeps23Categories() {
+        val live = """
+            {
+              "format": 1,
+              "title": {"en": "Awesome DSH Plugin", "zh": "Awesome DSH Plugin 插件精选"},
+              "metadata": {"categories": {
+                "workflow": {"title": {"en": "Workflow & Automation", "zh": "工作流与自动化"}},
+                "ui": {"title": {"en": "UI Enhancements", "zh": "UI 增强"}}
+              }},
+              "plugins": [
+                {
+                  "name": "dsh-plan-note",
+                  "title": "0-0-user/dsh-plan-note",
+                  "description": {"en": "Inline annotations", "zh": "给计划评审加批注"},
+                  "homepage": "https://awesome-dsh-plugin.com/p/0-0-user/dsh-plan-note/",
+                  "metadata": {"category": "workflow"},
+                  "versions": [{"version": "0.1.2", "publishTimestamp": 1794238659}]
+                },
+                {
+                  "name": "@scope/dsh-theme",
+                  "title": "some-owner/dsh-theme",
+                  "description": {"en": "A theme"},
+                  "metadata": {"category": "ui"},
+                  "versions": [{"version": "1.0.0"}]
+                }
+              ]
+            }
+        """.trimIndent()
+        val snap = PluginModels.parseSnapshot(live, null, null)
+        assertEquals(2, snap.plugins.size)
+        val p = snap.plugins.first()
+        assertEquals("0-0-user/dsh-plan-note", p.title.pick("en"))
+        assertEquals("dsh-plan-note", p.displayTitle("zh"))
+        assertEquals("给计划评审加批注", p.summary.pick("zh"))
+        assertEquals("workflow", p.category)
+        assertEquals(listOf("workflow", "ui"), snap.categories.map { it.id })
+        assertEquals("工作流与自动化", snap.categories.first().title.pick("zh"))
+        // An unknown category id is kept as-is, not collapsed to "other".
+        val odd = PluginModels.parseIndexPlugins(
+            """{"plugins":[{"name":"x","title":"x","description":{"en":"d"},"metadata":{"category":"custom-cat"},"versions":[{"version":"1.0.0"}]}]}""",
+        )
+        assertEquals("custom-cat", odd.single().category)
+    }
+
+    @Test
+    fun compactCacheRoundTripsPluginsCategoriesAndTitles() {
+        val snap = PluginModels.parseSnapshot(indexJson, null, null)
+        val compact = PluginModels.encodeCompact(snap)
+        val back = PluginModels.parseCompact(compact)!!
+        assertEquals(snap.plugins.size, back.plugins.size)
+        val a = snap.plugins.first { it.name == "@scope/dsh-weather" }
+        val b = back.plugins.first { it.name == "@scope/dsh-weather" }
+        assertEquals(a.version, b.version)
+        assertEquals(a.category, b.category)
+        assertEquals(a.title.pick("zh"), b.title.pick("zh"))
+        assertEquals(a.summary.pick("en"), b.summary.pick("en"))
+        assertEquals(a.homepage, b.homepage)
+        // A raw index.json is not a compact cache: parseCompact declines it so
+        // the caller falls back to parseSnapshot (which reads categories too).
+        assertTrue(PluginModels.parseCompact(indexJson) == null)
+        assertTrue(PluginModels.parseSnapshot(indexJson, null, null).plugins.isNotEmpty())
+    }
+
+    @Test
+    fun defaultMarketIsTheLiveCatalogueNotTheDeadHost() {
+        assertTrue(PluginMarket.DEFAULT_BASE.startsWith("https://awesome-dsh-plugin.com"))
+        assertFalse(PluginMarket.DEFAULT_BASE.contains("go.dshtui.com"))
+        assertTrue(PluginMarket.FALLBACK_BASES.any { it.contains("dsh-plugin-catalog") })
+        val repo = ProductionSources.read("data/repository/PluginRepository.kt")
+        assertTrue("legacy dead base is migrated on read", repo.contains("LEGACY_DEAD_BASE"))
+        val load = repo.substringAfter("fun loadMarket()").take(400)
+        assertTrue("cached catalogue is loaded inside the IO scope, not on main",
+            load.trimStart().startsWith("{\n        scope.launch {") &&
+                load.contains("PluginMarket.loadCached(appContext)") &&
+                load.indexOf("scope.launch") < load.indexOf("PluginMarket.loadCached(appContext)"))
+        val market = ProductionSources.read("skills/PluginMarket.kt")
+        assertTrue("compact cache is written and read", market.contains("PluginModels.encodeCompact(snap)") &&
+            market.contains("PluginModels.parseCompact(index)"))
     }
 
     // -- policy.json ------------------------------------------------------

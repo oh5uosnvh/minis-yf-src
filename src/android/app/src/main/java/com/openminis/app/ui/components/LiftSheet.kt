@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -118,7 +120,13 @@ fun LiftSheet(
                         indication = null,
                     ) { },
             ) {
-                content(close)
+                // [YF-picker-contrast] A Dialog has no Surface above it, so
+                // LocalContentColor would default to black: dark text on the
+                // dark sheet. Provide the theme's foreground so every picker
+                // reads white in dark mode and black in light mode.
+                CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                    content(close)
+                }
             }
         }
     }

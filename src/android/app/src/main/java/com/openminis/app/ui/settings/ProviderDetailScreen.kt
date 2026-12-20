@@ -107,7 +107,6 @@ fun ProviderDetailScreen(
     // the item labelled "Hide" right after hiding it.
     var menuEntryId by remember { mutableStateOf<String?>(null) }
     var deleted by remember { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
 
     if (instance == null && !deleted) { onBack(); return }
     if (instance == null) return
@@ -173,19 +172,10 @@ fun ProviderDetailScreen(
     // same split as iOS ProviderInstanceDetailView.
     val (visibleEntries, hiddenEntries) = entries.partition { !it.isHidden }
     var hiddenExpanded by remember(instanceId) { mutableStateOf(false) }
-    var isRefreshing by remember { mutableStateOf(false) }
     var showModelChoices by remember(instanceId) { mutableStateOf(false) }
     if (showModelChoices) {
         ProviderModelSheet(instance, providerRepository) { showModelChoices = false }
     }
-    // [T-codex-dynamic-discovery GH#319] Set when the Codex discovery endpoint
-    // rejects the stored credential. Shown as a dialog rather than silently
-    // leaving the old list on screen, which would read as a successful refresh
-    // while the account is signed out.
-    var refreshAuthError by remember { mutableStateOf(false) }
-    // [T-android-model-refresh-visible] What the last manual refresh did, shown
-    // under the Refresh row - a failed refresh used to look like "nothing happened".
-    var refreshOutcome by remember { mutableStateOf<com.openminis.app.data.repository.ProviderRepository.ModelRefreshOutcome?>(null) }
 
     val exportContext = androidx.compose.ui.platform.LocalContext.current
 
@@ -621,50 +611,9 @@ fun ProviderDetailScreen(
         SettingsSection(
             header = stringResource(R.string.provider_detail_models_count_header, entries.size),
         ) {
-            // Refresh action sits as the first row, mirroring the iOS
-            // tap-to-refresh affordance in the section header area.
-            SettingsRow(
-                title = stringResource(if (isRefreshing) R.string.provider_refreshing_models else R.string.provider_refresh_model_list),
-                subtitle = refreshOutcome?.let { o ->
-                    val error = o.vendorError
-                    when {
-                        error == null -> stringResource(R.string.provider_refresh_result_ok, o.total, o.added)
-                        // [FIX-261025-18] Nothing from the provider, but the
-                        // built-in models it lacked were added.
-                        o.source == com.openminis.app.data.repository.ProviderRepository.ModelRefreshSource.KEPT && o.added > 0 ->
-                            stringResource(R.string.provider_refresh_result_builtin, error, o.added)
-                        o.source == com.openminis.app.data.repository.ProviderRepository.ModelRefreshSource.KEPT ->
-                            stringResource(R.string.provider_refresh_result_kept, error)
-                        else -> stringResource(R.string.provider_refresh_result_fallback, error, o.total)
-                    }
-                },
-                onClick = if (isRefreshing) {
-                    null
-                } else {
-                    {
-                        isRefreshing = true
-                        refreshAuthError = false
-                        refreshOutcome = null
-                        scope.launch {
-                            try {
-                                // [T-codex-dynamic-discovery GH#319]
-                                // forceRefresh: this is the manual Refresh tap,
-                                // which must bypass the discovery cache — a
-                                // Refresh that returns a cached list is not one.
-                                refreshOutcome = providerRepository.refreshModels(instance, forceRefresh = true)
-                                AppLogger.info(TAG, "Refreshed models for ${instance.id}")
-                            } catch (e: com.openminis.app.data.repository.CodexDiscoveryAuthException) {
-                                AppLogger.warning(TAG, "Refresh rejected credential: ${e.message}")
-                                refreshAuthError = true
-                            } finally {
-                                isRefreshing = false
-                            }
-                        }
-                    }
-                },
-                showChevron = false,
-                showDivider = entries.isNotEmpty() || true,
-            )
+            // [YF-model-refresh-removed] The "模型列表" row is gone: tapping the
+            // Models section no longer triggers a fetch/refresh. Fetching is
+            // done only from the 获取模型 button below the list.
 
             // One row for both lists, so a hidden row behaves exactly like a
             // visible one apart from its dimming and menu label.
@@ -843,7 +792,6 @@ fun ProviderDetailScreen(
         ) {
             MinisOutlinedButton(
                 onClick = { showModelChoices = true },
-                enabled = !isRefreshing,
                 modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.provider_detail_fetch_models))
@@ -872,25 +820,6 @@ fun ProviderDetailScreen(
         }
 
         Spacer(modifier = Modifier.height(32.dp))
-    }
-
-    // [T-codex-dynamic-discovery GH#319] An expired / revoked Codex credential
-    // must be named as such. Without this the refresh would quietly fall back
-    // to the built-in list and look like it worked.
-    if (refreshAuthError) {
-        MinisAlertDialog(
-            onDismissRequest = { refreshAuthError = false },
-            title = stringResource(R.string.provider_refresh_auth_failed_title),
-            text = stringResource(R.string.provider_refresh_auth_failed_body),
-            // Both buttons dismiss: this is an acknowledgement, not a choice.
-            // MinisAlertDialog always renders two, and rather than invent a
-            // second action that would only pretend to do something, the real
-            // next step ("sign in again") is stated in the body — the sign-in
-            // control is the Credential row on this same screen.
-            confirmText = stringResource(R.string.ok),
-            dismissText = stringResource(R.string.common_close),
-            onConfirm = { refreshAuthError = false },
-        )
     }
 
     if (showDeleteDialog) {

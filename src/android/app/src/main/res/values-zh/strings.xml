@@ -2558,6 +2558,15 @@
     <string name="plugins_detail_size">大小</string>
     <string name="plugins_detail_at_install">安装时从 npm 校验</string>
     <string name="plugins_detail_screenshots">截图</string>
+    <string name="plugins_installed_inert">已安装，但本版没有能运行的部分（仅 JS 功能）</string>
+    <string name="plugins_effective_header">本版能做什么</string>
+    <string name="plugins_effective_inspecting">正在检查包内容…</string>
+    <string name="plugins_effective_unknown">安装时可检查（包较大或 npm 暂不可达）</string>
+    <string name="plugins_effective_kind_skill">技能包</string>
+    <string name="plugins_effective_kind_cordis">Cordis 插件（声明式）</string>
+    <string name="plugins_effective_skills">%1$d 个技能会注册并生效</string>
+    <string name="plugins_effective_persona">persona 提示词会注入系统提示</string>
+    <string name="plugins_effective_inert">其余 JS 功能需要 Node 宿主，本版不生效</string>
     <string name="plugins_unsupported_header">本版不支持</string>
     <string name="plugins_unsupported_footer">声明式的 persona / 技能会生效；需要 Node 宿主的能力见上，绝不假装安装成功。</string>
     <string name="plugins_category_all">全部</string>

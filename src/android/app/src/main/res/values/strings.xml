@@ -2763,6 +2763,15 @@
     <string name="plugins_detail_size">Size</string>
     <string name="plugins_detail_at_install">will verify from npm at install</string>
     <string name="plugins_detail_screenshots">Screenshots</string>
+    <string name="plugins_installed_inert">Installed, but nothing in it can run in this build (JS-only)</string>
+    <string name="plugins_effective_header">What works in this build</string>
+    <string name="plugins_effective_inspecting">Inspecting the package…</string>
+    <string name="plugins_effective_unknown">Checked at install (package too large or npm unreachable)</string>
+    <string name="plugins_effective_kind_skill">Skill pack</string>
+    <string name="plugins_effective_kind_cordis">Cordis plugin (declarative part)</string>
+    <string name="plugins_effective_skills">%1$d skill(s) will be registered</string>
+    <string name="plugins_effective_persona">persona prompt is injected into the system prompt</string>
+    <string name="plugins_effective_inert">The rest needs the Node host and does not run in this build</string>
     <string name="plugins_unsupported_header">Not supported in this build</string>
     <string name="plugins_unsupported_footer">Declarative persona/skills are applied; everything that needs a Node host is listed above and is never faked as installed.</string>
     <string name="plugins_category_all">All</string>

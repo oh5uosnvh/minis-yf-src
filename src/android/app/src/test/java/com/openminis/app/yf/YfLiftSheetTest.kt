@@ -34,6 +34,19 @@ class YfLiftSheetTest {
     }
 
     @Test
+    fun `picker sheets carry theme foreground colours so text is readable in dark and light mode`() {
+        val lift = ProductionSources.read("ui/components/LiftSheet.kt")
+        assertTrue("LiftSheet provides the theme foreground to its content",
+            lift.contains("CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface)"))
+        val header = ProductionSources.read("ui/components/ModelPickerHeader.kt")
+        assertTrue("header title uses the theme onSurface colour", header.contains("color = MaterialTheme.colorScheme.onSurface"))
+        val sheet = ProductionSources.read("ui/settings/ProviderModelSheet.kt")
+        assertTrue("status text uses the theme colour", sheet.contains("color = MaterialTheme.colorScheme.onSurface,"))
+        assertTrue("count line uses onSurfaceVariant", sheet.contains("color = MaterialTheme.colorScheme.onSurfaceVariant"))
+        assertTrue("row text uses onSurface", sheet.contains("Text(model.id, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)"))
+    }
+
+    @Test
     fun `all four picker sheets use LiftSheet and none still uses ModalBottomSheet`() {
         val sheets = listOf(
             "ui/settings/ProviderModelSheet.kt",
@@ -52,10 +65,15 @@ class YfLiftSheetTest {
     }
 
     @Test
-    fun `provider detail row is titled Model list and carries no refresh icon`() {
+    fun `provider detail has no model-list refresh row - fetching is only the Fetch models button`() {
         val screen = ProductionSources.read("ui/settings/ProviderDetailScreen.kt")
-        assertTrue(screen.contains("R.string.provider_refresh_model_list"))
-        assertTrue(screen.contains("refreshOutcome = providerRepository.refreshModels(instance, forceRefresh = true)"))
+        // [YF-model-refresh-removed] Tapping the Models area must not trigger a
+        // fetch: the "模型列表" row and its refresh call are gone entirely.
+        assertFalse("the 模型列表 refresh row is removed", screen.contains("R.string.provider_refresh_model_list"))
+        assertFalse("the screen no longer calls refreshModels", screen.contains("providerRepository.refreshModels("))
+        assertFalse(screen.contains("isRefreshing"))
+        assertTrue("Fetch models still opens the picker sheet", screen.contains("showModelChoices = true"))
+        assertTrue(screen.contains("R.string.provider_detail_fetch_models"))
         assertFalse("the right-hand refresh icon is gone", screen.contains("Icons.Default.Refresh"))
         assertFalse(screen.contains("import androidx.compose.material.icons.filled.Refresh"))
 

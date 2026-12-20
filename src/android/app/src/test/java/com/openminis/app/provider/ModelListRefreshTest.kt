@@ -122,9 +122,13 @@ class ModelListRefreshTest {
         assertTrue(repo.contains("reportVendorError(\"the provider returned no models\")"))
         assertTrue(repo.contains("reportVendorError(\"no API key for this provider\")"))
         assertTrue(repo.contains("return ModelRefreshSource.KEPT"))
+        // [YF-model-refresh-removed] The provider detail screen no longer has a
+        // "模型列表" refresh row; the outcome still reaches the RPC and the
+        // fetch-models picker (ProviderModelSheet -> fetchModelChoices).
         val screen = ProductionSources.read("ui/settings/ProviderDetailScreen.kt")
-        assertTrue(screen.contains("refreshOutcome = providerRepository.refreshModels(instance, forceRefresh = true)"))
-        assertTrue(screen.contains("stringResource(R.string.provider_refresh_result_kept, error)"))
+        assertTrue(screen.contains("ProviderModelSheet(instance, providerRepository)"))
+        val sheet = ProductionSources.read("ui/settings/ProviderModelSheet.kt")
+        assertTrue(sheet.contains("repository.fetchModelChoices(instance)"))
         val rpc = ProductionSources.read("debug/ProviderMutationMethods.kt")
         assertTrue(rpc.contains("put(\"vendorError\", e)"))
     }

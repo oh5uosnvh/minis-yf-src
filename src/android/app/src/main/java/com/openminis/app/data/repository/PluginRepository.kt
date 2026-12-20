@@ -46,10 +46,21 @@ class PluginRepository(private val context: Context) {
 
     /** User-editable market root. Persisted locally; refresh pulls from it. */
     var baseUrl: String
-        get() = prefs.getString("base_url", PluginMarket.DEFAULT_BASE) ?: PluginMarket.DEFAULT_BASE
+        get() {
+            val saved = prefs.getString("base_url", null)?.trim()
+            // [YF-plugin-market-real] The old default host is dead (NXDOMAIN);
+            // anyone who ever pressed Refresh in the previous build has it
+            // persisted — migrate them to the live catalogue.
+            if (saved.isNullOrEmpty() || saved.trimEnd('/') == LEGACY_DEAD_BASE) return PluginMarket.DEFAULT_BASE
+            return saved
+        }
         set(value) {
             prefs.edit().putString("base_url", value.trim()).apply()
         }
+
+    private companion object {
+        const val LEGACY_DEAD_BASE = "https://go.dshtui.com/market"
+    }
 
     init {
         refreshInstalled()
@@ -65,10 +76,11 @@ class PluginRepository(private val context: Context) {
      * a crash, never a blank list when a cache exists.
      */
     fun loadMarket() {
-        PluginMarket.loadCached(appContext)?.let { snap ->
-            if (_market.value.snapshot == null) _market.value = _market.value.copy(snapshot = snap)
-        }
         scope.launch {
+            // Reading/parsing the cached catalogue is I/O-heavy: never on main.
+            PluginMarket.loadCached(appContext)?.let { snap ->
+                if (_market.value.snapshot == null) _market.value = _market.value.copy(snapshot = snap)
+            }
             _market.value = _market.value.copy(loading = true, error = null)
             val result = PluginMarket.refresh(appContext, baseUrl)
             result.onSuccess { snap ->

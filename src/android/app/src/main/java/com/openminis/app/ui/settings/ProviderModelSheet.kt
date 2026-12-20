@@ -99,7 +99,11 @@ internal fun ProviderModelSheet(
             if (catalog == null) {
                 CircularProgressIndicator(Modifier.align(Alignment.CenterHorizontally))
             } else if (models.isEmpty()) {
-                Text(stringResource(R.string.provider_fetch_failed), Modifier.padding(16.dp))
+                Text(
+                    stringResource(R.string.provider_fetch_failed),
+                    Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             } else {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, singleLine = true,
@@ -107,7 +111,8 @@ internal fun ProviderModelSheet(
                     placeholder = { Text(stringResource(R.string.model_picker_search_placeholder)) },
                 )
                 Text(stringResource(R.string.provider_fetch_replace, checked.size),
-                    Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall)
+                    Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val filtered = remember(models, query) {
                     models.filter { it.id.contains(query.trim(), ignoreCase = true) }
                 }
@@ -121,8 +126,12 @@ internal fun ProviderModelSheet(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(model.id, Modifier.weight(1f))
-                            Text(modelCapability(model.id), style = MaterialTheme.typography.bodySmall)
+                            Text(model.id, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
+                            Text(
+                                modelCapability(model.id),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             Checkbox(checked = selected, onCheckedChange = null)
                         }
                     }
