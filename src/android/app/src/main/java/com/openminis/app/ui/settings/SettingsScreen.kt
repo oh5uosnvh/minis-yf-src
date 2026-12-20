@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Folder
@@ -94,9 +93,6 @@ fun SettingsScreen(
     onProxiesClick: () -> Unit = {},
     onContainerDnsClick: () -> Unit = {},
     onSkillsClick: () -> Unit = {},
-    // [YF-plugin-market-spec] Settings → 插件 (the DSH Go plugin market). A
-    // first-class entry next to Skills — not nested inside the Skills page.
-    onPluginsClick: () -> Unit = {},
     onTerminalClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
     /** [T-p2-agent-settings] Settings › Agents (delegation on/off), below Memory. */
@@ -225,14 +221,6 @@ fun SettingsScreen(
                     title = stringResource(R.string.settings_skills),
                     subtitle = stringResource(R.string.settings_skills_subtitle),
                     onClick = onSkillsClick,
-                )
-                // [YF-plugin-market-spec] 插件市场 — first-class, right after Skills.
-                SettingsItem(
-                    icon = Icons.Outlined.Widgets,
-                    iconColor = Color(0xFF32ADE6),
-                    title = stringResource(R.string.settings_plugins),
-                    subtitle = stringResource(R.string.settings_plugins_subtitle),
-                    onClick = onPluginsClick,
                 )
                 // [T-soul-md] Between Skills and Memory, as on iOS.
                 SettingsItem(

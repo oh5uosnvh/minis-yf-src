@@ -908,7 +908,6 @@ fun ChatSplitScaffoldRoute(
     memoryRepository: com.openminis.app.data.repository.MemoryRepository?,
     skillRepository: com.openminis.app.data.repository.SkillRepository?,
     mcpRepository: com.openminis.app.data.repository.MCPRepository?,
-    pluginRepository: com.openminis.app.data.repository.PluginRepository? = null,
 ) {
     ChatSplitScaffold(
         initialSessionId = initialSessionId,
@@ -957,7 +956,6 @@ fun ChatSplitScaffoldRoute(
                 memoryRepository = memoryRepository,
                 skillRepository = skillRepository,
                 mcpRepository = mcpRepository,
-                pluginRepository = pluginRepository,
                 // Back inside the pair is the pane navigator's job (it knows
                 // whether that means "hide the detail" or "pop to the list").
                 onBack = onBackInPane,

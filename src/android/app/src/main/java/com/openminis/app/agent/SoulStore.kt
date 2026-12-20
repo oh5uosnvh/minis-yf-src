@@ -422,24 +422,13 @@ object SystemPromptBuilder {
     }
 
     /**
-     * Full Layer-1 identity: the persona base plus the declarative prompt
-     * fragments of the plugins ENABLED FOR [sessionId]. With no plugin enabled
-     * for the session this is byte-identical to the persona-only base.
-     *
-     * [YF-session-plugins] The plugin composition is deliberately NOT inside the
-     * persona cache: a per-session plugin toggle must take effect on the very
-     * next turn WITHOUT bumping the persona version, so only the (persona+SOUL)
-     * base is memoised and the fragment layer is recomputed each build (a
-     * handful of tiny meta.json reads, and none at all when no plugin is
-     * installed or every plugin is disabled for the session).
+     * Full Layer-1 identity: the persona base. The plugin prompt-fragment layer
+     * was removed together with the plugin market, so this is always the
+     * memoised persona + SOUL base.
      */
-    fun identitySection(context: Context, sessionId: String? = null): String {
-        val base = baseIdentitySection(context)
-        val fragments = com.openminis.app.skills.PluginStore.promptFragmentsForSession(context, sessionId)
-        return com.openminis.app.agent.PluginPromptRenderer.compose(fragments, base)
-    }
+    fun identitySection(context: Context, sessionId: String? = null): String = baseIdentitySection(context)
 
-    /** Compat entry point (no session ⇒ every installed plugin's fragment). */
+    /** Compat entry point (no session ⇒ the persona base). */
     fun buildIdentitySection(context: Context): String = identitySection(context, null)
 
     /** Scrub contract note: the rule lives in [SoulPromptRenderer.scrubInjections]. */

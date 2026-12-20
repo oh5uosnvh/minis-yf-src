@@ -103,16 +103,7 @@ fun SessionSkillsSheet(
     var searchQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    // [YF-session-plugins] Skills that a plugin brings in are hidden from this
-    // session's skill panel while that plugin is turned OFF for the session
-    // (requirement: "关掉后该插件带的技能在技能面板里消失"). Re-derived on sheet
-    // open from the shared plugin session store; reverts when the plugin is on.
-    val blockedSkillIds = remember(skills, sessionId) {
-        com.openminis.app.skills.PluginSessionStore.disabledSkillIdsForSession(context, sessionId)
-    }
-    val visibleSkills = remember(skills, blockedSkillIds) {
-        if (blockedSkillIds.isEmpty()) skills else skills.filter { it.id !in blockedSkillIds }
-    }
+    val visibleSkills = skills
     val filteredSkills by remember(visibleSkills) {
         derivedStateOf {
             val q = searchQuery.trim().lowercase()

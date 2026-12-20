@@ -4,7 +4,6 @@ import com.openminis.app.agent.Persona
 import com.openminis.app.agent.PersonaCore
 import com.openminis.app.agent.PersonaJson
 import com.openminis.app.agent.PersonaSet
-import com.openminis.app.agent.PluginPromptRenderer
 import com.openminis.app.agent.SoulMDParser
 import com.openminis.app.agent.SoulPromptRenderer
 import java.io.File
@@ -147,20 +146,6 @@ class PersonaTest {
             body.length,
             body.length,
         )
-    }
-
-    @Test
-    fun pluginFragmentsWrapThePersonalitySection() {
-        val base = "You are X.\n\nPersonality:\nbody\n\n"
-        val fragments = listOf(
-            PluginPromptRenderer.Fragment("p1", personaPrefix = "PREFIX-TEXT", personaSuffix = "SUFFIX-TEXT", postPrompt = "POST-TEXT"),
-        )
-        val composed = PluginPromptRenderer.compose(fragments, base)
-        assertTrue(composed.indexOf("PREFIX-TEXT") < composed.indexOf("body"))
-        assertTrue(composed.indexOf("SUFFIX-TEXT") > composed.indexOf("body"))
-        assertTrue(composed.indexOf("POST-TEXT") > composed.indexOf("SUFFIX-TEXT"))
-        // No plugins ⇒ byte-identical to the persona-only prompt.
-        assertEquals(base, PluginPromptRenderer.compose(emptyList(), base))
     }
 
     private fun builtinStubs(): List<Persona> = PersonaCore.BUILTIN_ASSETS.map {

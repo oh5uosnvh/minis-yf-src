@@ -140,8 +140,6 @@ object Routes {
     const val NETWORK_PROXIES = "network_proxies"
     const val CONTAINER_DNS = "container_dns"
     const val SKILLS = "skills"
-    /** [YF-plugin-market-spec] Settings → 插件 (DSH Go plugin market). */
-    const val PLUGINS = "plugins"
     const val SKILL_DETAIL = "skill/{skillId}"
     const val SKILL_FILE = "skill_file/{skillId}/{relativePath}"
     const val MINIS_SKILLS_BROWSER = "minis_skills_browser"
@@ -262,7 +260,6 @@ fun AppNavigation(
     envVarRepository: EnvVarRepository? = null,
     skillRepository: SkillRepository? = null,
     mcpRepository: com.openminis.app.data.repository.MCPRepository? = null,
-    pluginRepository: com.openminis.app.data.repository.PluginRepository? = null,
     memoryRepository: MemoryRepository? = null,
     navController: NavHostController = rememberNavController(),
     initialDeepLink: DeepLinkAction? = null,
@@ -627,7 +624,6 @@ fun AppNavigation(
                 memoryRepository = memoryRepository,
                 skillRepository = skillRepository,
                 mcpRepository = mcpRepository,
-                pluginRepository = pluginRepository,
             )
         }
 
@@ -644,7 +640,6 @@ fun AppNavigation(
                 memoryRepository = memoryRepository,
                 skillRepository = skillRepository,
                 mcpRepository = mcpRepository,
-                pluginRepository = pluginRepository,
             )
         }
 
@@ -661,7 +656,6 @@ fun AppNavigation(
                 onProxiesClick = { navController.safeNavigate(Routes.NETWORK_PROXIES) },
                 onContainerDnsClick = { navController.safeNavigate(Routes.CONTAINER_DNS) },
                 onSkillsClick = { navController.safeNavigate(Routes.SKILLS) },
-                onPluginsClick = { navController.safeNavigate(Routes.PLUGINS) },
                 onTerminalClick = { navController.safeNavigate(Routes.terminal()) },
                 onMemoryClick = { navController.safeNavigate(Routes.MEMORY) },
                 onAgentsClick = { navController.safeNavigate(Routes.AGENTS) },
@@ -1334,16 +1328,6 @@ fun AppNavigation(
                     onBack = { navController.safePopBackStack() },
                     onSkillClick = { skillId -> navController.safeNavigate(Routes.skillDetail(skillId)) },
                     onMinisSkillsClick = { navController.safeNavigate(Routes.MINIS_SKILLS_BROWSER) },
-                )
-            }
-        }
-
-        composable(Routes.PLUGINS) {
-            if (pluginRepository != null && skillRepository != null) {
-                com.openminis.app.ui.settings.PluginMarketScreen(
-                    pluginRepository = pluginRepository,
-                    skillRepository = skillRepository,
-                    onBack = { navController.safePopBackStack() },
                 )
             }
         }
