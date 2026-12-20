@@ -499,6 +499,16 @@ private fun PoolDetails(pool: QuotaPool, tone: QuotaTone, detailed: Boolean) {
     }
     pool.windows.forEach { QuotaWindowLine(it, pool) }
     if (pool.unlimited) {
+        // [YF-magpie-quota-unlimited] An unlimited relay key still tells what
+        // the account has spent (new-api's /v1/dashboard/billing/usage): show
+        // the spend under "No limit" instead of hiding it.
+        amounts?.used?.let { used ->
+            Text(
+                strings.used(QuotaFormat.amount(used, pool.unit, locale, strings)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         Text(
             context.getString(R.string.quota_no_limit),
             style = MaterialTheme.typography.bodySmall,

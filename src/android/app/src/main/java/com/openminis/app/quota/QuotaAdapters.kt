@@ -1516,7 +1516,16 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         val host = runCatching { URI(root).host }.getOrNull().orEmpty()
         return when (kind) {
             RelayKind.sub2api -> parseSub2API(get(kind.path).body, ctx.subjectId, host, ctx.now)
-            RelayKind.newAPI -> parseNewAPI(get(kind.path).body, ctx.subjectId, host, ctx.now)
+            RelayKind.newAPI -> {
+                val body = get(kind.path).body
+                // [YF-magpie-quota-unlimited] An unlimited key whose relay
+                // tells no user_quota still reports the account's spend at
+                // /v1/dashboard/billing/usage: fetch it so the card shows the
+                // spend beside "unlimited" instead of an error.
+                val needUsage = newAPINeedsBillingUsage(body)
+                val usage = if (needUsage) runCatching { get("/v1/dashboard/billing/usage").body }.getOrNull() else null
+                parseNewAPI(body, ctx.subjectId, host, ctx.now, usage)
+            }
             RelayKind.openAIBilling -> {
                 // [YF-magpie-quota] OpenAI's old credit query, which relays still
                 // answer, is read where the subscription query is not there.
@@ -1683,13 +1692,35 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
     // New API
 
     /**
+     * [YF-magpie-quota-unlimited] Whether [body] is new-api's key query for an
+     * unlimited key whose relay tells no `user_quota` - the one shape magpie
+     * refuses (newAPIKeyField -> errNewAPIUnlimitedKey).
+     */
+    fun newAPINeedsBillingUsage(body: ByteArray): Boolean = runCatching {
+        val o = obj(body, RelayKind.newAPI)
+        val d = o.obj("data") ?: return false
+        val unlimited = d.bool("unlimited_quota") == true || (d.dec("total_granted")?.signum() ?: 1) < 0
+        val q = d.obj("user_quota")
+        unlimited && (q == null || (q.dec("total_available") == null && q.dec("subscription_available") == null))
+    }.getOrDefault(false)
+
+    /**
      * [YF-magpie-quota] 1:1 port of magpie's new-api reads (`newAPIKeyField`,
      * newAPIKeyPath / newAPIUserQuotaPath / newAPIUserSumPath / newAPIUserSubPath):
      * $1 = 500000 units. An unlimited key has no quota of its own; the
      * account's (`data.user_quota`) is read in its place, else the key is said
      * to tell no balance (never $0).
+     *
+     * [YF-magpie-quota-unlimited] An unlimited key on a relay that does not
+     * tell `user_quota` (infistar.ai: `unlimited_quota:true` with no
+     * `user_quota`, while its `/v1/dashboard/billing/usage` still reports the
+     * account's spend) is shown as [QuotaPool.Kind.allowance] marked
+     * [QuotaPool.unlimited] with `used` from that query: the key is not
+     * capped, and what the account has spent is still worth a line. magpie
+     * itself says "no balance" for this shape (newAPIKeyField), so the card
+     * is Minis' own, never a fake remaining amount.
      */
-    fun parseNewAPI(data: ByteArray, subjectId: QuotaSubjectID, relayHost: String, now: Long): UpstreamQuotaSnapshot {
+    fun parseNewAPI(data: ByteArray, subjectId: QuotaSubjectID, relayHost: String, now: Long, billingUsage: ByteArray? = null): UpstreamQuotaSnapshot {
         val o = obj(data, RelayKind.newAPI)
         val d = o.obj("data")
         if (d == null || (d["total_granted"] == null && d["total_available"] == null && d["user_quota"] == null)) {
@@ -1715,20 +1746,38 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         val q = d.obj("user_quota")
         val wallet = q?.dec("total_available")
         val plan = q?.dec("subscription_available")
-        if (q == null || (wallet == null && plan == null)) {
-            throw QuotaFetchError(
-                QuotaError.Kind.unsupportedResponse,
-                "this key has no quota of its own (unlimited), so the relay tells it no balance: turn on \"Allow querying user quota\" for the key on the relay's site, or give the account's access token and user ID in the key's Advanced",
+        if (q != null && (wallet != null || plan != null)) {
+            val sum = (wallet ?: BigDecimal.ZERO).add(plan ?: BigDecimal.ZERO)
+            val pool = QuotaPool(
+                id = key, subjectId = subjectId, kind = QuotaPool.Kind.allowance, unit = QuotaUnit.Currency("USD"),
+                vendorLabel = if (plan != null && wallet == null) "$label · plan" else "$label · account",
+                amounts = QuotaAmounts(remaining = usd(sum)),
+                provenance = prov, observedAt = now,
             )
+            return snapshot(pool, RelayKind.newAPI, subjectId, relayHost, now)
         }
-        val sum = (wallet ?: BigDecimal.ZERO).add(plan ?: BigDecimal.ZERO)
-        val pool = QuotaPool(
-            id = key, subjectId = subjectId, kind = QuotaPool.Kind.allowance, unit = QuotaUnit.Currency("USD"),
-            vendorLabel = if (plan != null && wallet == null) "$label · plan" else "$label · account",
-            amounts = QuotaAmounts(remaining = usd(sum)),
-            provenance = prov, observedAt = now,
+        // [YF-magpie-quota-unlimited] unlimited key, relay tells no user_quota:
+        // the account's spend from /v1/dashboard/billing/usage. new-api's
+        // GetUsage sends `total_usage = amount * 100` (cents of the display
+        // currency), the same unit parseOpenAIBilling divides by 100.
+        val spent = billingUsage?.let { b ->
+            runCatching { QuotaHttp.json.parseToJsonElement(b.decodeToString()) as? JsonObject }.getOrNull()
+                ?.let { it.obj("data") ?: it }?.dec("total_usage")
+        }?.divide(BigDecimal(100))?.let { it.stripTrailingZeros() }
+        if (spent != null) {
+            val pool = QuotaPool(
+                id = key, subjectId = subjectId, kind = QuotaPool.Kind.allowance, unit = QuotaUnit.Currency("USD"),
+                vendorLabel = "$label · unlimited",
+                amounts = QuotaAmounts(used = spent),
+                unlimited = true,
+                provenance = prov, observedAt = now,
+            )
+            return snapshot(pool, RelayKind.newAPI, subjectId, relayHost, now)
+        }
+        throw QuotaFetchError(
+            QuotaError.Kind.unsupportedResponse,
+            "this key has no quota of its own (unlimited), so the relay tells it no balance: turn on \"Allow querying user quota\" for the key on the relay's site, or give the account's access token and user ID in the key's Advanced",
         )
-        return snapshot(pool, RelayKind.newAPI, subjectId, relayHost, now)
     }
 
     // OpenAI-compatible billing

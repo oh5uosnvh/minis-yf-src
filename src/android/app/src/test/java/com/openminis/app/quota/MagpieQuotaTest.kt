@@ -368,6 +368,38 @@ class MagpieQuotaTest {
         assertTrue(e.kind == QuotaError.Kind.unsupportedResponse && e.detail.contains("Allow querying user quota"))
     }
 
+    // ── infistar.ai: unlimited new-api key, relay tells no user_quota ───────
+
+    private val infistarToken = """{"code":true,"data":{"expires_at":0,"model_limits":{},"model_limits_enabled":false,"name":"默认令牌","object":"token_usage","total_available":477613,"total_granted":500000,"total_used":22387,"unlimited_quota":true},"message":"ok"}"""
+    private val infistarUsage = """{"object":"list","total_usage":4.4774}"""
+
+    @Test fun `New API unlimited key with no user_quota shows spend beside unlimited, not an error`() {
+        // the relay's own query says unlimited and tells no account quota
+        assertTrue(RelayQuotaAdapter.newAPINeedsBillingUsage(infistarToken.toByteArray()))
+        val p = RelayQuotaAdapter.parseNewAPI(infistarToken.toByteArray(), rsub, "infistar.ai", now, infistarUsage.toByteArray()).pools.single()
+        assertTrue(p.unlimited && p.kind == QuotaPool.Kind.allowance && p.unit == QuotaUnit.Currency("USD"))
+        assertTrue(p.vendorLabel == "New API · 默认令牌 · unlimited")
+        assertTrue(same(p.amounts?.used, "0.044774") && p.amounts?.remaining == null && p.amounts?.total == null)
+        // no usage reply either: still the relay's own message, never $0
+        val e = runCatching { RelayQuotaAdapter.parseNewAPI(infistarToken.toByteArray(), rsub, "infistar.ai", now) }.exceptionOrNull() as QuotaFetchError
+        assertTrue(e.kind == QuotaError.Kind.unsupportedResponse && e.detail.contains("Allow querying user quota"))
+        // the fetch path asks /v1/dashboard/billing/usage only for this shape
+        val t = UrlTransport(mapOf(
+            "relay.example.com/api/usage/token" to (200 to infistarToken),
+            "relay.example.com/v1/dashboard/billing/usage" to (200 to infistarUsage),
+        ))
+        val o = fetch(RelayQuotaAdapter, desc("https://relay.example.com/v1"), t, key = "sk-relay").getOrThrow()
+        assertEquals(RelayKind.newAPI, o.relayKind)
+        assertTrue(t.hits.contains("https://relay.example.com/v1/dashboard/billing/usage"))
+        val q = o.snapshot.pools.single()
+        assertTrue(q.unlimited && same(q.amounts?.used, "0.044774"))
+        // a normal key never asks the billing usage
+        val t2 = UrlTransport(mapOf("relay.example.com/api/usage/token" to (200 to """{"code":true,"data":{"total_granted":1000000,"total_used":250000,"total_available":750000,"unlimited_quota":false}}""")))
+        val o2 = fetch(RelayQuotaAdapter, desc("https://relay.example.com/v1"), t2, key = "sk-relay").getOrThrow()
+        assertTrue(o2.snapshot.pools.single().amounts?.remaining != null)
+        assertFalse(t2.hits.any { it.contains("dashboard/billing/usage") })
+    }
+
     @Test fun `Sub2API plan - day, week and month windows, remaining is never a balance`() {
         val body = """{"mode":"unrestricted","isValid":true,"planName":"Pro","unit":"USD","remaining":12.5,"subscription":{"daily_usage_usd":2,"weekly_usage_usd":5,"monthly_usage_usd":20,"daily_limit_usd":10,"weekly_limit_usd":50,"monthly_limit_usd":200,"weekly_window_start":"2027-01-14T00:00:00Z","expires_at":"2027-02-18T00:00:00Z"}}"""
         val p = RelayQuotaAdapter.parseSub2API(body.toByteArray(), rsub, "r", now).pools.single()

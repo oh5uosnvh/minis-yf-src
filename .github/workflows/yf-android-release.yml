@@ -131,7 +131,7 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options=-Xmx4g \
             -Pandroid.suppressUnsupportedCompileSdk=36 \
-            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.quota.MagpieQuotaTest'
+            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.quota.MagpieQuotaTest' --tests 'com.openminis.app.quota.QuotaRelayTest'
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 
@@ -153,7 +153,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MinisYF-1.15-yf.8-release
+          name: MinisYF-1.15-yf.9-release
           path: source/src/android/app/build/outputs/apk/github/release/app-github-release.apk
           if-no-files-found: error
 
@@ -171,7 +171,7 @@ jobs:
           TAG="yf-run-${NEXT}"
           echo "publishing $TAG for $COMMIT"
           cp "$APK" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk"
-          NOTES=$(printf 'Minis YF 1.15-yf.8\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
+          NOTES=$(printf 'Minis YF 1.15-yf.9\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
             "$COMMIT" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}")
           gh release create "$TAG" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk" \
             --repo "${GITHUB_REPOSITORY}" \
