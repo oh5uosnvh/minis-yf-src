@@ -4,6 +4,7 @@ import com.openminis.app.ProductionSources
 import com.openminis.app.agent.PluginPromptRenderer
 import com.openminis.app.skills.PluginMarket
 import com.openminis.app.skills.PluginModels
+import java.io.File
 import com.openminis.app.skills.PluginPackageCore
 import com.openminis.app.skills.PluginTar
 import java.io.ByteArrayOutputStream
@@ -184,6 +185,26 @@ class PluginMarketTest {
         val market = ProductionSources.read("skills/PluginMarket.kt")
         assertTrue("compact cache is written and read", market.contains("PluginModels.encodeCompact(snap)") &&
             market.contains("PluginModels.parseCompact(index)"))
+    }
+
+    @Test
+    fun verdictIsExplicitInTheDetailUiAndNoStaticUnsupportedListRemains() {
+        val screen = ProductionSources.read("ui/settings/PluginMarketScreen.kt")
+        assertTrue("effective verdict string", screen.contains("R.string.plugins_verdict_effective"))
+        assertTrue("inert verdict string", screen.contains("R.string.plugins_verdict_inert"))
+        assertTrue("inert reason string", screen.contains("R.string.plugins_verdict_inert_reason"))
+        assertFalse("the old static UNSUPPORTED_FEATURES list is gone", screen.contains("UNSUPPORTED_FEATURES"))
+        val zh = File("src/main/res/values-zh/strings.xml").readText()
+        assertTrue(zh.contains("<string name=\"plugins_verdict_inert\">✘ 不会生效</string>"))
+        assertTrue(zh.contains("对模型的行为没有任何影响"))
+        val store = ProductionSources.read("skills/PluginStore.kt")
+        assertTrue("installed plugin exposes effective", store.contains("val effective: Boolean"))
+        assertTrue(store.contains("不会生效：仅 JS 功能，本版无 Node 宿主"))
+        val market = ProductionSources.read("skills/PluginMarket.kt")
+        assertTrue("install message says 不会生效", market.contains("不会生效：已保存文件"))
+        val core = ProductionSources.read("skills/PluginPackageCore.kt")
+        assertTrue(core.contains("fun isEffective(c: Classification)"))
+        assertTrue(core.contains("fun hasDeclarativePrompt(spec: CordisSpec)"))
     }
 
     // -- policy.json ------------------------------------------------------

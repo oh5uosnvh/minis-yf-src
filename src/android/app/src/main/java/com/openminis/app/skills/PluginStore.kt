@@ -54,11 +54,20 @@ object PluginStore {
         val license: String,
         val size: Long,
     ) {
+        /** [YF-plugin-verdict] True when the plugin contributes something this
+         *  build executes: bundled skills or declarative persona prompt text. */
+        val effective: Boolean
+            get() = skillIds.isNotEmpty() || personaPrefix.isNotBlank() ||
+                personaSuffix.isNotBlank() || postPrompt.isNotBlank()
+
         /** One-line "summary" for a session row: falls back sensibly if empty. */
         val displaySummary: String
             get() = summary.ifBlank {
-                if (skillIds.isEmpty()) "声明式插件（persona${if (personaPrefix.isNotBlank()) "+" else ""}）"
-                else "${skillIds.size} 个技能"
+                when {
+                    skillIds.isNotEmpty() -> "${skillIds.size} 个技能"
+                    effective -> "声明式插件（persona）"
+                    else -> "不会生效：仅 JS 功能，本版无 Node 宿主"
+                }
             }
     }
 

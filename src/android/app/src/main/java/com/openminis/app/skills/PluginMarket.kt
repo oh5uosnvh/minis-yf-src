@@ -55,17 +55,6 @@ object PluginMarket {
     private const val REGISTRY = "https://registry.npmjs.org/"
     const val INSPECT_MAX_BYTES: Long = 12L * 1024 * 1024
 
-    /** The capabilities this Android build cannot provide, shown verbatim on the
-     *  detail page so "installed" never silently means "installed and useless". */
-    val UNSUPPORTED_FEATURES: List<String> = listOf(
-        "lib/*.js 工具注册 — 本版无 Node 运行时，插件注册的工具不会出现",
-        "waterfall 拦截 — 本版只有静态提示词移植，不挂钩消息管道",
-        "子进程启动 — 本版不拉起任何 Node 进程",
-        "SQLite 服务 — 本版不加载插件自带的数据库层",
-        "dshGo 面板渲染 — 本版无宿主专有面板通道",
-        "client.js 前端面板 — 本版不加载插件前端脚本",
-    )
-
     data class NpmMeta(
         val license: String,
         val unpackedSize: Long,
@@ -93,6 +82,9 @@ object PluginMarket {
         val persona: Boolean,
         val unsupported: List<String>,
         val effective: Boolean,
+        /** [YF-plugin-verdict] True when the package carries persona text this
+         *  build injects; false for a Cordis shell whose behaviour is all JS. */
+        val declarative: Boolean = persona,
     )
 
     /**
@@ -113,15 +105,16 @@ object PluginMarket {
             when (cls) {
                 is PluginPackageCore.Classification.SkillPack -> RemoteInspect(
                     kind = "skill", skillCount = cls.skills.size, persona = false,
-                    unsupported = emptyList(), effective = cls.skills.isNotEmpty(),
+                    unsupported = emptyList(), effective = PluginPackageCore.isEffective(cls),
+                    declarative = false,
                 )
                 is PluginPackageCore.Classification.Cordis -> {
-                    val persona = cls.spec.personaPrefix.isNotBlank() ||
-                        cls.spec.personaSuffix.isNotBlank() || cls.spec.postPrompt.isNotBlank()
+                    val persona = PluginPackageCore.hasDeclarativePrompt(cls.spec)
                     RemoteInspect(
                         kind = "cordis", skillCount = cls.skills.size, persona = persona,
                         unsupported = cls.unsupported.map { "${it.feature} — ${it.why}" },
-                        effective = persona || cls.skills.isNotEmpty(),
+                        effective = PluginPackageCore.isEffective(cls),
+                        declarative = persona,
                     )
                 }
             }
@@ -362,7 +355,9 @@ object PluginMarket {
                     if (personaInjected) append(" · 人格提示词已注入")
                 }
             } else {
-                "已保存文件，但本版无法运行它的 JS 功能（无 Node 宿主），插件未生效"
+                "不会生效：已保存文件，但本版没有 Node 宿主，插件的 JS 功能（" +
+                    (if (unsupported.isNotEmpty()) unsupported.first().substringBefore(" — ") else "lib/*.js") +
+                    "）无法运行，提示词/工具/请求都不会改变"
             },
             skillCount = skillIds.size,
             personaInjected = personaInjected,

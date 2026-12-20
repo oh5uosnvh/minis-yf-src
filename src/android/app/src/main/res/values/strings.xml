@@ -2763,8 +2763,11 @@
     <string name="plugins_detail_size">Size</string>
     <string name="plugins_detail_at_install">will verify from npm at install</string>
     <string name="plugins_detail_screenshots">Screenshots</string>
-    <string name="plugins_installed_inert">Installed, but nothing in it can run in this build (JS-only)</string>
-    <string name="plugins_effective_header">What works in this build</string>
+    <string name="plugins_installed_inert">Installed, but it will NOT take effect: its features are all JS and this build has no Node host</string>
+    <string name="plugins_effective_header">Will it take effect?</string>
+    <string name="plugins_verdict_effective">✔ Takes effect</string>
+    <string name="plugins_verdict_inert">✘ Will NOT take effect</string>
+    <string name="plugins_verdict_inert_reason">All of its features live in JS (needs a Node host): this build only saves the files — it will not change the system prompt, register tools, or rewrite requests. Installing it makes no difference to model behaviour.</string>
     <string name="plugins_effective_inspecting">Inspecting the package…</string>
     <string name="plugins_effective_unknown">Checked at install (package too large or npm unreachable)</string>
     <string name="plugins_effective_kind_skill">Skill pack</string>

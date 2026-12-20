@@ -57,6 +57,27 @@ object PluginPackageCore {
 
     data class Unsupported(val feature: String, val why: String)
 
+    /**
+     * [YF-plugin-verdict] Does this package change ANYTHING in this build?
+     *
+     * True only when something this build executes exists: a skill pack's
+     * SKILL.md dirs, or a Cordis plugin's declarative personaPrefix /
+     * personaSuffix / postPrompt (or its bundled skills). A plugin whose whole
+     * behaviour lives in JS hooks (llm/stream, systemPrompt.section, commands,
+     * webServer...) contributes nothing here — its files are saved, and it is
+     * reported as NOT effective instead of "installed".
+     */
+    fun isEffective(c: Classification): Boolean = when (c) {
+        is Classification.SkillPack -> c.skills.isNotEmpty()
+        is Classification.Cordis -> c.skills.isNotEmpty() ||
+            c.spec.personaPrefix.isNotBlank() || c.spec.personaSuffix.isNotBlank() || c.spec.postPrompt.isNotBlank()
+    }
+
+    /** The Cordis spec is a declarative-only shell: it declares a loader row
+     *  (`- insert: ...`) and no persona text at all. */
+    fun hasDeclarativePrompt(spec: CordisSpec): Boolean =
+        spec.personaPrefix.isNotBlank() || spec.personaSuffix.isNotBlank() || spec.postPrompt.isNotBlank()
+
     sealed class Classification {
         data class SkillPack(val skills: List<SkillDir>) : Classification()
         data class Cordis(

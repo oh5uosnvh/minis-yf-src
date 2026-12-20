@@ -264,11 +264,19 @@ private fun PluginSessionDetail(plugin: PluginStore.InstalledPlugin) {
                 modifier = Modifier.padding(top = 2.dp, bottom = 6.dp),
             )
         }
-        Text(
-            text = stringResource(R.string.session_plugins_skills_count, plugin.skillIds.size),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (!plugin.effective) {
+            Text(
+                text = stringResource(R.string.plugins_verdict_inert_reason),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.session_plugins_skills_count, plugin.skillIds.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (plugin.unsupported.isNotEmpty()) {
             Spacer(Modifier.height(6.dp))
             Text(

@@ -60,6 +60,49 @@ class PluginPackageTest {
 
     // -- cordis ----------------------------------------------------------
 
+    // [YF-plugin-verdict] The real dsh-inject 0.2.3 shape (npm tarball read on
+    // 2026-12-20): a bundle patch with only a loader row, 9 lib/*.js files and
+    // a client.js, no SKILL.md and no personaPrefix/postPrompt anywhere. It must
+    // classify as Cordis with effective == false.
+    @Test
+    fun jsOnlyCordisPluginWithNoDeclarativeTextIsNotEffective() {
+        val bytes = zip(
+            "package/package.json" to """{"name":"dsh-inject","version":"0.2.3","main":"./lib/index.js","dsh":{"bundle":{"patch":"./cordis.patch.yml"},"client":{"platform":"web","inject":["@deepseek-ai/dsh-client-ui-settings"]}}}""",
+            "package/cordis.patch.yml" to "- insert:\n    - id: inject\n      name: dsh-inject\n      config:\n        presets: []\n        templates: []\n",
+            "package/lib/index.js" to "export function apply(ctx){ ctx.on(\"llm/stream\", (o,next)=>next()); }\n",
+            "package/lib/client.js" to "export const x = 1;\n",
+            "package/lib/schema.js" to "export const y = 2;\n",
+        )
+        val cls = inspect(bytes)
+        assertTrue(cls is PluginPackageCore.Classification.Cordis)
+        cls as PluginPackageCore.Classification.Cordis
+        assertTrue("no persona text", !PluginPackageCore.hasDeclarativePrompt(cls.spec))
+        assertTrue("no skills", cls.skills.isEmpty())
+        assertTrue("must be reported as NOT effective", !PluginPackageCore.isEffective(cls))
+        val features = cls.unsupported.map { it.feature }
+        println("[plugin] dsh-inject unsupported=$features")
+        assertTrue(features.any { it.contains("lib/*.js") } && features.any { it.contains("client.js") })
+        // A plugin that DOES carry personaPrefix is effective.
+        val withPersona = zip(
+            "package/package.json" to """{"name":"x","version":"1.0.0"}""",
+            "package/cordis.patch.yml" to "personaPrefix: |\n  you are operator\n",
+            "package/lib/index.js" to "export const a=1;\n",
+        )
+        val cls2 = inspect(withPersona) as PluginPackageCore.Classification.Cordis
+        assertTrue(PluginPackageCore.hasDeclarativePrompt(cls2.spec))
+        assertTrue(PluginPackageCore.isEffective(cls2))
+        // Skill-pack plugin that also has JS: skills make it effective.
+        val skillPlusJs = zip(
+            "package/package.json" to """{"name":"y","version":"1.0.0"}""",
+            "package/cordis.patch.yml" to "- insert:\n    - id: y\n",
+            "package/skill/SKILL.md" to "---\nname: S\n---\nbody",
+            "package/dist/plugin.js" to "export const b=2;\n",
+        )
+        val cls3 = inspect(skillPlusJs) as PluginPackageCore.Classification.Cordis
+        assertTrue("bundled skill is effective", PluginPackageCore.isEffective(cls3))
+        assertEquals(1, cls3.skills.size)
+    }
+
     private val cordisPatch = """
         # Cordis patch
         personaPrefix: |

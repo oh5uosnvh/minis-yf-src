@@ -523,7 +523,8 @@ private fun PluginDetailScreen(
                 }
             }
 
-            // [YF-plugin-market-real] The honest "what works here" panel.
+            // [YF-plugin-verdict] One unambiguous verdict first: does installing
+            // this change anything in this build, or not?
             item {
                 SettingsSection(header = stringResource(R.string.plugins_effective_header)) {
                     Column(modifier = Modifier.padding(14.dp)) {
@@ -540,23 +541,49 @@ private fun PluginDetailScreen(
                             )
                             else -> {
                                 val ins = inspect!!
-                                val lines = buildList {
-                                    add(stringResource(
-                                        if (ins.kind == "skill") R.string.plugins_effective_kind_skill else R.string.plugins_effective_kind_cordis,
-                                    ))
-                                    if (ins.skillCount > 0) add(stringResource(R.string.plugins_effective_skills, ins.skillCount))
-                                    if (ins.persona) add(stringResource(R.string.plugins_effective_persona))
-                                    if (!ins.effective) add(stringResource(R.string.plugins_effective_inert))
-                                }
-                                lines.forEach { line ->
+                                if (ins.effective) {
                                     Text(
-                                        text = "· $line",
+                                        text = stringResource(R.string.plugins_verdict_effective),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    val lines = buildList {
+                                        add(stringResource(
+                                            if (ins.kind == "skill") R.string.plugins_effective_kind_skill else R.string.plugins_effective_kind_cordis,
+                                        ))
+                                        if (ins.skillCount > 0) add(stringResource(R.string.plugins_effective_skills, ins.skillCount))
+                                        if (ins.persona) add(stringResource(R.string.plugins_effective_persona))
+                                    }
+                                    lines.forEach { line ->
+                                        Text(
+                                            text = "· $line",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                } else {
+                                    Text(
+                                        text = stringResource(R.string.plugins_verdict_inert),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = stringResource(R.string.plugins_verdict_inert_reason),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = if (ins.effective) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error,
+                                        color = MaterialTheme.colorScheme.onSurface,
                                     )
                                 }
                                 if (ins.unsupported.isNotEmpty()) {
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.plugins_unsupported_header),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                     ins.unsupported.forEach { u ->
                                         Text(
                                             text = "✕ $u",
@@ -615,23 +642,6 @@ private fun PluginDetailScreen(
                                     .fillMaxWidth()
                                     .clickable { openExternalUrl(context, url) }
                                     .padding(horizontal = 14.dp, vertical = 8.dp),
-                            )
-                        }
-                    }
-                }
-            }
-
-            item {
-                SettingsSection(
-                    header = stringResource(R.string.plugins_unsupported_header),
-                    footer = stringResource(R.string.plugins_unsupported_footer),
-                ) {
-                    Column(modifier = Modifier.padding(14.dp)) {
-                        PluginMarket.UNSUPPORTED_FEATURES.forEach {
-                            Text(
-                                text = "· $it",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
