@@ -1048,6 +1048,7 @@ fun ChatScreen(
     var showThinkingLevelSheet by remember { mutableStateOf(false) }
     var showAttachMenu by remember { mutableStateOf(false) }
     var showChatMenu by remember { mutableStateOf(false) }
+    var showHive by rememberSaveable(sessionId) { mutableStateOf(false) }
     // [T-speed-tier] The "Speed ›" submenu, opened from the chat menu.
     var showSpeedMenu by remember { mutableStateOf(false) }
     var showSkillsSheet by remember { mutableStateOf(false) }
@@ -3729,6 +3730,11 @@ fun ChatScreen(
                                     },
                                 )
                             }
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.yf_hive_title)) },
+                                onClick = { showChatMenu = false; showHive = true },
+                                leadingIcon = { com.openminis.app.ui.hive.HiveGlyph() },
+                            )
                             // [PAR-261104-01] Speak Responses, after the session rows as on iOS.
                             SpeakResponsesMenuItem()
                             MinisMenuDivider()
@@ -8526,6 +8532,9 @@ fun ChatScreen(
     }
 
     // Memory bottom sheet
+    if (showHive) {
+        com.openminis.app.ui.hive.HiveSheet(sessionId, providerRepository) { showHive = false }
+    }
     if (showMemorySheet && memoryRepository != null) {
         SessionMemorySheet(
             memoryRepository = memoryRepository,

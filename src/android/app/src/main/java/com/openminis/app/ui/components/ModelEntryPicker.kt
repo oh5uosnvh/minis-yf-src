@@ -79,7 +79,7 @@ enum class PickerModalityFilter {
     IMAGE_INPUT;
 
     fun matches(model: LLMModel): Boolean = when (this) {
-        CHAT -> model.isTextOutput && !model.isVoiceInputCandidate && !model.isVoiceOutputCandidate,
+        CHAT -> model.isTextOutput && !model.isVoiceInputCandidate && !model.isVoiceOutputCandidate
         // [T-openrouter-voice-catalog] Voice candidates, not raw audio flags:
         // an OpenRouter chat model that merely hears audio is not an ASR engine.
         // [PAR-261111-03, OpenMinis#545] Realtime models (WebSocket /
