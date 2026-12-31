@@ -10,8 +10,17 @@ internal data class HiveSessionConfig(
     val enabled: Boolean = false,
     val mode: HiveMode = HiveMode.COLLABORATE,
     val members: List<HiveMember> = emptyList(),
+    val commanderSeatId: String? = null,
 ) {
     val active: Boolean get() = enabled && members.isNotEmpty()
+
+    // Existing conversations used the first seat; keep that default on upgrade.
+    fun commanderMember(): HiveMember? = members.firstOrNull { it.seatId == commanderSeatId } ?: members.firstOrNull()
+
+    fun workerMembers(): List<HiveMember> {
+        val lead = commanderMember()?.seatId
+        return members.filterNot { it.seatId == lead }
+    }
 }
 
 /** Android-only session wrapper field. Carries no credentials or mount grants. */

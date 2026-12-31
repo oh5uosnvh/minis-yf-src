@@ -11946,18 +11946,24 @@ class ChatViewModel(
                 val entry = providerRepository.allVisibleEntries().firstOrNull { it.id == member.entryId }
                 val instance = entry?.let { providerRepository.instance(it.providerInstanceId) }
                 val label = member.label
+                val review = phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING
+                val attribution = HiveReplyAttribution(member.seatId, label, review)
                 val text = "$label:\n\n$reply"
                 val parts = listOf(AgentContentPart.Text(text))
                 val raw = org.json.JSONArray(buildAssistantPartsJson(parts)).apply {
-                    getJSONObject(0).put("hiveMemberId", member.seatId)
-                    if (phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING) getJSONObject(0).put("hiveReview", true)
+                    attribution.writeTo(getJSONObject(0))
                 }.toString()
                 val row = chatRepository.appendMessage(sid, "assistant", raw, modelSnapshot = if (entry != null && instance != null)
                     com.openminis.app.data.model.ModelAttributionSnapshot(entry.model.id, label, instance.providerType.name, instance.id)
                 else null)
                 agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.seatId, hiveReview = phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING))
                 _messages.update { current ->
-                    val response = ChatMessage(row.id, "assistant", text, sourceDbIds = listOf(row.id), hiveMemberId = member.seatId)
+                    val response = ChatMessage(
+                        row.id, "assistant", reply,
+                        toolBlocks = listOf(AssistantBlock("text_restored_${row.id}_0", "text", content = reply)),
+                        sourceDbIds = listOf(row.id), hiveMemberId = member.seatId,
+                        hiveModelLabel = label, hiveReview = review,
+                    )
                     current.filterNot { it.id == placeholder } + response
                 }
                 chatRepository.updateSessionPreview(sid, raw)
@@ -20513,7 +20519,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         // Filter out user messages that only contain toolResult parts (no visible text)
         return mapNotNull { entity ->
             var text = ""
-            var hiveMemberId: String? = null
+            var hiveAttribution: HiveReplyAttribution? = null
             val blocks = mutableListOf<AssistantBlock>()
             // T128: media attachments persisted under user messages as `mediaRef`
             // parts. Restored to file:// URIs (stable across app restarts) and
@@ -20577,10 +20583,11 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                     val obj = array.getJSONObject(i)
                     when (obj.optString("type")) {
                         "text" -> {
-                            if (entity.role == "assistant" && hiveMemberId == null) {
-                                hiveMemberId = obj.optString("hiveMemberId", "").ifEmpty { null }
-                            }
-                            val raw = obj.optString("value", "")
+                            val persisted = obj.optString("value", "")
+                            val restored = if (entity.role == "assistant" && hiveAttribution == null)
+                                HiveReplyAttribution.restore(obj, persisted, entity.modelDisplayName) else null
+                            if (restored != null) hiveAttribution = restored.first
+                            val raw = restored?.second ?: persisted
                             // [FIX-261127-ANDROID-ALIGN] A hidden nudge (iOS
                             // internalUserNudgeTexts, possibly synced from
                             // another platform) is dropped by exact text, not
@@ -20785,7 +20792,9 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                     ChatTokenUsage.parse(entity.tokenUsage)
                 } else null,
                 completedAt = if (entity.role == "assistant") entity.createdAt else null,
-                hiveMemberId = hiveMemberId,
+                hiveMemberId = hiveAttribution?.memberId,
+                hiveModelLabel = hiveAttribution?.modelLabel,
+                hiveReview = hiveAttribution?.review == true,
                 // [T-error-persist-android] Restore the persisted terminal error
                 // so the inline error banner + Retry button survive a reload.
                 // Coalesce a blank value to null: the UI gate is `error?.let`, so
@@ -20799,7 +20808,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
             val merged = mutableListOf<ChatMessage>()
             for (msg in messages) {
                 val prev = merged.lastOrNull()
-                if (msg.role == "assistant" && prev?.role == "assistant" && msg.hiveMemberId == null && prev.hiveMemberId == null) {
+                if (prev != null && prev.canMergeAssistantWith(msg)) {
                     // Merge: combine tool blocks, append text, keep the last id.
                     // Deduplicate by block.id — the agent loop may persist the same tool
                     // use in multiple consecutive turns (as it carries tool state across),

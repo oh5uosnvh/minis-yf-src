@@ -10,9 +10,12 @@ class HiveSettingsRecordTest {
         val config = HiveSessionConfig(false, HiveMode.COMMANDER, listOf(
             HiveMember("new-model", "Worker", "persona-2", seatId = "original-seat"),
             HiveMember("other-model", "Reviewer"),
-        ))
+        ), commanderSeatId = "other-model")
         val restored = HiveSettingsRecord.decode(Json.parseToJsonElement(HiveSettingsRecord.encode(config).toString()))
         assertEquals(config, restored)
+        assertEquals("other-model", restored.commanderMember()?.seatId)
+        assertEquals(listOf("original-seat"), restored.workerMembers().map { it.seatId })
+        assertEquals("original-seat", restored.copy(commanderSeatId = null).commanderMember()?.seatId)
         assertFalse(restored.active)
         assertTrue(restored.copy(enabled = true).active)
     }

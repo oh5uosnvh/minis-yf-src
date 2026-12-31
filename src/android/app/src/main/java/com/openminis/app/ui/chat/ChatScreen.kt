@@ -1048,7 +1048,10 @@ fun ChatScreen(
     var showThinkingLevelSheet by remember { mutableStateOf(false) }
     var showAttachMenu by remember { mutableStateOf(false) }
     var showChatMenu by remember { mutableStateOf(false) }
-    var showHive by rememberSaveable(sessionId) { mutableStateOf(false) }
+    var showHiveSettings by rememberSaveable(sessionId) { mutableStateOf(false) }
+    var showHiveMembers by rememberSaveable(sessionId) { mutableStateOf(false) }
+    val hiveConfig by viewModel.hiveConfig.collectAsState()
+    val hiveSettingsLoaded by viewModel.hiveSettingsLoaded.collectAsState()
     // [T-speed-tier] The "Speed ›" submenu, opened from the chat menu.
     var showSpeedMenu by remember { mutableStateOf(false) }
     var showSkillsSheet by remember { mutableStateOf(false) }
@@ -3618,6 +3621,15 @@ fun ChatScreen(
                                     MenuItemIcon(MenuSymbols.EditSquare)
                                 },
                             )
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.yf_hive_title)) },
+                                enabled = hiveSettingsLoaded,
+                                leadingIcon = { com.openminis.app.ui.hive.HiveGlyph() },
+                                onClick = {
+                                    showChatMenu = false
+                                    showHiveSettings = true
+                                },
+                            )
                             // [T-multi-select-share] Share Chat… beside New Chat (iOS
                             // groups them), disabled while the chat has nothing to share.
                             DropdownMenuItem(
@@ -5300,7 +5312,7 @@ fun ChatScreen(
                                 },
                             )
                             } // close UserBubble SideEffect + UserMessageBubble block
-                            is FlatChatItem.AssistantHeader -> AssistantHeader()
+                            is FlatChatItem.AssistantHeader -> AssistantHeader(item.hiveAttribution)
                             is FlatChatItem.AssistantText -> BoundsTrackedBlock(
                                 messageId = item.messageId,
                                 slotKey = "text:${item.block.id}",
@@ -7844,7 +7856,8 @@ fun ChatScreen(
                             }
                         }
 
-                        Spacer(modifier = Modifier.width(8.dp))
+                        val composerActionGap = 8.dp
+                        Spacer(modifier = Modifier.width(composerActionGap))
 
                         // Left: "/" slash command button (iOS: italic /, bold)
                         InputCircleButton(onClick = {
@@ -7863,15 +7876,14 @@ fun ChatScreen(
                             )
                         }
 
-                        InputCircleButton(onClick = {
-                            showHive = true
-                        }) {
-                            val enabled by viewModel.hiveConfig.collectAsState()
-                            CompositionLocalProvider(
-                                androidx.compose.material3.LocalContentColor provides if (enabled.active)
-                                    MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
-                            ) {
-                                com.openminis.app.ui.hive.HiveGlyph(stringResource(R.string.yf_hive_title))
+                        if (hiveConfig.active) {
+                            Spacer(modifier = Modifier.width(composerActionGap))
+                            InputCircleButton(onClick = { showHiveMembers = true }) {
+                                CompositionLocalProvider(
+                                    androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.primary,
+                                ) {
+                                    com.openminis.app.ui.hive.HiveGlyph(stringResource(R.string.yf_hive_view_members))
+                                }
                             }
                         }
 
@@ -8540,24 +8552,28 @@ fun ChatScreen(
         )
     }
 
-    if (showHive) {
-        val config by viewModel.hiveConfig.collectAsState()
-        val loaded by viewModel.hiveSettingsLoaded.collectAsState()
-        val phases by viewModel.hiveMemberPhases.collectAsState()
-        if (loaded) com.openminis.app.ui.hive.HiveSheet(
-            initial = config,
+    if (showHiveSettings && hiveSettingsLoaded) {
+        com.openminis.app.ui.hive.HiveSheet(
+            initial = hiveConfig,
             repo = providerRepository,
-            phases = phases,
-            latestReplies = remember(messages) {
-                messages.asReversed().asSequence().mapNotNull { msg ->
-                    msg.hiveMemberId?.let { it to msg.content }
-                }.distinctBy { it.first }.toMap()
-            },
             onSave = {
                 viewModel.saveHiveConfig(it)
-                showHive = false
+                showHiveSettings = false
             },
-            onDismiss = { showHive = false },
+            onDismiss = { showHiveSettings = false },
+        )
+    }
+    if (showHiveMembers && hiveConfig.active) {
+        val phases by viewModel.hiveMemberPhases.collectAsState()
+        val transcript by viewModel.messages.collectAsState()
+        com.openminis.app.ui.hive.HiveMembersSheet(
+            config = hiveConfig,
+            phases = phases,
+            replies = remember(transcript, hiveConfig.members) {
+                val seats = hiveConfig.members.map { it.seatId }.toSet()
+                transcript.filter { it.hiveMemberId in seats }.groupBy { it.hiveMemberId.orEmpty() }
+            },
+            onDismiss = { showHiveMembers = false },
         )
     }
     // Memory bottom sheet

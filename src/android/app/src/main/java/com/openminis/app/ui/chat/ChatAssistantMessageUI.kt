@@ -281,7 +281,11 @@ import com.openminis.app.ui.components.MenuSymbols
 import com.openminis.app.ui.components.MenuItemIcon
 
 @Composable
-internal fun AssistantHeader() {
+internal fun AssistantHeader(hiveAttribution: HiveReplyAttribution? = null) {
+    if (hiveAttribution != null) {
+        HiveReplyHeader(hiveAttribution)
+        return
+    }
     // [T-soul-md] Identity header = icon + SOUL.md-driven `name`.
     //
     // [T-android-soul-custom-icon] The icon is now the user-settable
@@ -330,6 +334,37 @@ internal fun AssistantHeader() {
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
         )
+    }
+}
+
+@Composable
+private fun HiveReplyHeader(attribution: HiveReplyAttribution) {
+    val colors = MaterialTheme.colorScheme
+    val container = if (attribution.review) colors.tertiaryContainer else colors.secondaryContainer
+    val ink = if (attribution.review) colors.onTertiaryContainer else colors.onSecondaryContainer
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth()
+                .background(container, RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides ink) {
+                com.openminis.app.ui.hive.HiveGlyph()
+            }
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(
+                    text = attribution.modelLabel ?: stringResource(R.string.yf_hive_member_detail),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = ink,
+                )
+                if (attribution.review) {
+                    Text(stringResource(R.string.agent_detail_summary), style = MaterialTheme.typography.labelSmall, color = ink)
+                }
+            }
+        }
+        HorizontalDivider(color = colors.outlineVariant)
     }
 }
 
@@ -511,7 +546,11 @@ internal fun AssistantMessageView(
             .fillMaxWidth()
             .padding(vertical = 2.dp),
     ) {
-        AssistantHeader()
+        if (message.isHiveReply) {
+            HiveReplyHeader(HiveReplyAttribution(message.hiveMemberId, message.hiveModelLabel, message.hiveReview))
+        } else {
+            AssistantHeader()
+        }
 
         // Render blocks in original order — text, thinking, and tool calls interleaved
         // exactly as they arrived in the stream (each assistant turn may contain multiple

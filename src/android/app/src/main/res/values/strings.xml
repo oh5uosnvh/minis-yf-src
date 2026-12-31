@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- [YF] Distinct launcher name so the fork is identifiable next to official Minis. -->
-    <string name="app_name">Minis YF</string>
+    <string name="app_name">Minis</string>
     <string name="new_chat">New Chat</string>
     <string name="settings">Settings</string>
     <string name="providers">Providers</string>
@@ -3192,6 +3191,20 @@
     <string name="yf_hive_run_error">Hive members did not return a reply.</string>
     <string name="yf_hive_unavailable">Hive members are unavailable; update your model selections.</string>
     <string name="yf_hive_member_detail">Hive member</string>
+    <string name="yf_hive_view_members">Hive members</string>
+    <string name="yf_hive_member_replies">Replies</string>
+    <string name="yf_hive_member_actions">Member options</string>
+    <string name="yf_hive_action_model">Model</string>
+    <string name="yf_hive_action_persona">Persona</string>
+    <string name="yf_hive_lead_model">Lead model</string>
+    <string name="yf_hive_choose_lead">Select lead model</string>
+    <string name="yf_hive_worker_models">Worker models</string>
+    <string name="yf_hive_worker_model">Worker model</string>
+    <string name="yf_hive_worker_required">Add at least one worker model to use Commander mode.</string>
+    <string name="yf_hive_add_worker">Add worker model</string>
+    <string name="yf_hive_commander_no_workers">Commander mode requires an available lead model and at least one available worker model. Check the Hive settings.</string>
+    <string name="yf_hive_commander_plan_failed">The lead model did not produce a usable plan. The task was not completed.</string>
+    <string name="yf_hive_commander_final_failed">The lead model could not verify and deliver a result. The task was not marked complete.</string>
     <string name="yf_hive_latest_reply">Latest reply</string>
     <string name="yf_hive_no_reply">No reply yet</string>
     <string name="yf_hive_phase_waiting">Waiting</string>

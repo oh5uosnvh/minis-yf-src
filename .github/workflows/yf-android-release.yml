@@ -14,7 +14,7 @@ env:
 
 jobs:
   build:
-    # Branch pushes validate source only; signing is never a fallback.
+    # Branch pushes validate compilation and APK packaging without publishing; signing is never a fallback for delivery.
     if: >-
       github.repository == 'oh5uosnvh/minis-yf-src' &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/yf/1.16-integration')
@@ -132,9 +132,23 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options=-Xmx4g \
             -Pandroid.suppressUnsupportedCompileSdk=36 \
-            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.ui.hive.*' --tests 'com.openminis.app.quota.MagpieQuotaTest' --tests 'com.openminis.app.quota.QuotaRelayTest'
+            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.ui.hive.*' --tests 'com.openminis.app.ui.chat.HiveReplyAttributionTest' --tests 'com.openminis.app.quota.MagpieQuotaTest' --tests 'com.openminis.app.quota.QuotaRelayTest'
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
+
+      - name: Validate candidate APK packaging and app identity (no upload)
+        if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'push'
+        working-directory: source/src/android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvm.options=-Xmx4g \
+            -Pandroid.suppressUnsupportedCompileSdk=36 \
+            :app:assembleGithubRelease
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$YF_APK_PATH")
+          grep -F "package: name='com.openminis.app.yf' " <<< "$badging"
+          grep -Fx "application-label:'Minis'" <<< "$badging"
 
       - name: Build APK with the pinned signing identity
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
