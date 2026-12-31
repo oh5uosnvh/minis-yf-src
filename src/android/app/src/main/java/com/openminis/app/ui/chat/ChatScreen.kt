@@ -8543,9 +8543,16 @@ fun ChatScreen(
     if (showHive) {
         val config by viewModel.hiveConfig.collectAsState()
         val loaded by viewModel.hiveSettingsLoaded.collectAsState()
+        val phases by viewModel.hiveMemberPhases.collectAsState()
         if (loaded) com.openminis.app.ui.hive.HiveSheet(
             initial = config,
             repo = providerRepository,
+            phases = phases,
+            latestReplies = remember(messages) {
+                messages.asReversed().asSequence().mapNotNull { msg ->
+                    msg.hiveMemberId?.let { it to msg.content }
+                }.distinctBy { it.first }.toMap()
+            },
             onSave = {
                 viewModel.saveHiveConfig(it)
                 showHive = false

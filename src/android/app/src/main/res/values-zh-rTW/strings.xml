@@ -2901,4 +2901,14 @@
     <string name="yf_hive_save_error">無法儲存蜂巢設定。</string>
     <string name="yf_hive_run_error">蜂巢成員未傳回回覆。</string>
     <string name="yf_hive_unavailable">所選蜂巢成員無法使用，請檢查模型設定。</string>
+    <string name="yf_hive_member_detail">蜂巢成員</string>
+    <string name="yf_hive_latest_reply">最近回覆</string>
+    <string name="yf_hive_no_reply">尚無回覆</string>
+    <string name="yf_hive_phase_waiting">等待中</string>
+    <string name="yf_hive_phase_planning">正在分工</string>
+    <string name="yf_hive_phase_answering">正在回覆</string>
+    <string name="yf_hive_phase_reviewing">正在彙整</string>
+    <string name="yf_hive_phase_completed">已回覆</string>
+    <string name="yf_hive_phase_stopped">已停止</string>
+    <string name="yf_hive_phase_idle">閒置</string>
 </resources>

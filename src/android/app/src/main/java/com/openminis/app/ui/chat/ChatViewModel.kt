@@ -6624,6 +6624,9 @@ class ChatViewModel(
     private val hiveSettings = com.openminis.app.ui.hive.HiveSessionSettings.get(context)
     private val _hiveConfig = MutableStateFlow(com.openminis.app.ui.hive.HiveSessionConfig())
     internal val hiveConfig = _hiveConfig.asStateFlow()
+    private val _hiveMemberPhases = MutableStateFlow<Map<String, com.openminis.app.ui.hive.HiveMemberPhase>>(emptyMap())
+    internal val hiveMemberPhases = _hiveMemberPhases.asStateFlow()
+    private val hiveProgressGeneration = java.util.concurrent.atomic.AtomicLong()
     private val _hiveSettingsLoaded = MutableStateFlow(false)
     internal val hiveSettingsLoaded = _hiveSettingsLoaded.asStateFlow()
     private var hiveSave: Job? = null
@@ -11920,29 +11923,50 @@ class ChatViewModel(
             return
         }
         val sid = activeSessionId
+        val progressGeneration = hiveProgressGeneration.incrementAndGet()
+        _hiveMemberPhases.value = emptyMap()
         val placeholder = "hive_wait_${java.util.UUID.randomUUID()}"
         _messages.update { it + ChatMessage(placeholder, "assistant", "", isAwaitingModelResponse = true) }
         try {
-            com.openminis.app.ui.hive.HiveChatRunner(context, providerRepository).run(sid, config, agentHistory.toList()) { member, reply ->
+            com.openminis.app.ui.hive.HiveChatRunner(context, providerRepository).run(
+                sid, config, agentHistory.toList(),
+                progress = { member, phase ->
+                    _hiveMemberPhases.update { current ->
+                        if (hiveProgressGeneration.get() == progressGeneration) current + (member.seatId to phase) else current
+                    }
+                },
+            ) { member, reply ->
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val entry = providerRepository.allVisibleEntries().firstOrNull { it.id == member.entryId }
                 val instance = entry?.let { providerRepository.instance(it.providerInstanceId) }
                 val label = member.label
                 val text = "$label:\n\n$reply"
                 val parts = listOf(AgentContentPart.Text(text))
                 val raw = org.json.JSONArray(buildAssistantPartsJson(parts)).apply {
-                    getJSONObject(0).put("hiveMemberId", member.entryId)
+                    getJSONObject(0).put("hiveMemberId", member.seatId)
                 }.toString()
                 val row = chatRepository.appendMessage(sid, "assistant", raw, modelSnapshot = if (entry != null && instance != null)
                     com.openminis.app.data.model.ModelAttributionSnapshot(entry.model.id, label, instance.providerType.name, instance.id)
                 else null)
-                agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.entryId))
+                agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.seatId))
                 _messages.update { current ->
-                    val response = ChatMessage(row.id, "assistant", text, sourceDbIds = listOf(row.id))
+                    val response = ChatMessage(row.id, "assistant", text, sourceDbIds = listOf(row.id), hiveMemberId = member.seatId)
                     current.filterNot { it.id == placeholder } + response
                 }
                 chatRepository.updateSessionPreview(sid, raw)
             }
             generateSessionTitleIfNeeded()
+        } catch (cancelled: CancellationException) {
+            _hiveMemberPhases.update { phases ->
+                if (hiveProgressGeneration.get() != progressGeneration) phases else phases.mapValues { (_, phase) ->
+                    when (phase) {
+                        com.openminis.app.ui.hive.HiveMemberPhase.COMPLETED,
+                        com.openminis.app.ui.hive.HiveMemberPhase.FAILED -> phase
+                        else -> com.openminis.app.ui.hive.HiveMemberPhase.STOPPED
+                    }
+                }
+            }
+            throw cancelled
         } finally {
             _messages.update { it.filterNot { msg -> msg.id == placeholder } }
         }
@@ -20482,6 +20506,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
         // Filter out user messages that only contain toolResult parts (no visible text)
         return mapNotNull { entity ->
             var text = ""
+            var hiveMemberId: String? = null
             val blocks = mutableListOf<AssistantBlock>()
             // T128: media attachments persisted under user messages as `mediaRef`
             // parts. Restored to file:// URIs (stable across app restarts) and
@@ -20545,6 +20570,9 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                     val obj = array.getJSONObject(i)
                     when (obj.optString("type")) {
                         "text" -> {
+                            if (entity.role == "assistant" && hiveMemberId == null) {
+                                hiveMemberId = obj.optString("hiveMemberId", "").ifEmpty { null }
+                            }
                             val raw = obj.optString("value", "")
                             // [FIX-261127-ANDROID-ALIGN] A hidden nudge (iOS
                             // internalUserNudgeTexts, possibly synced from
@@ -20750,6 +20778,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                     ChatTokenUsage.parse(entity.tokenUsage)
                 } else null,
                 completedAt = if (entity.role == "assistant") entity.createdAt else null,
+                hiveMemberId = hiveMemberId,
                 // [T-error-persist-android] Restore the persisted terminal error
                 // so the inline error banner + Retry button survive a reload.
                 // Coalesce a blank value to null: the UI gate is `error?.let`, so
@@ -20763,7 +20792,7 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
             val merged = mutableListOf<ChatMessage>()
             for (msg in messages) {
                 val prev = merged.lastOrNull()
-                if (msg.role == "assistant" && prev?.role == "assistant") {
+                if (msg.role == "assistant" && prev?.role == "assistant" && msg.hiveMemberId == null && prev.hiveMemberId == null) {
                     // Merge: combine tool blocks, append text, keep the last id.
                     // Deduplicate by block.id — the agent loop may persist the same tool
                     // use in multiple consecutive turns (as it carries tool state across),

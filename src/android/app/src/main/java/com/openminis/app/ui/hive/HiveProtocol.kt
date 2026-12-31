@@ -10,7 +10,13 @@ internal enum class HiveMode { COLLABORATE, INDEPENDENT, COMMANDER }
 internal data class HiveAttachment(val name: String, val mime: String, val bytes: Int, val id: String = UUID.randomUUID().toString())
 
 @Serializable
-internal data class HiveMember(val entryId: String, val label: String, val personaId: String? = null)
+internal data class HiveMember(
+    val entryId: String,
+    val label: String,
+    val personaId: String? = null,
+    // Older sessions used model-entry ids for message attribution.
+    val seatId: String = entryId,
+)
 
 @Serializable
 internal data class HivePost(

@@ -3191,4 +3191,14 @@
     <string name="yf_hive_save_error">Could not save Hive settings.</string>
     <string name="yf_hive_run_error">Hive members did not return a reply.</string>
     <string name="yf_hive_unavailable">Hive members are unavailable; update your model selections.</string>
+    <string name="yf_hive_member_detail">Hive member</string>
+    <string name="yf_hive_latest_reply">Latest reply</string>
+    <string name="yf_hive_no_reply">No reply yet</string>
+    <string name="yf_hive_phase_waiting">Waiting</string>
+    <string name="yf_hive_phase_planning">Planning</string>
+    <string name="yf_hive_phase_answering">Responding</string>
+    <string name="yf_hive_phase_reviewing">Combining replies</string>
+    <string name="yf_hive_phase_completed">Replied</string>
+    <string name="yf_hive_phase_stopped">Stopped</string>
+    <string name="yf_hive_phase_idle">Idle</string>
 </resources>
