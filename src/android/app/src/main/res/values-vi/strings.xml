@@ -3101,4 +3101,6 @@
     <string name="empty_chat_hint_title">Bố cục không gian làm việc</string>
     <string name="empty_chat_hint_per_chat">Mỗi cuộc trò chuyện có các thư mục **workspace**, **attachments**, **offloads** và **browser** riêng — bị xóa sạch khi phiên kết thúc.</string>
     <string name="empty_chat_hint_shared">Mọi cuộc trò chuyện dùng chung **shared**, **skills**, **memory** và **mounts** — được giữ lại qua các phiên.</string>
+    <string name="model_picker_select_all">Chọn tất cả</string>
+    <string name="model_picker_clear_all">Bỏ chọn tất cả</string>
 </resources>

@@ -2786,4 +2786,6 @@
     <string name="empty_chat_hint_title">خىزمەت رايونى ئورۇنلاشتۇرۇلۇشى</string>
     <string name="empty_chat_hint_per_chat">ھەر بىر سۆھبەتنىڭ ئۆزىگە خاس **workspace**، **attachments**، **offloads** ۋە **browser** قىسقۇچلىرى بار — سۆھبەت ئاخىرلاشقاندا تازىلىنىدۇ.</string>
     <string name="empty_chat_hint_shared">بارلىق سۆھبەتلەر **shared**، **skills**، **memory** ۋە **mounts** نى ئورتاق ئىشلىتىدۇ — سۆھبەتلەر ئارا داۋاملىق ساقلىنىدۇ.</string>
+    <string name="model_picker_select_all">ھەممىنى تاللاش</string>
+    <string name="model_picker_clear_all">تازىلاش</string>
 </resources>

@@ -2817,4 +2817,6 @@
     <string name="empty_chat_hint_title">بنية مساحة العمل</string>
     <string name="empty_chat_hint_per_chat">تحصل كل محادثة على مجلدات **workspace** و**attachments** و**offloads** و**browser** خاصة بها — تُمسح عند انتهاء الجلسة.</string>
     <string name="empty_chat_hint_shared">تتشارك جميع المحادثات **shared** و**skills** و**memory** و**mounts** — وتبقى محفوظة عبر الجلسات.</string>
+    <string name="model_picker_select_all">تحديد الكل</string>
+    <string name="model_picker_clear_all">مسح</string>
 </resources>
