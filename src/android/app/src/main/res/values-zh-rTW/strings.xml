@@ -2882,7 +2882,6 @@
     <string name="yf_hive_icon">新增群組圖示</string>
     <string name="yf_hive_stop">停止所有回覆</string>
     <string name="yf_hive_export">匯出記錄</string>
-    <string name="yf_hive_replace_model">替換模型</string>
     <string name="yf_hive_exported">討論記錄已匯出。</string>
     <string name="yf_hive_interrupted">上一輪已中斷，傳送新訊息即可繼續。</string>
     <string name="yf_hive_you">你</string>
