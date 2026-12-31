@@ -1275,7 +1275,7 @@ class ProviderRepository(private val context: Context) {
         val merged = ModelListReconcile.merge(instanceId, existing, models, templateVoiceModelById, authority)
         val merge = if (userSelectedOnly) {
             val pickedIds = models.map { it.id }.toSet()
-            merged.copy(
+            ModelListReconcile.Merge(
                 entries = merged.entries.filter { it.baseModel.id in pickedIds },
                 keptUnnamed = emptyList(),
                 deletedIds = existing.map { it.baseModel.id }.filterNot { it in pickedIds }.toSet(),

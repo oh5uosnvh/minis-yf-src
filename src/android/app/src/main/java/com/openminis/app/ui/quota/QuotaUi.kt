@@ -249,7 +249,7 @@ object QuotaText {
         }
         QuotaPool.Kind.spendCap -> when (pool.vendorLabel) {
             // [FEAT-261116-06] A key that draws on its account has no figure of its own.
-            com.openminis.app.quota.AiHubMixQuotaAdapter.NO_KEY_BALANCE -> context.getString(R.string.quota_pool_no_key_balance)
+            com.openminis.app.quota.UpstreamAiHubMixQuotaAdapter.NO_KEY_BALANCE -> context.getString(R.string.quota_pool_no_key_balance)
             else -> pool.vendorLabel ?: context.getString(R.string.quota_pool_spend_limit)
         }
         QuotaPool.Kind.allowance -> pool.vendorLabel ?: context.getString(R.string.quota_pool_allowance)
