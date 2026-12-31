@@ -14,7 +14,7 @@ env:
 
 jobs:
   build:
-    # Branch pushes validate compilation and APK packaging without publishing; signing is never a fallback for delivery.
+    # Candidate pushes package for encrypted handoff, not a public release. Upgrade signing is checked separately.
     if: >-
       github.repository == 'oh5uosnvh/minis-yf-src' &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/yf/1.16-integration')
@@ -136,7 +136,7 @@ jobs:
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 
-      - name: Validate candidate APK packaging and app identity (no upload)
+      - name: Build and encrypt same-package candidate APK
         if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'push'
         working-directory: source/src/android
         run: |
@@ -145,10 +145,32 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options=-Xmx4g \
             -Pandroid.suppressUnsupportedCompileSdk=36 \
+            -PyfUnsignedCandidate=true \
             :app:assembleGithubRelease
-          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$YF_APK_PATH")
+          apk="$PWD/app/build/outputs/apk/github/release/app-github-release-unsigned.apk"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          badging=$("$tools/aapt2" dump badging "$apk")
           grep -F "package: name='com.openminis.app.yf' " <<< "$badging"
           grep -Fx "application-label:'Minis'" <<< "$badging"
+          if "$tools/apksigner" verify "$apk" >/dev/null 2>&1; then
+            echo '::error::Expected an unsigned handoff APK.'
+            exit 1
+          fi
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          age -r age1urvr2p5gf69552urrl6pmw852p9z4qj4rngkkru6h26rdqyku52q4jkeck \
+            -o "$RUNNER_TEMP/minis-candidate.apk.age" "$apk"
+
+      - name: Upload encrypted candidate APK
+        if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: minis-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/minis-candidate.apk.age
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
 
       - name: Build APK with the pinned signing identity
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'

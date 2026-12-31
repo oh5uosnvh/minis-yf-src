@@ -35,6 +35,8 @@ fun statsBuildValue(name: String): String =
     ((findProperty(name) as String?) ?: System.getenv(name) ?: "")
         .trim().replace("\\", "\\\\").replace("\"", "\\\"")
 
+val unsignedCandidate = providers.gradleProperty("yfUnsignedCandidate").map { it.toBooleanStrict() }.getOrElse(false)
+
 android {
     namespace = "com.openminis.app"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
@@ -197,7 +199,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = releaseSigning
+            signingConfig = if (unsignedCandidate) null else releaseSigning
             // [FEAT-261115-06] Statistics channel of a release build.
             val statsChannel = if (defaultConfig.versionName.orEmpty().contains("-beta")) "beta" else "release"
             buildConfigField("String", "STATS_CHANNEL", "\"$statsChannel\"")
