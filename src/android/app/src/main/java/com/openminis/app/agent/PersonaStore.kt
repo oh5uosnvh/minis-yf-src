@@ -264,7 +264,9 @@ object PersonaStore {
     // -- Internals -------------------------------------------------------
 
     private fun materialise(context: Context, p: Persona) {
-        val soul = soulOf(context, p)
+        val raw = soulOf(context, p)
+        val user = SoulStore.readRaw(context)?.metadata?.user ?: SoulUserProfile()
+        val soul = raw.copy(metadata = raw.metadata.copy(user = user))
         runCatching { SoulStore.writeRaw(context, soul) }
             .onFailure { AppLogger.warning(TAG, "SOUL.md mirror failed for ${p.id}: ${it.message}") }
         SoulStore.refreshCache(context)

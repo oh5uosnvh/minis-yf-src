@@ -274,6 +274,7 @@ class KimiCodeQuotaTest {
         )
         val mmIntl = desc(QuotaInstanceDescriptor.ProviderKind.anthropic, base = "https://api.minimax.io/anthropic/v1")
         val mmCn = desc(QuotaInstanceDescriptor.ProviderKind.anthropic, base = "https://api.minimaxi.com/anthropic")
+        // [FEAT-261116-06] MiniMax has its Coding Plan query now.
         assertTrue(
             "36 MiniMax (international / China) -> magpie's token-plan / wallet query, not a relay probe",
             QuotaVendorDetector.vendor(mmIntl) == QuotaVendor.miniMax && QuotaVendorDetector.vendor(mmCn) == QuotaVendor.miniMax &&
@@ -281,6 +282,8 @@ class KimiCodeQuotaTest {
                 QuotaAdapterRegistry.adapter(mmIntl) !is RelayQuotaAdapter,
         )
         val oc = desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://opencode.ai/zen/go/v1", openCode = true)
+        // [FEAT-261116-06] The Go channel has a usage query; Zen still has none.
+        val zen = desc(QuotaInstanceDescriptor.ProviderKind.openAI, base = "https://opencode.ai/zen/v1", openCode = true)
         assertTrue(
             "37 OpenCode Go gateway -> usage query; Zen (no /go) still has none (no relay probe against opencode.ai)",
             QuotaVendorDetector.vendor(oc) == QuotaVendor.openCode &&

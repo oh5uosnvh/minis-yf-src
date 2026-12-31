@@ -1,5 +1,16 @@
 package com.openminis.app.ui.settings
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import com.openminis.app.ui.components.PickerModalityFilter
+import com.openminis.app.ui.components.UnifiedModelPickerSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -257,7 +268,11 @@ fun SubAgentDetailScreen(agentId: String, onBack: () -> Unit) {
     var thinking by remember(agentId) { mutableStateOf(original.thinkingLevelOverride) }
     var error by remember(agentId) { mutableStateOf<String?>(null) }
 
-    val groups = remember { repo.config.value.modelGroups.toList() }
+    val config by repo.config.collectAsState()
+    val groups = config.modelGroups
+    var directEntryId by remember(agentId) { mutableStateOf(original.modelEntryId) }
+    var showModelPicker by remember(agentId) { mutableStateOf(false) }
+    val directEntry = config.modelEntries.find { it.id == directEntryId }
     val nameTaken = stringResource(R.string.sub_agent_name_taken)
     val nameRequired = stringResource(R.string.sub_agent_name_required)
 
@@ -268,6 +283,7 @@ fun SubAgentDetailScreen(agentId: String, onBack: () -> Unit) {
                 original.copy(
                     instructions = instructions,
                     modelGroupId = groupId,
+                    modelEntryId = directEntryId,
                     thinkingLevelOverride = thinking,
                 ),
             )
@@ -289,6 +305,7 @@ fun SubAgentDetailScreen(agentId: String, onBack: () -> Unit) {
                 description = description.trim(),
                 instructions = instructions,
                 modelGroupId = groupId,
+                modelEntryId = directEntryId,
                 thinkingLevelOverride = thinking,
             ),
         )
@@ -363,17 +380,40 @@ fun SubAgentDetailScreen(agentId: String, onBack: () -> Unit) {
         ) {
             SettingsChoiceRow(
                 title = stringResource(R.string.sub_agent_model_auto),
-                selected = groupId == null,
-                onSelect = { groupId = null; persist() },
+                selected = groupId == null && directEntryId == null,
+                onSelect = { groupId = null; directEntryId = null; persist() },
             )
-            groups.forEachIndexed { i, g ->
+            groups.forEach { g ->
                 SettingsChoiceRow(
                     title = g.name,
                     selected = groupId == g.id,
-                    onSelect = { groupId = g.id; persist() },
-                    showDivider = i < groups.lastIndex,
+                    onSelect = { groupId = g.id; directEntryId = null; persist() },
                 )
             }
+            if (directEntryId != null) {
+                SettingsChoiceRow(
+                    title = directEntry?.model?.displayName ?: stringResource(R.string.yf_model_unavailable),
+                    selected = true,
+                    onSelect = { showModelPicker = true },
+                )
+            }
+            SettingsRow(
+                title = stringResource(R.string.yf_model_add_manual),
+                onClick = { showModelPicker = true },
+                showDivider = false,
+            )
+        }
+        if (showModelPicker) {
+            UnifiedModelPickerSheet(
+                providerRepository = repo,
+                title = stringResource(R.string.yf_model_add_manual),
+                modalityFilter = PickerModalityFilter.CHAT,
+                boundGroup = null,
+                boundGroupName = null,
+                selectedId = directEntryId,
+                onSelect = { id -> if (id != null) { groupId = null; directEntryId = id; persist() } },
+                onDismiss = { showModelPicker = false },
+            )
         }
 
         // [T-subagent-thinking-override] Same shape as a Model Group's Session
@@ -528,7 +568,10 @@ private fun SubAgentConcurrencyRow(context: android.content.Context) {
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            OutlinedTextField(
+            val fieldLabel = stringResource(R.string.sub_agents_concurrency_title)
+            var focused by remember { mutableStateOf(false) }
+            val colors = MaterialTheme.colorScheme
+            BasicTextField(
                 value = text,
                 onValueChange = { v ->
                     val digits = v.filter { it.isDigit() }.take(2)
@@ -539,10 +582,21 @@ private fun SubAgentConcurrencyRow(context: android.content.Context) {
                     }
                 },
                 singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface, textAlign = TextAlign.Center),
+                cursorBrush = SolidColor(colors.primary),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.width(88.dp),
-                label = { Text(stringResource(R.string.sub_agents_concurrency_unit)) },
+                modifier = Modifier.width(48.dp).heightIn(min = 36.dp)
+                    .semantics { contentDescription = fieldLabel }
+                    .onFocusChanged {
+                        if (focused && !it.isFocused) text = SubAgentConcurrencySetting.get(context).toString()
+                        focused = it.isFocused
+                    }
+                    .border(1.dp, if (focused) colors.primary else colors.outline, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 4.dp),
+                decorationBox = { inner -> Box(contentAlignment = Alignment.Center) { inner() } },
             )
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.sub_agents_concurrency_unit), style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

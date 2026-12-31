@@ -1,6 +1,5 @@
 package com.openminis.app.ui.settings
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Edit
@@ -75,10 +73,14 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import com.openminis.app.agent.SoulBodyLimitCheck
 import com.openminis.app.agent.SoulIcon
+import com.openminis.app.agent.SoulIconCropIO
 import com.openminis.app.agent.SoulFile
 import com.openminis.app.agent.SoulMDParser
 import com.openminis.app.agent.SoulMetadata
 import com.openminis.app.agent.SoulStore
+import com.openminis.app.agent.SoulUserProfile
+import com.openminis.app.agent.SoulUserRules
+import com.openminis.app.agent.SystemPromptBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -129,6 +131,20 @@ private fun SoulEditorScreen(
     var showEmojiSheet by remember { mutableStateOf(false) }
     var iconError by remember { mutableStateOf<String?>(null) }
 
+    // [PAR-261116-01] "You": the user's own picture, display name and what
+    // the assistant calls them. Drafts beside the profile the page loaded;
+    // Save applies only the fields that differ, on the profile as it is on
+    // disk then (SoulUserProfile.applySettingsEdits), so a field changed
+    // meanwhile through minis-config and not touched here is kept.
+    var loadedUser by remember { mutableStateOf(SoulUserProfile()) }
+    var userName by remember { mutableStateOf("") }
+    var userCall by remember { mutableStateOf("") }
+    var userIcon by remember { mutableStateOf("") }
+    var showUserIconMenu by remember { mutableStateOf(false) }
+    var showUserEmojiSheet by remember { mutableStateOf(false) }
+    // Which picture the image picker was opened for.
+    var pickingUserIcon by remember { mutableStateOf(false) }
+
     // [T-android-soul-save-in-appbar] What was loaded from disk, kept so
     // "has the user changed anything" is a comparison rather than a flag.
     //
@@ -139,36 +155,47 @@ private fun SoulEditorScreen(
     // snapshot compared by value cannot drift out of sync with the fields.
     var baseline by remember { mutableStateOf<SoulFile?>(null) }
 
-    // [T-android-soul-custom-icon] Image import: decode → reject opaque →
-    // centre-crop → 96px → PNG → base64 data URI. Runs off the main thread
-    // because a full-resolution camera photo is expensive to decode and scan.
+    // [T-android-soul-custom-icon] Image import. [FIX-261123-AVATAR-ANDROID]
+    // A picked image is decoded off the main thread (downsampled to 2048 px,
+    // EXIF applied, first frame) and opens the crop screen; the chosen square
+    // is cut and encoded off the main thread into the same <= 96 px PNG data
+    // URI as before. Cancel keeps the current picture.
     val iconUnreadableMsg = stringResource(R.string.soul_icon_error_unreadable)
     val iconTooLargeMsg = stringResource(R.string.soul_icon_error_too_large)
+    var cropSource by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     val imagePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia(),
     ) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
-                val bmp = runCatching {
-                    context.contentResolver.openInputStream(uri)?.use {
-                        BitmapFactory.decodeStream(it)
-                    }
-                }.getOrNull()
-                if (bmp == null) {
-                    SoulIcon.EncodeResult.Failure(SoulIcon.Rejection.UNREADABLE)
-                } else {
-                    SoulIcon.encode(bmp)
-                }
-            }
-            when (result) {
-                is SoulIcon.EncodeResult.Success -> icon = result.dataUri
-                is SoulIcon.EncodeResult.Failure -> iconError = when (result.reason) {
-                    SoulIcon.Rejection.TOO_LARGE -> iconTooLargeMsg
-                    SoulIcon.Rejection.UNREADABLE -> iconUnreadableMsg
-                }
+            val bmp = withContext(Dispatchers.IO) { SoulIconCropIO.loadForCropping(context, uri) }
+            if (bmp == null || bmp.width <= 0 || bmp.height <= 0) {
+                iconError = iconUnreadableMsg
+            } else {
+                cropSource = bmp
             }
         }
+    }
+    cropSource?.let { source ->
+        SoulIconCropDialog(
+            image = source,
+            onCancel = { cropSource = null },
+            onConfirm = { rect ->
+                cropSource = null
+                val forUser = pickingUserIcon
+                scope.launch {
+                    val result = withContext(Dispatchers.Default) { SoulIconCropIO.encodeCropped(source, rect) }
+                    when (result) {
+                        is SoulIcon.EncodeResult.Success ->
+                            if (forUser) userIcon = result.dataUri else icon = result.dataUri
+                        is SoulIcon.EncodeResult.Failure -> iconError = when (result.reason) {
+                            SoulIcon.Rejection.TOO_LARGE -> iconTooLargeMsg
+                            SoulIcon.Rejection.UNREADABLE -> iconUnreadableMsg
+                        }
+                    }
+                }
+            },
+        )
     }
 
     // Initial load + (defensive) ensureExists. The Application-level call
@@ -193,6 +220,18 @@ private fun SoulEditorScreen(
         style = parsed.metadata.style
         lang = parsed.metadata.lang
         body = parsed.body
+        loadedUser = SoulStore.readRaw(context)?.metadata?.user ?: SoulUserProfile()
+        userName = loadedUser.shownValue(SoulUserProfile.KEY_NAME)
+        userCall = loadedUser.shownValue(SoulUserProfile.KEY_CALL)
+        userIcon = loadedUser.shownValue(SoulUserProfile.KEY_ICON)
+        // [T-android-soul-save-in-appbar] Snapshot what disk holds, so the
+        // dirty check starts from the loaded state rather than from the
+        // pre-load defaults (which would read as "changed" immediately).
+        //
+        // Rebuilt through the same normalisation Save applies (ifBlank
+        // fallbacks) rather than stored raw: a file whose `lang` is empty on
+        // disk would otherwise compare unequal to the field state the instant
+        // it loaded, and the screen would open already dirty.
         baseline = SoulFile(
             metadata = SoulMetadata(
                 name = parsed.metadata.name.ifBlank { SoulMetadata.DEFAULT.name },
@@ -220,7 +259,15 @@ private fun SoulEditorScreen(
         ),
         body = body,
     )
-    val isDirty = loaded && baseline != null && currentFile != baseline
+    // The persona is compared without the user's profile (both sides carry an
+    // empty one); the profile has its own check, field against draft.
+    val userDrafts = mapOf(
+        SoulUserProfile.KEY_NAME to userName,
+        SoulUserProfile.KEY_CALL to userCall,
+        SoulUserProfile.KEY_ICON to userIcon,
+    )
+    val userDirty = SoulUserProfile.draftsChanged(loadedUser, userDrafts, SystemPromptBuilder::scrubForStorage)
+    val isDirty = loaded && baseline != null && (currentFile != baseline || userDirty)
     var showDiscardDialog by remember { mutableStateOf(false) }
 
     val save: () -> Unit = {
@@ -244,6 +291,15 @@ private fun SoulEditorScreen(
                     // it to use it, and the switch is what materialises SOUL.md
                     // so the very next turn sees the body.
                     if (isNew) PersonaStore.setActive(context, persona.id)
+                    if (userDirty) {
+                        val active = requireNotNull(SoulStore.load(context))
+                        val user = active.metadata.user.applySettingsEdits(
+                            loadedUser, userDrafts, System.currentTimeMillis(), SystemPromptBuilder::scrubForStorage,
+                        )
+                        SoulStore.writeRaw(context, active.copy(metadata = active.metadata.copy(user = user)))
+                        SoulStore.refreshCache(context)
+                        SystemPromptBuilder.invalidateIdentityCache()
+                    }
                 }
                 onDone()
             } catch (t: Throwable) {
@@ -326,6 +382,7 @@ private fun SoulEditorScreen(
                         onChooseEmoji = { showIconMenu = false; showEmojiSheet = true },
                         onChooseImage = {
                             showIconMenu = false
+                            pickingUserIcon = false
                             imagePicker.safeLaunchPicker(
                                 PickVisualMediaRequest(
                                     ActivityResultContracts.PickVisualMedia.ImageOnly,
@@ -381,9 +438,85 @@ private fun SoulEditorScreen(
             }
         }
 
+        // [PAR-261116-01] iOS Settings > Soul > You.
+        SettingsSection(
+            header = stringResource(R.string.soul_user_section),
+            footer = stringResource(R.string.soul_user_footer),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { showUserIconMenu = true }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.soul_user_picture),
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                Box {
+                    if (userIcon.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.soul_user_picture_not_set),
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else {
+                        com.openminis.app.ui.chat.UserAvatarGlyph(icon = userIcon, size = 36.dp)
+                    }
+                    SoulIconMenu(
+                        expanded = showUserIconMenu,
+                        hasIcon = userIcon.isNotEmpty(),
+                        onDismiss = { showUserIconMenu = false },
+                        onChooseEmoji = { showUserIconMenu = false; showUserEmojiSheet = true },
+                        onChooseImage = {
+                            showUserIconMenu = false
+                            pickingUserIcon = true
+                            imagePicker.safeLaunchPicker(
+                                PickVisualMediaRequest(
+                                    ActivityResultContracts.PickVisualMedia.ImageOnly,
+                                ),
+                                context,
+                                "SoulSettings",
+                            )
+                        },
+                        onUseDefault = { showUserIconMenu = false; userIcon = "" },
+                        clearLabel = stringResource(R.string.soul_user_remove_picture),
+                    )
+                }
+            }
+            Column(modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp)) {
+                OutlinedTextField(
+                    value = userName,
+                    onValueChange = { userName = it },
+                    label = { Text(stringResource(R.string.soul_user_display_name)) },
+                    placeholder = { Text(stringResource(R.string.soul_user_optional)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = userCall,
+                    // The assistant is told this name: at most 40 characters, cut as typed.
+                    onValueChange = { typed ->
+                        val clusters = SoulUserRules.characters(typed)
+                        userCall = if (clusters.size > SoulUserRules.MAX_CALL_CHARS) {
+                            clusters.take(SoulUserRules.MAX_CALL_CHARS).joinToString("")
+                        } else typed
+                    },
+                    label = { Text(stringResource(R.string.soul_user_call_me)) },
+                    placeholder = { Text(stringResource(R.string.soul_user_optional)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+
         SettingsSection(
             header = stringResource(R.string.soul_section_personality),
-            footer = stringResource(R.string.soul_personality_footer),
+            footer = stringResource(R.string.soul_personality_footer, SoulStore.BODY_TOKEN_LIMIT),
         ) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                 // [T-android-editor-keyboard-overlap] The page scrolls and
@@ -520,6 +653,16 @@ private fun SoulEditorScreen(
             onPick = { chosen -> icon = chosen; showEmojiSheet = false },
         )
     }
+
+    if (showUserEmojiSheet) {
+        SoulEmojiPickerSheet(
+            current = if (SoulIcon.isDataUri(userIcon)) "" else userIcon,
+            onDismiss = { showUserEmojiSheet = false },
+            onPick = { chosen -> userIcon = chosen; showUserEmojiSheet = false },
+            title = stringResource(R.string.soul_user_emoji_title),
+            placeholder = "",
+        )
+    }
 }
 
 /**
@@ -539,17 +682,16 @@ internal fun SoulIconGlyph(
 ) {
     val bitmap = remember(icon) { SoulIcon.decode(icon) }
     when {
-        // Rounded rectangle, NOT a circle: at 18dp in the chat header a circle
-        // eats the corners of a small avatar. Clipping here is also what makes
-        // an opaque image acceptable at all — the refusal that used to guard
-        // against "opaque rectangle reads as a broken tile" was a presentation
-        // concern, and this is the presentation fix.
+        // [FIX-261123-AVATAR-ANDROID] A circle, like the user's picture and
+        // like iOS: two shapes side by side in a chat read as a mistake.
+        // Clipping here is also what makes an opaque image acceptable at all;
+        // stored pictures are untouched, the shape is presentation only.
         bitmap != null -> Image(
             bitmap = bitmap.asImageBitmap(),
             contentDescription = null,
             modifier = Modifier
                 .size(sizeDp)
-                .clip(RoundedCornerShape(sizeDp * SoulIcon.CORNER_RADIUS_FRACTION)),
+                .clip(CircleShape),
         )
         icon.isNotEmpty() -> Text(text = icon, fontSize = emojiSp)
         // Unset: byte-for-byte the previous sparkle, so a user who never
@@ -578,6 +720,8 @@ private fun SoulIconMenu(
     onChooseEmoji: () -> Unit,
     onChooseImage: () -> Unit,
     onUseDefault: () -> Unit,
+    /** [PAR-261116-01] The user's picture says "Remove Picture"; the Soul icon "Use Default". */
+    clearLabel: String = stringResource(R.string.soul_icon_use_default),
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         DropdownMenuItem(
@@ -588,9 +732,8 @@ private fun SoulIconMenu(
             text = {
                 Column {
                     Text(stringResource(R.string.soul_icon_choose_image))
-                    // Stated up front so the square crop isn't a surprise after
-                    // picking. (There is no alpha requirement: opaque images are
-                    // accepted and the rounded clip is what makes them look right.)
+                    // Stated up front: any image, the user picks the square, it
+                    // is shown as a circle (no alpha requirement).
                     Text(
                         text = stringResource(R.string.soul_icon_image_hint),
                         fontSize = 12.sp,
@@ -603,7 +746,7 @@ private fun SoulIconMenu(
         // Only offered when there is something to clear.
         if (hasIcon) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.soul_icon_use_default)) },
+                text = { Text(clearLabel) },
                 onClick = onUseDefault,
             )
         }
@@ -620,6 +763,9 @@ private fun SoulEmojiPickerSheet(
     current: String,
     onDismiss: () -> Unit,
     onPick: (String) -> Unit,
+    title: String = stringResource(R.string.soul_icon_emoji_title),
+    /** What the preview shows with nothing chosen: the default sparkle, or nothing for the user's picture. */
+    placeholder: String = SoulMetadata.DISPLAY_EMOJI,
 ) {
     var draft by remember { mutableStateOf(current) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -630,7 +776,7 @@ private fun SoulEmojiPickerSheet(
                 .padding(bottom = 28.dp),
         ) {
             Text(
-                text = stringResource(R.string.soul_icon_emoji_title),
+                text = title,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
@@ -647,7 +793,7 @@ private fun SoulEmojiPickerSheet(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = draft.ifEmpty { SoulMetadata.DISPLAY_EMOJI },
+                    text = draft.ifEmpty { placeholder },
                     fontSize = 30.sp,
                 )
             }
@@ -702,9 +848,8 @@ private fun SoulEmojiPickerSheet(
     }
 }
 
-/// Render the within-budget counter — picks the CJK character unit vs "words" depending on
-/// the same CJK ratio rule that decides which cap applies. Standalone
-/// helper so it stays out of the Composable hot-path's expression budget.
+/// Render the within-budget counter, "N / 3000 tokens" (iOS soulBodyCountText).
+/// Standalone helper so it stays out of the Composable hot-path's expression budget.
 @Composable
 private fun soulBodyCountTextAndroid(body: String): String {
     val trimmed = body.trim()

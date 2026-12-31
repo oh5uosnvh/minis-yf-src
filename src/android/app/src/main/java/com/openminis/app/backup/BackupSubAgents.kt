@@ -29,6 +29,7 @@ data class BackupSubAgentRecord(
     val subAgentDescription: String,
     val instructions: String,
     val modelGroupId: String? = null,
+    val modelEntryId: String? = null,
     val sortOrder: Int,
     /** ISO-8601, whole seconds, UTC (`2026-09-28T12:00:00Z`). */
     val updatedAt: String,
@@ -55,6 +56,7 @@ internal object BackupSubAgentMapping {
         subAgentDescription = def.description,
         instructions = def.instructions,
         modelGroupId = def.modelGroupId,
+        modelEntryId = def.modelEntryId,
         sortOrder = def.sortOrder,
         // Whole seconds: Swift's `.iso8601` date strategy REJECTS fractional
         // seconds, and one undecodable date fails the whole record on iOS.
@@ -70,6 +72,43 @@ internal object BackupSubAgentMapping {
      * becomes 0 = older than anything local, so it can add a new agent but
      * never overwrite one the user has.
      */
+    /** [FIX-261116-B-Android] What `data/sub_agents.jsonl` held, nothing left uncounted. */
+    data class PackageRead(
+        /** Records to hand to the roster merge. */
+        val agents: List<SubAgentDefinition>,
+        /** Lines that are not a sub agent record this build can decode. */
+        val undecodable: Int,
+        val undecodableReasons: List<String>,
+        /** Names (or ids) of records that decode but must not be restored. */
+        val notRestorable: List<String>,
+    )
+
+    /**
+     * [FIX-261116-B-Android] The records of a package's sub agent file, one
+     * JSON object per line ([objects]; null = a line without a `d` object).
+     * A line that does not decode used to vanish in a `runCatching`: a package
+     * with five agents could restore three and say nothing.
+     */
+    fun readPackage(objects: List<kotlinx.serialization.json.JsonObject?>): PackageRead {
+        val agents = ArrayList<SubAgentDefinition>()
+        val reasons = ArrayList<String>()
+        val notRestorable = ArrayList<String>()
+        var undecodable = 0
+        for (obj in objects) {
+            if (obj == null) { undecodable++; reasons += "a line without a record"; continue }
+            val record = try {
+                BackupFormat.json.decodeFromJsonElement(BackupSubAgentRecord.serializer(), obj)
+            } catch (e: Exception) {
+                undecodable++
+                reasons += (e.message ?: e::class.simpleName ?: "decode error").lineSequence().first().take(160)
+                continue
+            }
+            val def = fromRecord(record)
+            if (def == null) notRestorable += record.name.ifBlank { record.id.ifBlank { "(no name)" } } else agents += def
+        }
+        return PackageRead(agents, undecodable, reasons, notRestorable)
+    }
+
     fun fromRecord(r: BackupSubAgentRecord): SubAgentDefinition? {
         if (r.id.isBlank() || r.id == SubAgentDefinition.BUILT_IN_ID || r.name.isBlank()) return null
         return SubAgentDefinition(
@@ -78,6 +117,7 @@ internal object BackupSubAgentMapping {
             description = r.subAgentDescription,
             instructions = r.instructions,
             modelGroupId = r.modelGroupId?.takeIf { it.isNotBlank() },
+            modelEntryId = r.modelEntryId?.takeIf { it.isNotBlank() },
             // Case-insensitive: "high" (iOS) and "HIGH" (older Android) both work.
             thinkingLevelOverride = r.thinkingLevelOverride?.let { ThinkingLevel.parseOrNull(it) },
             isBuiltIn = false,

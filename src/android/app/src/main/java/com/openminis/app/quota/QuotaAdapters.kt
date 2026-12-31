@@ -173,7 +173,7 @@ class QuotaOkHttpTransport(private val netTag: String? = null) : QuotaHttpTransp
             // marked raw is sent as is, not as a Bearer token.
             if (bearer.startsWith(RAW_AUTH_PREFIX)) {
                 builder.header("Authorization", bearer.removePrefix(RAW_AUTH_PREFIX))
-            } else {
+            } else if (headers.keys.none { it.equals("Authorization", ignoreCase = true) }) {
                 builder.header("Authorization", "Bearer $bearer")
             }
             builder.header("Accept", "application/json")
@@ -352,6 +352,7 @@ object QuotaAdapterRegistry {
         QuotaVendor.zhipu -> ZhipuQuotaAdapter
         QuotaVendor.stepFun -> StepFunQuotaAdapter
         QuotaVendor.ollama -> OllamaQuotaAdapter
+        QuotaVendor.ollamaCloud -> OllamaCloudQuotaAdapter
         QuotaVendor.mistral -> MistralQuotaAdapter
         QuotaVendor.synthetic -> SyntheticQuotaAdapter
         QuotaVendor.vercel -> VercelQuotaAdapter
@@ -386,7 +387,7 @@ class UnsupportedQuotaAdapter(
 // MARK: - Shared helpers for balance adapters
 
 /** The configured host when it is one of [hosts], else the first (default) host. */
-private fun QuotaInstanceDescriptor.vendorHost(hosts: List<String>): String =
+internal fun QuotaInstanceDescriptor.vendorHost(hosts: List<String>): String =
     customHost?.takeIf { it in hosts } ?: hosts[0]
 
 internal fun officialProvenance(adapterId: String, endpoint: String) =
@@ -764,8 +765,18 @@ object QuotaConsoleLink {
             // check Token Plan usage": Billing > Token Plan (international) and
             // Subscription billing > Plan usage (China).
             QuotaVendor.miniMax ->
-                if (host == "api.minimaxi.com") "https://platform.minimaxi.com/console/usage"
+                if (host == "api.minimaxi.com" || host == "api.minimax.cn") "https://platform.minimaxi.com/console/usage"
                 else "https://platform.minimax.io/user-center/payment/token-plan"
+            // [FEAT-261116-06] Each vendor's own console, picked by the instance's host.
+            QuotaVendor.zhipu ->
+                if (host == "api.z.ai") "https://z.ai/manage-apikey/apikey-list"
+                else "https://open.bigmodel.cn/usercenter/proj-mgmt/apikeys"
+            QuotaVendor.stepFun ->
+                if (host.endsWith(".ai")) "https://platform.stepfun.ai/interface-key"
+                else "https://platform.stepfun.com/interface-key"
+            QuotaVendor.modelScope -> "https://modelscope.cn/my/myaccesstoken"
+            QuotaVendor.ollamaCloud -> "https://ollama.com/settings/keys"
+            QuotaVendor.aiHubMix -> "https://console.aihubmix.com/token"
             // [ISS-031] The "console" link of opencode.ai/docs/go ("You can
             // track your current usage in the console").
             QuotaVendor.openCode -> "https://opencode.ai/auth"
@@ -824,10 +835,14 @@ object QuotaCapabilityRules {
  * Pools (keys shared by both sources, so they merge per window):
  * - `subscription`, windows `5h` and `7d`: the account's limit, bound
  *   account-wide (scope not stated upstream -> assumedSubjectWide);
- * - `model:opus` / `model:sonnet` (`7d`): a per-model-family weekly limit,
- *   bound to that family, named upstream (explicitUpstream);
- * - `product:oauth_apps` (`7d`): the limit for third-party OAuth apps, a
- *   product pool (never bound to a model).
+ * - `model:<family>` (`7d`): a per-model weekly limit, bound to that family,
+ *   named upstream (explicitUpstream). Fable's arrives as the `7d_oi` headers
+ *   and as a `weekly_scoped` row of the usage reply's `limits[]`;
+ * - `product:<name>` (`7d`): a limit on a product or surface (third-party
+ *   OAuth apps, Cowork), never bound to a model.
+ *
+ * Plans differ in which of these exist: a verified Ultra account has no 5h
+ * window, so a missing window means "no such limit", not an error.
  */
 object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
     override val adapterId = "claude.oauth-usage"
@@ -854,40 +869,96 @@ object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
         val durationSeconds: Long?,
         val target: QuotaPoolBinding.Target,
         val evidence: QuotaPoolBinding.Evidence,
+        /** Pool name as shown. */
+        val label: String,
+    )
+
+    private fun normalized(rawName: String) = rawName.lowercase().replace("-", "_")
+
+    /**
+     * The window an upstream name starts with and what qualifies it:
+     * `seven_day_opus` -> (`7d`, `opus`). null for a name that is no usage window.
+     */
+    private fun parsedWindow(n: String): Pair<String, String>? {
+        for ((name, id) in listOf("five_hour" to "5h", "5h" to "5h", "seven_day" to "7d", "7d" to "7d")) {
+            if (n == name) return id to ""
+            if (n.startsWith(name + "_")) return id to n.drop(name.length + 1)
+        }
+        return null
+    }
+
+    /**
+     * False for the neighbours sharing the same prefix or naming scheme, which
+     * are not subscription windows: `overage` and `overage-period-*` (usage
+     * credits), `slow-budget`, `grace-5h`, `grace-7d`, `extra_usage`.
+     */
+    fun isUsageWindow(rawName: String) = parsedWindow(normalized(rawName)) != null
+
+    private fun durationOf(windowId: String): Long? = when (windowId) {
+        "5h" -> 5 * 3600L
+        "7d" -> 7 * 86400L
+        else -> null
+    }
+
+    private fun modelSpec(family: String, windowId: String) = WindowSpec(
+        "model:$family", windowId, durationOf(windowId),
+        QuotaPoolBinding.Target.ModelFamily("claude-$family*"), QuotaPoolBinding.Evidence.explicitUpstream,
+        family.replaceFirstChar { it.uppercase() },
+    )
+
+    private fun productSpec(name: String, label: String, windowId: String) = WindowSpec(
+        "product:$name", windowId, durationOf(windowId),
+        QuotaPoolBinding.Target.Product(name), QuotaPoolBinding.Evidence.explicitUpstream, label,
     )
 
     /**
      * Maps an upstream window name - API key (`five_hour`, `seven_day_opus`)
-     * or header segment (`5h`, `7d`, `7d_opus`) - to its pool / window.
+     * or header segment (`5h`, `7d`, `7d_opus`, `7d_oi`) - to its pool / window.
+     * A qualifier always leaves the account pool: `7d_oi` read as plain `7d`
+     * would overwrite the all-models weekly figure with Fable's.
      */
     fun spec(rawName: String): WindowSpec {
-        val n = rawName.lowercase().replace("-", "_")
-        val family = listOf("opus", "sonnet", "haiku").firstOrNull { n.endsWith("_$it") }
-        val base = when {
-            n.startsWith("five_hour") || n.startsWith("5h") -> "5h"
-            n.startsWith("seven_day") || n.startsWith("7d") -> "7d"
-            else -> n
-        }
-        val duration = when (base) {
-            "5h" -> 5 * 3600L
-            "7d" -> 7 * 86400L
-            else -> null
-        }
-        if (family != null) {
-            return WindowSpec(
-                "model:$family", base, duration,
-                QuotaPoolBinding.Target.ModelFamily("claude-$family*"), QuotaPoolBinding.Evidence.explicitUpstream,
-            )
-        }
-        if (n.contains("oauth_apps")) {
-            return WindowSpec(
-                "product:oauth_apps", base, duration,
-                QuotaPoolBinding.Target.Product("oauth_apps"), QuotaPoolBinding.Evidence.explicitUpstream,
-            )
-        }
+        val n = normalized(rawName)
+        val (id, qualifier) = parsedWindow(n) ?: (n to "")
+        // "Overage included" is the Fable bucket: the official CLI names this
+        // window "Fable limit", and its usage row carries the model by name.
+        if (qualifier == "oi" || qualifier == "overage_included") return modelSpec("fable", id)
+        listOf("opus", "sonnet", "haiku").firstOrNull { qualifier == it || qualifier.endsWith("_$it") }
+            ?.let { return modelSpec(it, id) }
+        if (qualifier.isNotEmpty()) return productSpec(qualifier, qualifier, id)
         return WindowSpec(
-            "subscription", base, duration, QuotaPoolBinding.Target.Subject, QuotaPoolBinding.Evidence.assumedSubjectWide,
+            "subscription", id, durationOf(id), QuotaPoolBinding.Target.Subject,
+            QuotaPoolBinding.Evidence.assumedSubjectWide, "Claude subscription",
         )
+    }
+
+    private val NAME_SEPARATOR = Regex("[^\\p{L}\\p{N}]+")
+
+    /**
+     * One row of the usage reply's `limits[]`. Which rows exist is the
+     * server's call and a new meter needs no client release, so a row of an
+     * unknown kind is still shown, as a product pool: it never binds to a model
+     * or moves the account's status. null only for a row without a usable name.
+     */
+    fun specForLimitRow(row: JsonObject): WindowSpec? {
+        val kind = row.str("kind")?.lowercase()?.takeIf { it.isNotEmpty() } ?: return null
+        if (kind == "session") return spec("five_hour")
+        if (kind == "weekly_all") return spec("seven_day")
+        val group = row.str("group")?.lowercase().orEmpty()
+        val windowId = when (group) {
+            "session" -> "5h"
+            "weekly", "" -> "7d"
+            else -> group
+        }
+        val scope = row.obj("scope")
+        fun displayName(key: String) = scope?.obj(key)?.str("display_name")?.takeIf { it.isNotEmpty() }
+        // `Fable 5.1` -> `fable`.
+        val family = displayName("model")?.lowercase()?.split(NAME_SEPARATOR)
+            ?.firstOrNull { it.isNotEmpty() && it != "claude" }
+        if (family != null) return modelSpec(family, windowId)
+        val label = displayName("surface") ?: kind
+        val name = label.lowercase().split(NAME_SEPARATOR).filter { it.isNotEmpty() }.joinToString("_")
+        return if (name.isEmpty()) null else productSpec(name, label, windowId)
     }
 
     /**
@@ -900,38 +971,61 @@ object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
 
     /**
      * `{"five_hour":{"utilization":6.0,"resets_at":"2025-11-04T04:59:59.94+00:00"},
-     *   "seven_day":{...}, "seven_day_opus":{...}|null, "seven_day_oauth_apps":null, "extra_usage":{...}}`
+     *   "seven_day":{...}, "seven_day_opus":{...}|null, "seven_day_oauth_apps":null, "extra_usage":{...},
+     *   "limits":[{"kind":"weekly_scoped","group":"weekly","percent":40,"resets_at":"...",
+     *              "scope":{"model":{"display_name":"Fable"}},"severity":"normal","is_active":false}]}`
+     *
+     * Bodies without `limits` still parse. When both forms name a window the
+     * named field wins: it is the same figure with more precision (`percent`
+     * is whole). Two rows for one model family keep the fuller one.
      */
     fun parseUsage(data: ByteArray, subjectId: QuotaSubjectID, adapterId: String = "claude.oauth-usage", now: Long): UpstreamQuotaSnapshot {
         val obj = QuotaHttp.jsonObject(data, ENDPOINT)
         val prov = QuotaProvenance(QuotaSource.providerDashboardAPI, QuotaConfidence.observedClient, adapterId, ENDPOINT)
+        fun window(spec: WindowSpec, percent: BigDecimal, resetsAt: String?) = QuotaWindow(
+            id = spec.windowId, durationSeconds = spec.durationSeconds, isRolling = true,
+            reportedUsedFraction = fraction(percent, isPercent = true), resetsAt = resetsAt?.let(::parseIsoDate),
+            observedAt = now, provenance = prov,
+        )
         val windows = mutableListOf<Pair<WindowSpec, QuotaWindow>>()
         for ((key, value) in obj) {
-            if (!key.startsWith("five_hour") && !key.startsWith("seven_day")) continue
+            if (!isUsageWindow(key)) continue
             val w = value as? JsonObject ?: continue
             val u = w.dec("utilization") ?: continue
             val spec = spec(key)
-            val resets = w.str("resets_at")?.let(::parseIsoDate)
-            windows += spec to QuotaWindow(
-                id = spec.windowId, durationSeconds = spec.durationSeconds, isRolling = true,
-                reportedUsedFraction = fraction(u, isPercent = true), resetsAt = resets, observedAt = now, provenance = prov,
-            )
+            windows += spec to window(spec, u, w.str("resets_at"))
         }
+        val named = windows.map { "${it.first.poolFamily}|${it.first.windowId}" }.toSet()
+        val fromRows = LinkedHashMap<String, Pair<WindowSpec, QuotaWindow>>()
+        for (row in (obj["limits"] as? JsonArray).orEmpty().filterIsInstance<JsonObject>()) {
+            val spec = specForLimitRow(row) ?: continue
+            val percent = row.dec("percent") ?: continue
+            val key = "${spec.poolFamily}|${spec.windowId}"
+            if (key in named) continue
+            val w = window(spec, percent, row.str("resets_at"))
+            val held = fromRows[key]?.second?.reportedUsedFraction
+            val new = w.reportedUsedFraction
+            if (held != null && new != null && held >= new) continue
+            fromRows[key] = spec to w
+        }
+        windows += fromRows.values
         if (windows.isEmpty()) {
             throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "no usage windows in $ENDPOINT")
         }
-        return snapshot(windows, subjectId, prov, verdict = null, now = now)
+        return snapshot(windows, subjectId, prov, verdict = null, verdictFamily = "subscription", now = now)
     }
 
     /** null when the response carries no unified window. Keys match case-insensitively. */
     fun parseHeaders(headers: Map<String, String>, subjectId: QuotaSubjectID, adapterId: String = "claude.oauth-usage", now: Long): UpstreamQuotaSnapshot? {
         val byWindow = LinkedHashMap<String, MutableMap<String, String>>()
         var overallStatus: String? = null
+        var claim: String? = null
         for ((rawKey, value) in headers) {
             val key = rawKey.lowercase()
             if (!key.startsWith(HEADER_PREFIX)) continue
             val rest = key.removePrefix(HEADER_PREFIX)
             if (rest == "status") { overallStatus = value.lowercase(); continue }
+            if (rest == "representative-claim") { claim = value; continue }
             for (field in listOf("utilization", "reset", "status")) {
                 if (rest.endsWith("-$field")) {
                     val window = rest.dropLast(field.length + 1)
@@ -942,6 +1036,7 @@ object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
         val prov = QuotaProvenance(QuotaSource.officialHeaders, QuotaConfidence.observedClient, adapterId, "response headers")
         val windows = mutableListOf<Pair<WindowSpec, QuotaWindow>>()
         for ((name, fields) in byWindow) {
+            if (!isUsageWindow(name)) continue
             val u = QuotaDecimalParser.parseString(fields["utilization"]) ?: continue
             val spec = spec(name)
             val resets = fields["reset"]?.trim()?.toDoubleOrNull()?.let { (it * 1000).toLong() }
@@ -957,7 +1052,10 @@ object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
             "rejected" -> QuotaPool.Verdict.rejected
             else -> null
         }
-        return snapshot(windows, subjectId, prov, verdict, now)
+        // The overall status answers for the limit the claim names: Fable's
+        // limit running out leaves every other model usable.
+        val verdictFamily = claim?.takeIf(::isUsageWindow)?.let { spec(it).poolFamily } ?: "subscription"
+        return snapshot(windows, subjectId, prov, verdict, verdictFamily, now)
     }
 
     private fun snapshot(
@@ -965,6 +1063,7 @@ object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
         subjectId: QuotaSubjectID,
         provenance: QuotaProvenance,
         verdict: QuotaPool.Verdict?,
+        verdictFamily: String,
         now: Long,
     ): UpstreamQuotaSnapshot {
         val pools = LinkedHashMap<QuotaPoolKey, QuotaPool>()
@@ -975,10 +1074,9 @@ object ClaudeSubscriptionQuotaAdapter : ProviderQuotaAdapter {
             if (existing == null) {
                 pools[key] = QuotaPool(
                     id = key, subjectId = subjectId, kind = QuotaPool.Kind.usageWindow, unit = QuotaUnit.PercentOnly,
-                    vendorLabel = if (spec.poolFamily == "subscription") "Claude subscription" else spec.poolFamily,
+                    vendorLabel = spec.label,
                     windows = listOf(window),
-                    // The overall status describes the account limit, not a family pool.
-                    verdict = if (spec.poolFamily == "subscription") verdict else null,
+                    verdict = if (spec.poolFamily == verdictFamily) verdict else null,
                     provenance = provenance, observedAt = now,
                 )
                 bindings += QuotaPoolBinding(key, spec.target, spec.evidence)

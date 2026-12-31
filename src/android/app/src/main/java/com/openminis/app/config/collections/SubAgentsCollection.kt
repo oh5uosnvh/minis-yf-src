@@ -335,7 +335,7 @@ class SubAgentsCollection(
             writer = { v ->
                 val raw = ((v as? ConfigValue.Str)?.value ?: throw ConfigError.TypeMismatch("string")).trim()
                 val gid = if (raw.isEmpty()) null else resolveGroupId(raw)
-                mutate(id) { it.copy(modelGroupId = gid) }
+                mutate(id) { it.copy(modelGroupId = gid, modelEntryId = null) }
             },
         )
 

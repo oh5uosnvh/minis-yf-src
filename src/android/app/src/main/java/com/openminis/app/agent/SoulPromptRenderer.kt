@@ -54,7 +54,7 @@ object SoulPromptRenderer {
         val style = (file?.metadata?.style ?: "").trim()
 
         val identity = IDENTITY_TEMPLATE.replace("{name}", name)
-        val identityTrimmed = identity.trimEnd()
+        val identityTrimmed = identity.trimEnd() + SystemPromptBuilder.userAddressLine(file?.metadata?.user)
 
         // [T-soul-hint] Fixed hint telling the model how SOUL fields can be
         // changed. Always appended (with or without a personality body) so
@@ -107,7 +107,7 @@ object SoulPromptRenderer {
             "\n\n"
     }
 
-    private fun scrubInjections(s: String): String =
+    internal fun scrubInjections(s: String): String =
         s.split("\n")
             .filter { line -> INJECTION_PATTERNS.none { it.containsMatchIn(line) } }
             .joinToString("\n")

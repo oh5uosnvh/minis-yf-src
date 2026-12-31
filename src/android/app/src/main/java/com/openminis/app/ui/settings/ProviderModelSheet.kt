@@ -92,7 +92,7 @@ internal fun ProviderModelSheet(
                     }
                 },
                 onDone = {
-                    selectedModels(models, checked)?.let { repository.replaceEntries(instance.id, it) }
+                    selectedModels(models, checked)?.let { repository.replaceEntries(instance.id, it, userSelectedOnly = true) }
                     onDismiss()
                 },
             )

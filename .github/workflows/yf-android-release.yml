@@ -3,7 +3,7 @@ name: yf-android-release
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, "yf/1.16-*"]
 
 permissions:
   contents: write
@@ -22,11 +22,12 @@ jobs:
             /usr/share/swift 2>/dev/null || true
           df -h /
 
-      - name: Checkout private source
+      - name: Checkout exact source
         uses: actions/checkout@v4
         with:
           repository: oh5uosnvh/minis-yf-src
-          token: ${{ secrets.PAT }}
+          ref: ${{ github.sha }}
+          token: ${{ secrets.PAT || github.token }}
           path: source
           persist-credentials: false
           fetch-depth: 1
@@ -93,7 +94,8 @@ jobs:
           cp deps/build/rclone/rclone.aar src/android/app/libs/rclone.aar
           ls -l src/android/app/libs src/android/app/src/main/assets | head -30
 
-      - name: Signing keystore (create once, persist in the private repo)
+      - name: Retrieve existing signing keystore
+        if: github.ref == 'refs/heads/main'
         id: keystore
         env:
           PAT: ${{ secrets.PAT }}
@@ -110,16 +112,8 @@ jobs:
             echo "keystore: reusing the one already in the private repo"
             jq -r .content "$RUNNER_TEMP/ks.json" | tr -d '\n' | base64 -d > "$KS"
           else
-            echo "keystore: none in the private repo (HTTP $code) — generating"
-            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -alias minisyf \
-              -keyalg RSA -keysize 4096 -validity 10000 \
-              -dname "CN=Minis YF, O=Minis YF, C=CN" \
-              -storepass "$KS_PASS" -keypass "$KS_PASS"
-            jq -n --arg c "$(base64 -w0 "$KS")" --arg m "ci: add the Minis YF signing keystore (password lives only in the repository secret)" \
-              '{message:$m, content:$c}' > "$RUNNER_TEMP/put.json"
-            curl -sS -X PUT -H "Authorization: token $PAT" \
-              -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" \
-              --data @"$RUNNER_TEMP/put.json" "$API" > /dev/null
+            echo "::error::Existing signing key unavailable (HTTP $code); refusing to rotate signing identity"
+            exit 1
           fi
           keytool -list -keystore "$KS" -storepass "$KS_PASS" | grep -i minisyf
           echo "path=$KS" >> "$GITHUB_OUTPUT"
@@ -135,7 +129,7 @@ jobs:
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 
-      - name: Build signed release APK
+      - name: Build release APK (debug signing on validation branches)
         working-directory: source/src/android
         env:
           YF_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
@@ -151,13 +145,15 @@ jobs:
           ls -l app/build/outputs/apk/github/release/
 
       - name: Upload APK artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: MinisYF-1.15-yf.10-release
+          name: MinisYF-1.16-yf.1-candidate
           path: source/src/android/app/build/outputs/apk/github/release/app-github-release.apk
           if-no-files-found: error
 
       - name: Publish release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.PAT }}
         run: |
@@ -170,10 +166,10 @@ jobs:
           NEXT=$((MAX + 1))
           TAG="yf-run-${NEXT}"
           echo "publishing $TAG for $COMMIT"
-          cp "$APK" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk"
-          NOTES=$(printf 'Minis YF 1.15-yf.10\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
+          cp "$APK" "$RUNNER_TEMP/MinisYF-1.16-yf-release.apk"
+          NOTES=$(printf 'Minis YF 1.16-yf.1\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
             "$COMMIT" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}")
-          gh release create "$TAG" "$RUNNER_TEMP/MinisYF-1.15-yf-release.apk" \
+          gh release create "$TAG" "$RUNNER_TEMP/MinisYF-1.16-yf-release.apk" \
             --repo "${GITHUB_REPOSITORY}" \
             --title "$TAG" \
             --target "$COMMIT" \

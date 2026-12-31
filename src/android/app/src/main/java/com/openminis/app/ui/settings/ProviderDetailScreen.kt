@@ -1,5 +1,6 @@
 package com.openminis.app.ui.settings
 
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -65,7 +66,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.openminis.app.ui.components.SecretKeyboardOptions
 import com.openminis.app.data.model.ProviderType
 import com.openminis.app.data.repository.ProviderRepository
 import com.openminis.app.logging.AppLogger
@@ -80,6 +83,8 @@ import com.openminis.app.ui.components.MinisSmallOutlinedButton
 import com.openminis.app.ui.components.MinisSmallTextButton
 import com.openminis.app.ui.components.MinisTextButton
 import com.openminis.app.ui.components.SectionTextField
+import com.openminis.app.ui.components.MenuSymbols
+import com.openminis.app.ui.components.MenuItemIcon
 
 private const val TAG = "ProviderDetail"
 
@@ -183,6 +188,13 @@ fun ProviderDetailScreen(
         title = instance.label,
         onBack = onBack,
         actions = {
+            IconButton(onClick = { showDeleteDialog = true }) {
+                Icon(
+                    Icons.Default.DeleteOutline,
+                    contentDescription = stringResource(R.string.provider_detail_delete_provider),
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
             IconButton(onClick = {
                 AppLogger.info(TAG, "Export instance ${instance.id} (${instance.label})")
                 exportProviderInstance(exportContext, providerRepository, instance)
@@ -584,7 +596,12 @@ fun ProviderDetailScreen(
         // (mirrors iOS ProviderInstanceDetailView's Voice Service link with a
         // "Hidden" badge).
         if (providerRepository.hasVoiceModels(instance.id)) {
-            SettingsSection(header = null) {
+            // [PAR-261111-03] Custom voices are added on that page.
+            val offersCustomVoice = com.openminis.app.provider.voice.VoiceProviderFactory.customVoiceVendor(instance) != null
+            SettingsSection(
+                header = null,
+                footer = if (offersCustomVoice) stringResource(R.string.custom_voice_detail_footer) else null,
+            ) {
                 SettingsRow(
                     title = stringResource(R.string.voice_services_section),
                     onClick = { onVoiceServiceClick(instance.id) },
@@ -608,13 +625,27 @@ fun ProviderDetailScreen(
         ThinkingRulesSection(instance = instance, providerRepository = providerRepository)
 
         // ─── Models ─────────────────────────────────────────────────
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            MinisOutlinedButton(
+                onClick = { showModelChoices = true },
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(stringResource(R.string.provider_detail_fetch_models))
+            }
+            MinisOutlinedButton(onClick = onAddCustomModel, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.provider_detail_add_custom_model))
+            }
+        }
+
         SettingsSection(
             header = stringResource(R.string.provider_detail_models_count_header, entries.size),
         ) {
-            // [YF-model-refresh-removed] The "模型列表" row is gone: tapping the
-            // Models section no longer triggers a fetch/refresh. Fetching is
-            // done only from the 获取模型 button below the list.
 
+            // Say what happened to models the provider dropped. Own text block,
+            // not the row subtitle, which stops at 3 lines.
             // One row for both lists, so a hidden row behaves exactly like a
             // visible one apart from its dimming and menu label.
             val modelRow: @Composable (com.openminis.app.data.model.ModelEntry, Boolean) -> Unit = { entry, showRowDivider ->
@@ -714,11 +745,8 @@ fun ProviderDetailScreen(
                                 )
                             },
                             leadingIcon = {
-                                Icon(
-                                    if (entry.isHidden) Icons.Filled.Visibility
-                                    else Icons.Filled.VisibilityOff,
-                                    contentDescription = null,
-                                )
+                                MenuItemIcon(if (entry.isHidden) MenuSymbols.Visibility
+                                    else MenuSymbols.VisibilityOff)
                             },
                             onClick = {
                                 menuEntryId = null
@@ -742,11 +770,7 @@ fun ProviderDetailScreen(
                                 )
                             },
                             leadingIcon = {
-                                Icon(
-                                    Icons.Filled.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.error,
-                                )
+                                MenuItemIcon(MenuSymbols.Delete, tint = MaterialTheme.colorScheme.error)
                             },
                             onClick = {
                                 menuEntryId = null
@@ -784,39 +808,6 @@ fun ProviderDetailScreen(
                     }
                 }
             }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            MinisOutlinedButton(
-                onClick = { showModelChoices = true },
-                modifier = Modifier.weight(1f),
-            ) {
-                Text(stringResource(R.string.provider_detail_fetch_models))
-            }
-            MinisOutlinedButton(onClick = onAddCustomModel, modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.provider_detail_add_custom_model))
-            }
-        }
-
-        // [T-android-delete-provider-button-height] The "Delete provider" button
-        // uses the same default 48dp MinisButtonHeight as "Add custom model"
-        // above it for visual consistency (no explicit .height override). The
-        // destructive intent is conveyed by the error container color, not by a
-        // taller button.
-        MinisButton(
-            onClick = { showDeleteDialog = true },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(top = 20.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.error,
-            ),
-        ) {
-            Text(stringResource(R.string.provider_detail_delete_provider))
         }
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -1153,6 +1144,7 @@ private fun ApiKeyCredentialBlock(
             value = editValue,
             onValueChange = onEditValueChange,
             singleLine = true,
+            keyboardOptions = SecretKeyboardOptions,
             visualTransformation = if (keyVisible) {
                 VisualTransformation.None
             } else {

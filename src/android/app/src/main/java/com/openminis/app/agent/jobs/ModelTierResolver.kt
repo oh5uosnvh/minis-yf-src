@@ -219,10 +219,28 @@ object ModelTierResolver {
         parentBindingJson: String?,
         parentModelId: String?,
         parentActiveEntryId: String?,
+        pinnedEntryId: String? = null,
     ): HelperModelResolution? {
         fun inherited() = resolve(
             HelperModelTier.PRIMARY, repo, parentBindingJson, parentModelId, parentActiveEntryId,
         )
+
+        if (pinnedEntryId != null) {
+            val entry = repo.config.value.modelEntries.find { it.id == pinnedEntryId }
+                ?.takeIf { repo.isEntryProviderEnabled(it.id) }
+                ?: return inherited()?.copy(modelGroupUnavailable = true)
+            val provider = repo.instance(entry.providerInstanceId)
+            val binding = JSONObject().put("type", "entry").put("entryId", entry.id).toString()
+            return HelperModelResolution(
+                binding, entry.model.id, entry.model.displayName, HelperModelTier.PRIMARY,
+                origin = HelperModelOrigin.PINNED,
+                resolvedEntryId = entry.id,
+                resolvedProviderLabel = provider?.label,
+                resolvedProviderType = provider?.providerType?.name?.lowercase(),
+                resolvedModelId = entry.model.id,
+                resolvedModelName = entry.model.displayName,
+            )
+        }
 
         // 1. A pin outranks the model's choice.
         if (pinnedGroupId != null) {

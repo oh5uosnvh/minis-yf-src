@@ -43,16 +43,16 @@ enum class QuotaVendor {
     xiaomiMiMo,
 
     /**
-     * [ISS-031] MiniMax (api.minimax.io / api.minimaxi.com). Its Token Plan FAQ
-     * documents `GET /v1/token_plan/remains`, but not the response fields, so
-     * no adapter: console link only.
+     * [ISS-031] MiniMax (api.minimax.io / api.minimaxi.com / api.minimax.cn).
+     * [FEAT-261116-06] A Coding Plan key's windows come from
+     * `GET /v1/token_plan/remains` (MiniMaxPlanQuotaAdapter).
      */
     miniMax,
 
     /** [ISS-031] OpenCode Zen / Go. Go has a usage query; Zen has none (console link only). */
     openCode,
     // [YF-magpie-quota] Vendors magpie's quota layer reads (MagpieQuotaAdapters.kt).
-    zhipu, stepFun, ollama, mistral, synthetic, vercel, modelScope, aiHubMix, commandCode,
+    zhipu, stepFun, ollama, ollamaCloud, mistral, synthetic, vercel, modelScope, aiHubMix, commandCode,
     customRelay, unknown,
 }
 
