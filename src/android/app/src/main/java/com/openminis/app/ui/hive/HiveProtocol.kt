@@ -1,10 +1,31 @@
 package com.openminis.app.ui.hive
 
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import java.util.UUID
 
-@Serializable
-internal enum class HiveMode { COLLABORATE, INDEPENDENT, COMMANDER }
+@Serializable(with = HiveModeSerializer::class)
+internal enum class HiveMode { COLLABORATE, INDEPENDENT }
+
+/** Maps the removed mode at the wire boundary for both session settings and room history. */
+internal object HiveModeSerializer : KSerializer<HiveMode> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("com.openminis.app.ui.hive.HiveMode", PrimitiveKind.STRING)
+
+    override fun deserialize(decoder: Decoder): HiveMode = when (val value = decoder.decodeString()) {
+        "COLLABORATE", "COMMANDER" -> HiveMode.COLLABORATE
+        "INDEPENDENT" -> HiveMode.INDEPENDENT
+        else -> throw SerializationException("Unknown hive mode: $value")
+    }
+
+    override fun serialize(encoder: Encoder, value: HiveMode) = encoder.encodeString(value.name)
+}
 
 @Serializable
 internal data class HiveAttachment(val name: String, val mime: String, val bytes: Int, val id: String = UUID.randomUUID().toString())

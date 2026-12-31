@@ -9,7 +9,7 @@ import org.junit.Test
 
 class HiveChatRunnerTest {
     @Test fun enablingRequiresMembersAndDisablingPreservesTheRoster() {
-        val config = HiveSessionConfig(true, HiveMode.COMMANDER, listOf(HiveMember("one", "One", "persona")))
+        val config = HiveSessionConfig(true, HiveMode.COLLABORATE, listOf(HiveMember("one", "One", "persona")))
         assertTrue(config.active)
         assertFalse(HiveSessionConfig(enabled = true).active)
         val disabled = config.copy(enabled = false)

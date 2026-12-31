@@ -143,31 +143,6 @@ internal class HiveRuntime(private val context: Context, private val repo: Provi
         val visiblePost = post.copy(recipients = selected?.let(::listOf).orEmpty())
         val history = room.posts.dropLast(1)
         val lead = members.firstOrNull() ?: return
-        if (room.mode == HiveMode.COMMANDER) {
-            val workers = members.drop(1)
-            if (workers.isEmpty()) {
-                result(reply(room, lead, visiblePost, HiveProtocol.transcript(history, lead, false),
-                    "You are the commander. There are no worker models in this hive yet. Ask the user to add worker seats before delegating."))
-                return
-            }
-            val plan = reply(room, lead, visiblePost, HiveProtocol.transcript(history, lead, false),
-                "You are the commander. Delegate concrete tasks to these worker models: ${workers.joinToString { it.label }}. Give each worker distinct tasks and acceptance criteria. Do not claim completion.")
-            result(plan)
-            val assignments = plan.body.takeUnless { plan.failed }.orEmpty()
-            val replies = coroutineScope {
-                workers.mapIndexed { index, member -> async {
-                    reply(room, member, visiblePost, HiveProtocol.transcript(history, member, false),
-                        "You are a worker reporting to the commander. Do only your assigned portion. Assignment plan:\n${assignments.take(2_000)}\nWorker slot: ${index + 1}/${workers.size}")
-                        .also { result(it) }
-                } }.awaitAll()
-            }
-            val material = replies.filterNot { it.failed }.joinToString("\n\n") { p ->
-                "${workers.firstOrNull { it.entryId == p.author }?.label.orEmpty()}: ${p.body.take(2_000)}"
-            }
-            if (material.isNotBlank()) result(reply(room, lead, visiblePost, "",
-                "You are the commander. Review worker outputs, identify gaps, and report the consolidated result.\n$material"))
-            return
-        }
         var plan: HivePost? = null
         if (!independent && members.size > 1) {
             plan = reply(room, lead, visiblePost, HiveProtocol.transcript(history, lead, false),

@@ -58,19 +58,9 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
             publish(member, phase, reply)
             progress(member, HiveMemberPhase.COMPLETED)
         }
-        if (config.mode == HiveMode.COMMANDER) {
-            when (result.failure) {
-                HiveModeRunner.Failure.NO_WORKERS -> error(context.getString(com.openminis.app.R.string.yf_hive_commander_no_workers))
-                HiveModeRunner.Failure.PLAN_FAILED -> error(context.getString(com.openminis.app.R.string.yf_hive_commander_plan_failed))
-                HiveModeRunner.Failure.FINAL_FAILED -> error(context.getString(com.openminis.app.R.string.yf_hive_commander_final_failed))
-                null -> Unit
-            }
-            check(result.reviewed) { context.getString(com.openminis.app.R.string.yf_hive_commander_final_failed) }
-        } else {
-            check(result.answered > 0) { context.getString(com.openminis.app.R.string.yf_hive_run_error) }
-            check(config.members.size == 1 || result.reviewed) {
-                context.getString(com.openminis.app.R.string.yf_hive_review_failed)
-            }
+        check(result.answered > 0) { context.getString(com.openminis.app.R.string.yf_hive_run_error) }
+        check(config.members.size == 1 || result.reviewed) {
+            context.getString(com.openminis.app.R.string.yf_hive_review_failed)
         }
     }
 

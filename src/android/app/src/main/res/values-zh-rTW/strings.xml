@@ -2871,7 +2871,6 @@
     <string name="yf_hive_mode">工作模式</string>
     <string name="yf_hive_collab">分工協作</string>
     <string name="yf_hive_independent">各自回答</string>
-    <string name="yf_hive_commander">指揮官</string>
     <string name="yf_hive_edit_persona">編輯成員人格</string>
     <string name="yf_hive_default_persona">使用目前人格</string>
     <string name="yf_hive_default_persona_note">沿用應用程式全域啟用的人格。</string>
@@ -2907,15 +2906,6 @@
     <string name="yf_hive_member_actions">成員選項</string>
     <string name="yf_hive_action_model">模型</string>
     <string name="yf_hive_action_persona">人格</string>
-    <string name="yf_hive_lead_model">主模型</string>
-    <string name="yf_hive_choose_lead">選擇主模型</string>
-    <string name="yf_hive_worker_models">工作模型</string>
-    <string name="yf_hive_worker_model">工作模型</string>
-    <string name="yf_hive_worker_required">指揮官模式至少需要一個工作模型。</string>
-    <string name="yf_hive_add_worker">新增工作模型</string>
-    <string name="yf_hive_commander_no_workers">指揮官模式需要可用的主模型和至少一個可用的工作模型。請檢查蜂巢設定。</string>
-    <string name="yf_hive_commander_plan_failed">主模型未給出可執行的分工，任務未完成。</string>
-    <string name="yf_hive_commander_final_failed">主模型未能驗收並交付結果，任務未標記為完成。</string>
     <string name="yf_hive_latest_reply">最近回覆</string>
     <string name="yf_hive_no_reply">尚無回覆</string>
     <string name="yf_hive_phase_waiting">等待中</string>

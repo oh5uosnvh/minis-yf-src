@@ -30,13 +30,13 @@ class HiveProtocolTest {
         assertEquals(snapshot, Json.decodeFromString<HiveRoom>(Json.encodeToString(snapshot)))
     }
 
-    @Test fun commanderModeSurvivesRoomSerializationWithPerMemberPersona() {
-        val snapshot = HiveRoom(
-            "Commander room", "Delegate and review", HiveMode.COMMANDER,
-            listOf(first.copy(personaId = "reviewer"), second),
-        )
-        assertEquals(snapshot, Json.decodeFromString<HiveRoom>(Json.encodeToString(snapshot)))
-        assertEquals("reviewer", snapshot.members.first().personaId)
+    @Test fun legacyCommanderRoomLoadsAsCollaborateWithoutLosingHistoryOrMembers() {
+        val legacy = """{"title":"Commander room","objective":"Delegate and review","mode":"COMMANDER","members":[{"entryId":"entry-1","label":"One","personaId":"reviewer","seatId":"seat-a"},{"entryId":"entry-2","label":"Two","seatId":"seat-b"}],"posts":[{"author":"entry-1","body":"prior answer"}],"id":"room-id","interrupted":true}"""
+        val restored = Json.decodeFromString<HiveRoom>(legacy)
+        assertEquals(HiveMode.COLLABORATE, restored.mode); assertEquals(listOf("seat-a", "seat-b"), restored.members.map { it.seatId })
+        assertEquals("reviewer", restored.members.first().personaId); assertEquals("prior answer", restored.posts.single().body)
+        assertEquals("room-id", restored.id); assertTrue(restored.interrupted)
+        val persisted=Json.encodeToString(restored); assertFalse(persisted.contains("COMMANDER")); assertEquals(restored,Json.decodeFromString<HiveRoom>(persisted))
     }
 
     @Test fun filenameAndImageSignatureValidation() {

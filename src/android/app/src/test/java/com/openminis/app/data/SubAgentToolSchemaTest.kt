@@ -57,6 +57,15 @@ class SubAgentToolSchemaTest {
         assertFalse(all.contains(SubAgentDefinition.TOOL_NAME))
     }
 
+    @Test
+    fun `the enabled tool mildly favors independent read only document work`() {
+        val hint = subAgentTool()!!.description
+        assertTrue(hint.contains("slightly prefer early delegation"))
+        assertTrue(hint.contains("read-only step on materials the user already supplied"))
+        assertTrue(hint.contains("never expands permissions or scope"))
+        assertTrue(hint.contains("nothing trivial"))
+    }
+
     // ── Parameters ──────────────────────────────────────────────────────────
 
     @Test

@@ -3160,7 +3160,6 @@
     <string name="yf_hive_mode">Working mode</string>
     <string name="yf_hive_collab">Divide and combine</string>
     <string name="yf_hive_independent">Independent answers</string>
-    <string name="yf_hive_commander">Commander</string>
     <string name="yf_hive_edit_persona">Edit member persona</string>
     <string name="yf_hive_replace_model">Replace model</string>
     <string name="yf_hive_default_persona">Use my current persona</string>
@@ -3196,15 +3195,6 @@
     <string name="yf_hive_member_actions">Member options</string>
     <string name="yf_hive_action_model">Model</string>
     <string name="yf_hive_action_persona">Persona</string>
-    <string name="yf_hive_lead_model">Lead model</string>
-    <string name="yf_hive_choose_lead">Select lead model</string>
-    <string name="yf_hive_worker_models">Worker models</string>
-    <string name="yf_hive_worker_model">Worker model</string>
-    <string name="yf_hive_worker_required">Add at least one worker model to use Commander mode.</string>
-    <string name="yf_hive_add_worker">Add worker model</string>
-    <string name="yf_hive_commander_no_workers">Commander mode requires an available lead model and at least one available worker model. Check the Hive settings.</string>
-    <string name="yf_hive_commander_plan_failed">The lead model did not produce a usable plan. The task was not completed.</string>
-    <string name="yf_hive_commander_final_failed">The lead model could not verify and deliver a result. The task was not marked complete.</string>
     <string name="yf_hive_latest_reply">Latest reply</string>
     <string name="yf_hive_no_reply">No reply yet</string>
     <string name="yf_hive_phase_waiting">Waiting</string>

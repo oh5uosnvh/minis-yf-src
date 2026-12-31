@@ -2,22 +2,46 @@ package com.openminis.app.ui.hive
 
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class HiveSettingsRecordTest {
     @Test fun disabledRosterRoundTripsWithLegacyAndReplacedSeats() {
-        val config = HiveSessionConfig(false, HiveMode.COMMANDER, listOf(
-            HiveMember("new-model", "Worker", "persona-2", seatId = "original-seat"),
-            HiveMember("other-model", "Reviewer"),
-        ), commanderSeatId = "other-model")
+        val config = HiveSessionConfig(false, HiveMode.INDEPENDENT, listOf(
+            HiveMember("new-model", "One", "persona-2", seatId = "original-seat"),
+            HiveMember("other-model", "Two"),
+        ))
         val restored = HiveSettingsRecord.decode(Json.parseToJsonElement(HiveSettingsRecord.encode(config).toString()))
         assertEquals(config, restored)
-        assertEquals("other-model", restored.commanderMember()?.seatId)
-        assertEquals(listOf("original-seat"), restored.workerMembers().map { it.seatId })
-        assertEquals("original-seat", restored.copy(commanderSeatId = null).commanderMember()?.seatId)
         assertFalse(restored.active)
         assertTrue(restored.copy(enabled = true).active)
+    }
+
+    @Test fun legacyCommanderSettingsPreserveRosterAndDropObsoleteRole() {
+        val old = """{
+            "enabled": true,
+            "mode": "COMMANDER",
+            "commanderSeatId": "other-model",
+            "members": [
+                {"entryId":"new-model","label":"One","seatId":"original-seat","personaId":"persona-2"},
+                {"entryId":"other-model","label":"Two"}
+            ]
+        }""".trimIndent()
+        val expected = HiveSessionConfig(true, HiveMode.COLLABORATE, listOf(
+            HiveMember("new-model", "One", "persona-2", seatId = "original-seat"),
+            HiveMember("other-model", "Two"),
+        ))
+        // SharedPreferences uses the generated config serializer directly.
+        assertEquals(expected, Json { ignoreUnknownKeys = true }.decodeFromString<HiveSessionConfig>(old))
+        // Backup import uses the envelope's hive settings record.
+        val restored = HiveSettingsRecord.decode(Json.parseToJsonElement(old))
+        assertEquals(expected, restored)
+        assertTrue(restored.active)
+        val rewritten = HiveSettingsRecord.encode(restored).jsonObject
+        assertFalse(rewritten.containsKey("commanderSeatId"))
+        assertFalse(rewritten.toString().contains("COMMANDER"))
+        assertEquals(expected, HiveSettingsRecord.decode(rewritten))
     }
 
     @Test fun malformedAndDuplicateSeatsDoNotRestore() {

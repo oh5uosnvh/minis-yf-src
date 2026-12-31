@@ -78,16 +78,12 @@ internal fun HiveSheet(
     val config by repo.config.collectAsState()
     var draft by remember(initial) { mutableStateOf(initial) }
     var picking by remember { mutableStateOf(false) }
-    var chooseCommander by remember { mutableStateOf(false) }
     var replacingId by remember { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<HiveMember?>(null) }
     val personas by produceState(emptyList<com.openminis.app.agent.Persona>(), context) {
         value = withContext(Dispatchers.IO) { PersonaStore.load(context).items }
     }
-    val commander = draft.commanderMember().takeIf { draft.mode == HiveMode.COMMANDER }
-    val isCommanderMode = draft.mode == HiveMode.COMMANDER
-    val workers = if (isCommanderMode) draft.workerMembers() else draft.members
-    val valid = !draft.enabled || (draft.members.isNotEmpty() && (!isCommanderMode || workers.isNotEmpty()))
+    val valid = !draft.enabled || draft.members.isNotEmpty()
     LiftSheet(onDismiss = onDismiss) { close ->
         ModelPickerHeader(
             title = stringResource(R.string.yf_hive_title), close = close, onDismiss = onDismiss,
@@ -118,41 +114,10 @@ internal fun HiveSheet(
                     }
                 }
             }
-            if (isCommanderMode) {
-                item {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text(stringResource(R.string.yf_hive_lead_model), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                        if (draft.members.size > 1) {
-                            TextButton(onClick = { chooseCommander = true }) {
-                                Text(stringResource(R.string.yf_hive_choose_lead))
-                            }
-                        }
-                    }
-                }
-                if (commander == null) {
-                    item {
-                        OutlinedButton(onClick = { picking = true }, modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.yf_hive_choose_lead))
-                        }
-                    }
-                } else {
-                    item(key = commander.seatId) {
-                        HiveMemberRow(
-                            commander,
-                            personas.firstOrNull { it.id == commander.personaId }?.name,
-                            onReplace = { replacingId = commander.seatId },
-                            onPersona = { editing = commander },
-                            onRemove = {
-                                draft = draft.copy(members = draft.members.filterNot { it.seatId == commander.seatId }, commanderSeatId = null)
-                            },
-                        )
-                    }
-                }
-            }
             item {
-                Text(stringResource(if (isCommanderMode) R.string.yf_hive_worker_models else R.string.yf_hive_models), style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.yf_hive_models), style = MaterialTheme.typography.titleSmall)
             }
-            items(workers, key = { it.seatId }) { member ->
+            items(draft.members, key = { it.seatId }) { member ->
                 HiveMemberRow(
                     member,
                     personas.firstOrNull { it.id == member.personaId }?.name,
@@ -161,34 +126,13 @@ internal fun HiveSheet(
                     onRemove = {
                         draft = draft.copy(
                             members = draft.members.filterNot { it.seatId == member.seatId },
-                            commanderSeatId = draft.commanderSeatId.takeUnless { it == member.seatId },
                         )
                     },
                 )
             }
-            if (isCommanderMode && workers.isEmpty()) {
-                item {
-                    Text(stringResource(R.string.yf_hive_worker_required), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-            if (!isCommanderMode || commander != null) {
-                item {
-                    OutlinedButton(onClick = { picking = true }, enabled = draft.members.size < HiveProtocol.MAX_MEMBERS, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(if (isCommanderMode) R.string.yf_hive_add_worker else R.string.yf_hive_add_model))
-                    }
-                }
-            }
-        }
-    }
-    if (chooseCommander) {
-        LiftSheet(onDismiss = { chooseCommander = false }) { close ->
-            ModelPickerHeader(stringResource(R.string.yf_hive_choose_lead), close, onDismiss = { chooseCommander = false })
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).selectableGroup(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(draft.members, key = { it.seatId }) { member ->
-                    PersonaOption(member.label, commander?.seatId == member.seatId) {
-                        draft = draft.copy(commanderSeatId = member.seatId)
-                        close { chooseCommander = false }
-                    }
+            item {
+                OutlinedButton(onClick = { picking = true }, enabled = draft.members.size < HiveProtocol.MAX_MEMBERS, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.yf_hive_add_model))
                 }
             }
         }
@@ -199,9 +143,7 @@ internal fun HiveSheet(
         providerRepository = repo,
         title = stringResource(when {
             replacing != null -> R.string.yf_hive_replace_model
-            !isCommanderMode -> R.string.yf_hive_add_model
-            commander == null -> R.string.yf_hive_choose_lead
-            else -> R.string.yf_hive_add_worker
+            else -> R.string.yf_hive_add_model
         }),
         modalityFilter = PickerModalityFilter.CHAT, boundGroup = null, boundGroupName = null, selectedId = replacing?.entryId,
         onSelect = { id ->
@@ -211,10 +153,7 @@ internal fun HiveSheet(
                     draft = draft.copy(members = replaceHiveModel(draft.members, replacing.seatId, entry.id, entry.model.displayName))
                 } else if (draft.members.size < HiveProtocol.MAX_MEMBERS && draft.members.none { it.entryId == id }) {
                     val member = HiveMember(entry.id, entry.model.displayName, seatId = java.util.UUID.randomUUID().toString())
-                    draft = draft.copy(
-                        members = draft.members + member,
-                        commanderSeatId = if (isCommanderMode && commander == null) member.seatId else draft.commanderSeatId,
-                    )
+                    draft = draft.copy(members = draft.members + member)
                 }
             }
         },
@@ -243,7 +182,6 @@ internal fun HiveSheet(
 private fun HiveMode.labelResource(): Int = when (this) {
     HiveMode.COLLABORATE -> R.string.yf_hive_collab
     HiveMode.INDEPENDENT -> R.string.yf_hive_independent
-    HiveMode.COMMANDER -> R.string.yf_hive_commander
 }
 
 @Composable
@@ -313,7 +251,6 @@ internal fun HiveMembersSheet(
 ) {
     var selectedId by remember { mutableStateOf<String?>(null) }
     val selected = config.members.firstOrNull { it.seatId == selectedId }
-    val leadId = config.commanderMember().takeIf { config.mode == HiveMode.COMMANDER }?.seatId
     val colors = MaterialTheme.colorScheme
     LiftSheet(onDismiss = onDismiss) { close ->
         ModelPickerHeader(
@@ -335,7 +272,7 @@ internal fun HiveMembersSheet(
                         Surface(onClick = { selectedId = member.seatId }, shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
                             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    HiveMemberStatus(member, leadId, phases[member.seatId], replies[member.seatId].orEmpty().isNotEmpty())
+                                    HiveMemberStatus(member, phases[member.seatId], replies[member.seatId].orEmpty().isNotEmpty())
                                 }
                                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
                             }
@@ -346,7 +283,7 @@ internal fun HiveMembersSheet(
                     item {
                         Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                HiveMemberStatus(selected, leadId, phases[selected.seatId], posts.isNotEmpty())
+                                HiveMemberStatus(selected, phases[selected.seatId], posts.isNotEmpty())
                             }
                         }
                     }
@@ -374,14 +311,8 @@ internal fun HiveMembersSheet(
 }
 
 @Composable
-private fun HiveMemberStatus(member: HiveMember, leadId: String?, phase: HiveMemberPhase?, hasReply: Boolean) {
+private fun HiveMemberStatus(member: HiveMember, phase: HiveMemberPhase?, hasReply: Boolean) {
     Text(member.label, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    if (leadId != null) {
-        Text(
-            stringResource(if (leadId == member.seatId) R.string.yf_hive_lead_model else R.string.yf_hive_worker_model),
-            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary,
-        )
-    }
     Text(stringResource(phase.labelResource(hasReply)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
