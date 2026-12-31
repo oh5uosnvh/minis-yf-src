@@ -2,6 +2,7 @@ package com.openminis.app.ui.hive
 
 import android.content.Intent
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -127,7 +128,9 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
             }
         }
     }
-    val chooseFiles = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+    val documents = remember { ActivityResultContracts.OpenMultipleDocuments() }
+    val chooseFiles = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val uris = documents.parseResult(result.resultCode, result.data)
         if (uris.isNotEmpty()) {
             importing = true
             scope.launch {
@@ -267,8 +270,15 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
                             if (post.failed) Text(stringResource(R.string.yf_hive_model_failed), color = MaterialTheme.colorScheme.error)
                             else if (post.body.isNotBlank()) Text(post.body)
                             post.files.forEach { file ->
-                                if (file.mime.startsWith("image/")) AsyncImage(store.storedFile(file), file.name, Modifier.size(88.dp))
-                                Text("${file.name} · ${file.bytes} B", style = MaterialTheme.typography.labelSmall)
+                                TextButton(onClick = {
+                                    try { store.openAttachment(context, file); error = null }
+                                    catch (_: Exception) { error = R.string.yf_hive_open_error }
+                                }) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        if (file.mime.startsWith("image/")) AsyncImage(store.storedFile(file), file.name, Modifier.size(88.dp))
+                                        Text("${file.name} · ${file.bytes} B", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
                             }
                         }
                     }
@@ -286,7 +296,16 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
                             room.members.forEach { member -> DropdownMenuItem(text = { Text(member.label) }, onClick = { recipient = member.entryId; chooseRecipient = false }) }
                         }
                     }
-                    TextButton(onClick = { chooseFiles.launch(arrayOf("*/*")) }, enabled = !busy && files.size < HiveProtocol.MAX_FILES) { Text(stringResource(R.string.yf_hive_attach)) }
+                    TextButton(onClick = {
+                        val intent = documents.createIntent(context, arrayOf("*/*"))
+                        room.folder?.let { raw ->
+                            runCatching {
+                                val tree = Uri.parse(raw)
+                                DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
+                            }.getOrNull()?.let { intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, it) }
+                        }
+                        chooseFiles.launch(intent)
+                    }, enabled = !busy && files.size < HiveProtocol.MAX_FILES) { Text(stringResource(R.string.yf_hive_attach)) }
                 }
                 for (file in files) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

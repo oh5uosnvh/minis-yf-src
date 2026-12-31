@@ -2872,7 +2872,8 @@
     <string name="yf_hive_collab">分工協作</string>
     <string name="yf_hive_independent">各自回答</string>
     <string name="yf_hive_folder">選擇工作資料夾</string>
-    <string name="yf_hive_folder_note">此資料夾用於匯出討論記錄，模型不會自動瀏覽。</string>
+    <string name="yf_hive_folder_note">新增附件時優先開啟此目錄，也可將討論記錄匯出到這裡。模型不會自動瀏覽目錄。</string>
+    <string name="yf_hive_open_error">無法開啟附件，請確認手機上是否有支援此格式的應用程式。</string>
     <string name="yf_hive_icon">新增群組圖示</string>
     <string name="yf_hive_stop">停止所有回覆</string>
     <string name="yf_hive_export">匯出記錄</string>

@@ -20,6 +20,8 @@
     <files-path name="rootfs" path="alpine-rootfs/" />
     <!-- Per-session attachments/workspace/etc. where agent downloads land. -->
     <files-path name="sessions" path="minis-sessions/" />
+    <!-- Hive attachment previews grant only the selected file to the viewer. -->
+    <files-path name="hive-attachments" path="yf-hive/" />
     <files-path name="global" path="minis-global/" />
     <!-- Downloaded update APKs (UpdateChecker → PendingUpdateStore). Moved
          from cacheDir/shared/ to filesDir/updates/ so the OS doesn't evict

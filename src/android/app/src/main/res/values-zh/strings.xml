@@ -2950,7 +2950,8 @@
     <string name="yf_hive_collab">分工协作</string>
     <string name="yf_hive_independent">各想各的</string>
     <string name="yf_hive_folder">选择工作文件夹</string>
-    <string name="yf_hive_folder_note">此文件夹用于导出讨论记录，模型不会自动浏览。</string>
+    <string name="yf_hive_folder_note">添加附件时优先打开此目录，也可将讨论记录导出到这里。模型不会自动浏览目录。</string>
+    <string name="yf_hive_open_error">无法打开附件，请检查手机上是否有支持此格式的应用。</string>
     <string name="yf_hive_icon">添加群图标</string>
     <string name="yf_hive_stop">停止全部回复</string>
     <string name="yf_hive_export">导出记录</string>

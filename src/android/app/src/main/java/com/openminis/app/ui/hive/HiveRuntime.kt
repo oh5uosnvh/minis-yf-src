@@ -1,10 +1,12 @@
 package com.openminis.app.ui.hive
 
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import android.util.AtomicFile
+import androidx.core.content.FileProvider
 import com.openminis.app.data.model.LLMMessage
 import com.openminis.app.data.model.hasImageInput
 import com.openminis.app.data.repository.ProviderRepository
@@ -42,6 +44,16 @@ internal class HiveStore(private val context: Context, sessionId: String) {
 
     private fun blob(attachment: HiveAttachment): File = File(storage, "attachments/${attachment.id}")
     fun storedFile(attachment: HiveAttachment): File = blob(attachment)
+
+    fun openAttachment(context: Context, attachment: HiveAttachment) {
+        val file = blob(attachment)
+        require(file.isFile)
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file, attachment.name)
+        context.startActivity(Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, attachment.mime)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        })
+    }
 
     fun add(uri: Uri, remaining: Int): HiveAttachment {
         require(remaining > 0)

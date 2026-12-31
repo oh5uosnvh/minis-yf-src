@@ -3162,7 +3162,8 @@
     <string name="yf_hive_collab">Divide and combine</string>
     <string name="yf_hive_independent">Independent answers</string>
     <string name="yf_hive_folder">Choose working folder</string>
-    <string name="yf_hive_folder_note">Used to export the discussion. Models cannot browse this folder.</string>
+    <string name="yf_hive_folder_note">Opens here when choosing attachments and exports the discussion here. Models cannot browse this folder.</string>
+    <string name="yf_hive_open_error">Could not open this attachment. Check that the device has an app for this file type.</string>
     <string name="yf_hive_icon">Add room icon</string>
     <string name="yf_hive_stop">Stop all replies</string>
     <string name="yf_hive_export">Export</string>
