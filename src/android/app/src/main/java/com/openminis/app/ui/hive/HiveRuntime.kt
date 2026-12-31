@@ -23,6 +23,11 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 
+internal fun hiveEnabledSessionIds(context: Context): Set<String> =
+    File(context.filesDir, "yf-hive").listFiles().orEmpty()
+        .filter { File(it, "rooms.json").let { index -> index.isFile && index.length() > 2L } }
+        .map { Uri.decode(it.name) }.toSet()
+
 internal class HiveStore(private val context: Context, sessionId: String) {
     private val storage = File(context.filesDir, "yf-hive/" + Uri.encode(sessionId))
     private val json = Json { ignoreUnknownKeys = true }
@@ -138,6 +143,31 @@ internal class HiveRuntime(private val context: Context, private val repo: Provi
         val visiblePost = post.copy(recipients = selected?.let(::listOf).orEmpty())
         val history = room.posts.dropLast(1)
         val lead = members.firstOrNull() ?: return
+        if (room.mode == HiveMode.COMMANDER) {
+            val workers = members.drop(1)
+            if (workers.isEmpty()) {
+                result(reply(room, lead, visiblePost, HiveProtocol.transcript(history, lead, false),
+                    "You are the commander. There are no worker models in this hive yet. Ask the user to add worker seats before delegating."))
+                return
+            }
+            val plan = reply(room, lead, visiblePost, HiveProtocol.transcript(history, lead, false),
+                "You are the commander. Delegate concrete tasks to these worker models: ${workers.joinToString { it.label }}. Give each worker distinct tasks and acceptance criteria. Do not claim completion.")
+            result(plan)
+            val assignments = plan.body.takeUnless { plan.failed }.orEmpty()
+            val replies = coroutineScope {
+                workers.mapIndexed { index, member -> async {
+                    reply(room, member, visiblePost, HiveProtocol.transcript(history, member, false),
+                        "You are a worker reporting to the commander. Do only your assigned portion. Assignment plan:\n${assignments.take(2_000)}\nWorker slot: ${index + 1}/${workers.size}")
+                        .also { result(it) }
+                } }.awaitAll()
+            }
+            val material = replies.filterNot { it.failed }.joinToString("\n\n") { p ->
+                "${workers.firstOrNull { it.entryId == p.author }?.label.orEmpty()}: ${p.body.take(2_000)}"
+            }
+            if (material.isNotBlank()) result(reply(room, lead, visiblePost, "",
+                "You are the commander. Review worker outputs, identify gaps, and report the consolidated result.\n$material"))
+            return
+        }
         var plan: HivePost? = null
         if (!independent && members.size > 1) {
             plan = reply(room, lead, visiblePost, HiveProtocol.transcript(history, lead, false),
@@ -157,7 +187,7 @@ internal class HiveRuntime(private val context: Context, private val repo: Provi
             val material = replies.filterNot { it.failed }.joinToString("\n\n") { p ->
                 "${members.firstOrNull { it.entryId == p.author }?.label.orEmpty()}: ${p.body.take(2_000)}"
             }
-            result(reply(room, lead, visiblePost, "", "Synthesize these responses, stating any disagreements or missing evidence.\n$material"))
+            result(reply(room, lead, visiblePost, "", "Synthesize these responses, stating disagreements or missing evidence.\n$material"))
         }
     }
 
@@ -170,8 +200,13 @@ internal class HiveRuntime(private val context: Context, private val repo: Provi
                 val provider = ProviderFactory.create(instance, key, entry.model, context, sessionId = "hive-${room.id}", overrides = entry.overrides)
                 val (attachmentText, images) = store.inputs(post.files, entry.model.hasImageInput)
                 val body = "Room goal: ${room.objective}\n\nPrior messages:\n$history\n\nCurrent message: ${post.body}\n\nAttachments:\n$attachmentText"
+                val persona = member.personaId?.let { id ->
+                    com.openminis.app.agent.PersonaStore.load(context).byId(id)
+                        ?.let { com.openminis.app.agent.PersonaStore.soulOf(context, it).body }
+                }.orEmpty()
+                val personaInstruction = persona.takeIf { it.isNotBlank() }?.let { "\n\nMember persona:\n${it.take(12_000)}" }.orEmpty()
                 provider.sendMessage(listOf(LLMMessage(LLMMessage.Role.USER, body)),
-                    "You are ${member.label} in a local discussion room. No tools or workspace access. $directive", 2500, imageParts = images)
+                    "You are ${member.label} in a local discussion room. No tools or workspace access. $directive$personaInstruction", 2500, imageParts = images)
                     .text.take(HiveProtocol.MAX_POST_CHARS).also { require(it.isNotBlank()) }
             } }
         } catch (_: TimeoutCancellationException) {

@@ -3161,6 +3161,11 @@
     <string name="yf_hive_mode">Working mode</string>
     <string name="yf_hive_collab">Divide and combine</string>
     <string name="yf_hive_independent">Independent answers</string>
+    <string name="yf_hive_commander">Commander</string>
+    <string name="yf_hive_edit_persona">Edit member persona</string>
+    <string name="yf_hive_replace_model">Replace model</string>
+    <string name="yf_hive_default_persona">Use my current persona</string>
+    <string name="yf_hive_default_persona_note">Uses the app-wide active persona.</string>
     <string name="yf_hive_folder">Choose working folder</string>
     <string name="yf_hive_folder_note">Opens here when choosing attachments and exports the discussion here. Models cannot browse this folder.</string>
     <string name="yf_hive_open_error">Could not open this attachment. Check that the device has an app for this file type.</string>

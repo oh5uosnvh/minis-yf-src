@@ -134,7 +134,12 @@ fun UnifiedModelPickerSheet(
     }
     // Voice scenarios keep provider sections expanded (iOS d4e3798f
     // seedCollapse note: multi-voice vendors would fold all-but-one voice).
-    var collapsedInstanceIds by remember { mutableStateOf(setOf<String>()) }
+    var collapsedInstanceIds by remember(modalityFilter, config.modelEntries.map { it.providerInstanceId }.toSet()) {
+        mutableStateOf(
+            if (modalityFilter == PickerModalityFilter.AUDIO_INPUT || modalityFilter == PickerModalityFilter.AUDIO_OUTPUT) emptySet()
+            else config.modelEntries.map { it.providerInstanceId }.toSet()
+        )
+    }
 
     var currentId by remember(selectedId) { mutableStateOf(selectedId) }
     fun select(id: String?) {

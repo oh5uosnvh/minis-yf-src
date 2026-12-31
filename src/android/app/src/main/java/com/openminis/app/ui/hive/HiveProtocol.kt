@@ -4,13 +4,13 @@ import kotlinx.serialization.Serializable
 import java.util.UUID
 
 @Serializable
-internal enum class HiveMode { COLLABORATE, INDEPENDENT }
+internal enum class HiveMode { COLLABORATE, INDEPENDENT, COMMANDER }
 
 @Serializable
 internal data class HiveAttachment(val name: String, val mime: String, val bytes: Int, val id: String = UUID.randomUUID().toString())
 
 @Serializable
-internal data class HiveMember(val entryId: String, val label: String)
+internal data class HiveMember(val entryId: String, val label: String, val personaId: String? = null)
 
 @Serializable
 internal data class HivePost(

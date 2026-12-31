@@ -3578,6 +3578,9 @@ fun ChatScreen(
                     }
                 },
                 actions = {
+                    IconButton(onClick = { showHive = true }) {
+                        com.openminis.app.ui.hive.HiveGlyph()
+                    }
                     // iOS: "..." circle button → dropdown menu
                     Box {
                         IconButton(onClick = { showChatMenu = true }) {
@@ -7868,6 +7871,14 @@ fun ChatScreen(
                             )
                         }
 
+                        InputCircleButton(onClick = {
+                            showHive = true
+                        }) {
+                            com.openminis.app.ui.hive.HiveGlyph()
+                        }
+
+                        Spacer(modifier = Modifier.width(8.dp))
+
                         // T187: Exit Edit Mode pill, only while editingMessageId
                         // is non-null. Tap clears the edit flag + composer text
                         // without truncating history. iOS parity:
@@ -8533,7 +8544,18 @@ fun ChatScreen(
 
     // Memory bottom sheet
     if (showHive) {
-        com.openminis.app.ui.hive.HiveSheet(sessionId, providerRepository) { showHive = false }
+            val hiveTranscript = remember(messages) {
+                            .filter { it.role == "user" || it.role == "assistant" }
+                            .filterNot { it.isStreaming || it.isQueued }
+                            .map { it.role to it.content.take(8_000) }.toList()
+            }
+        com.openminis.app.ui.hive.HiveSheet(
+            sessionId = sessionId,
+            repo = providerRepository,
+            initialTranscript = hiveTranscript,
+            initialTitle = sessionTitle,
+            onDismiss = { showHive = false },
+        )
     }
     if (showMemorySheet && memoryRepository != null) {
         SessionMemorySheet(

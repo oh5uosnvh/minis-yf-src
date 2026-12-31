@@ -6,11 +6,15 @@ import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,7 +66,13 @@ internal fun HiveGlyph() {
 }
 
 @Composable
-internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: () -> Unit) {
+internal fun HiveSheet(
+    sessionId: String,
+    repo: ProviderRepository,
+    initialTranscript: List<Pair<String, String>> = emptyList(),
+    initialTitle: String = "",
+    onDismiss: () -> Unit,
+) {
     val context = LocalContext.current
     val store = remember(sessionId) { HiveStore(context.applicationContext, sessionId) }
     val runtime = remember(store, repo) { HiveRuntime(context.applicationContext, repo, store) }
@@ -73,14 +83,20 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
     var rooms by remember(store) { mutableStateOf(emptyList<HiveRoom>()) }
     var roomId by rememberSaveable(sessionId) { mutableStateOf<String?>(null) }
     val room = rooms.find { it.id == roomId }
-    var creating by rememberSaveable(sessionId) { mutableStateOf(false) }
-    var title by rememberSaveable(sessionId) { mutableStateOf("") }
+    var creating by rememberSaveable(sessionId) { mutableStateOf(true) }
+    var title by rememberSaveable(sessionId) { mutableStateOf(initialTitle) }
     var goal by rememberSaveable(sessionId) { mutableStateOf("") }
     var mode by rememberSaveable(sessionId) { mutableStateOf(HiveMode.COLLABORATE) }
-    var folder by rememberSaveable(sessionId) { mutableStateOf<Uri?>(null) }
+    var workspace by rememberSaveable(sessionId) { mutableStateOf<Uri?>(null) }
     var icon by remember(store) { mutableStateOf<HiveAttachment?>(null) }
     var members by remember(store) { mutableStateOf(emptyList<HiveMember>()) }
+    var enabledInSession by rememberSaveable(sessionId) { mutableStateOf(initialTranscript.isNotEmpty()) }
+    var detailMemberId by rememberSaveable(sessionId) { mutableStateOf<String?>(null) }
     var pickModel by remember(store) { mutableStateOf(false) }
+    var replacingMemberId by remember(store) { mutableStateOf<String?>(null) }
+    var editingMemberId by remember(store) { mutableStateOf<String?>(null) }
+    var editingPersonaId by remember(store) { mutableStateOf<String?>(null) }
+    val personaSet by remember { mutableStateOf(com.openminis.app.agent.PersonaStore.load(context)) }
     var draft by remember(roomId) { mutableStateOf("") }
     var files by remember(roomId) { mutableStateOf(emptyList<HiveAttachment>()) }
     var recipient by remember(roomId) { mutableStateOf<String?>(null) }
@@ -100,11 +116,40 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
         catch (e: CancellationException) { throw e }
         catch (_: Exception) { error = R.string.yf_hive_error }
     }
+    LaunchedEffect(loaded, sessionId) {
+        if (loaded && initialTranscript.isNotEmpty()) {
+            val existing = rooms.firstOrNull()
+            if (existing != null) {
+                roomId = existing.id
+                title = existing.title
+                goal = existing.objective
+                mode = existing.mode
+                workspace = existing.folder?.let(Uri::parse)
+                icon = existing.icon
+                members = existing.members
+                creating = false
+                enabledInSession = true
+            } else {
+                val imported = HiveRoom(
+                    title = initialTitle.ifBlank { "Hive" }.take(64),
+                    objective = "Continue the current conversation as a hive.",
+                    mode = HiveMode.COLLABORATE,
+                    members = emptyList(),
+                    posts = initialTranscript.takeLast(120).map { (role, text) ->
+                        HivePost(author = null, body = if (role == "user") text else "[Earlier assistant context]\\n$text")
+                    },
+                )
+                persist { listOf(imported) }
+                roomId = imported.id
+                enabledInSession = true
+            }
+        }
+    }
     val chooseFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) {
             try {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                folder = uri
+                workspace = uri
             } catch (_: SecurityException) { error = R.string.yf_hive_error }
         }
     }
@@ -195,47 +240,61 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
                     }
                 }
             }
-        } else if (room == null) {
+        } else if (room == null || creating) {
+            val editingRoom = room
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item { OutlinedTextField(title, { title = it.take(64) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.yf_hive_name)) }, singleLine = true) }
                 item { OutlinedTextField(goal, { goal = it.take(4000) }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.yf_hive_goal)) }, maxLines = 5) }
                 item {
                     Text(stringResource(R.string.yf_hive_mode))
-                    HiveMode.entries.forEach { item ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = mode == item, onClick = { mode = item })
-                            Text(stringResource(if (item == HiveMode.COLLABORATE) R.string.yf_hive_collab else R.string.yf_hive_independent))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        HiveMode.entries.forEach { item ->
+                            FilterChip(
+                                selected = mode == item,
+                                onClick = { mode = item },
+                                label = { Text(stringResource(when (item) {
+                                    HiveMode.COLLABORATE -> R.string.yf_hive_collab
+                                    HiveMode.INDEPENDENT -> R.string.yf_hive_independent
+                                    HiveMode.COMMANDER -> R.string.yf_hive_commander
+                                })) },
+                            )
                         }
                     }
                 }
                 item {
-                    OutlinedButton(onClick = { chooseFolder.launch(folder) }) { Text(stringResource(R.string.yf_hive_folder)) }
-                    folder?.let { Text(it.lastPathSegment.orEmpty().substringAfterLast(':')) }
+                    OutlinedButton(onClick = { chooseFolder.launch(workspace) }) { Text(stringResource(R.string.yf_hive_folder)) }
+                    workspace?.let { Text(it.lastPathSegment.orEmpty().substringAfterLast(':')) }
                     Text(stringResource(R.string.yf_hive_folder_note), style = MaterialTheme.typography.bodySmall)
                 }
                 item {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        icon?.let { AsyncImage(store.storedFile(it), null, Modifier.size(32.dp)) }
-                        OutlinedButton(onClick = { chooseIcon.launch(arrayOf("image/png", "image/jpeg", "image/webp", "image/gif")) }, enabled = !busy) {
-                            Text(stringResource(R.string.yf_hive_icon))
-                        }
+                    OutlinedButton(onClick = { chooseIcon.launch(arrayOf("image/png", "image/jpeg", "image/webp", "image/gif")) }, enabled = !busy) {
+                        Text(stringResource(R.string.yf_hive_icon))
                     }
+                    icon?.let { AsyncImage(store.storedFile(it), null, Modifier.size(32.dp)) }
                 }
                 items(members, key = { it.entryId }) { member ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(member.label, Modifier.weight(1f))
-                        TextButton(onClick = { members = members - member }, enabled = !busy) { Text(stringResource(R.string.common_delete)) }
+                        IconButton(onClick = {
+                            editingMemberId = member.entryId
+                            editingPersonaId = member.personaId
+                        }, enabled = !busy) {
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.yf_hive_edit_persona))
+                        }
+                        IconButton(onClick = { members = members - member }, enabled = !busy) {
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.common_delete), tint = MaterialTheme.colorScheme.error)
+                        }
                     }
                 }
                 item { TextButton(onClick = { pickModel = true }, enabled = !busy && members.size < HiveProtocol.MAX_MEMBERS) { Text(stringResource(R.string.yf_model_add_manual)) } }
                 item {
                     Button(onClick = {
-                        val newRoom = HiveRoom(title.trim(), goal.trim(), mode, members, folder?.toString(), icon)
+                        val newRoom = editingRoom?.copy(title = title.trim(), objective = goal.trim(), mode = mode, members = members, folder = workspace?.toString(), icon = icon)
+                            ?: HiveRoom(title.trim(), goal.trim(), mode, members, workspace?.toString(), icon)
                         job = scope.launch {
                             try {
-                                persist { listOf(newRoom) + it }
-                                roomId = newRoom.id; title = ""; goal = ""; members = emptyList(); icon = null; folder = null
-                                creating = false; error = null
+                                persist { all -> if (editingRoom == null) listOf(newRoom) + all else all.map { if (it.id == editingRoom.id) newRoom else it } }
+                                roomId = newRoom.id; creating = false; error = null
                             } catch (e: CancellationException) { throw e }
                             catch (_: Exception) { error = R.string.yf_hive_error }
                             finally { job = null }
@@ -244,13 +303,19 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
                     TextButton(onClick = { creating = false }, enabled = !busy) { Text(stringResource(R.string.yf_hive_rooms)) }
                 }
             }
-        } else {
+        } else if (room != null) {
+            LaunchedEffect(room.id, room.members) { members = room.members }
             val list = rememberLazyListState()
             LaunchedEffect(room.posts.size) { if (room.posts.isNotEmpty()) list.scrollToItem(room.posts.lastIndex) }
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 room.icon?.let { AsyncImage(store.storedFile(it), null, Modifier.size(28.dp)) }
-                TextButton(onClick = { roomId = null; error = null }, enabled = !busy && files.isEmpty()) { Text(stringResource(R.string.yf_hive_rooms)) }
+                TextButton(onClick = { creating = true; title = room.title; goal = room.objective; mode = room.mode; members = room.members; workspace = room.folder?.let(Uri::parse); icon = room.icon }, enabled = !busy) {
+                    Text(room.title)
+                }
                 Spacer(Modifier.weight(1f))
+                TextButton(onClick = { detailMemberId = if (detailMemberId == null) room.members.firstOrNull()?.entryId else null }) {
+                    HiveGlyph()
+                }
                 if (job != null) TextButton(onClick = { job?.cancel() }) { Text(stringResource(R.string.yf_hive_stop)) }
                 else if (room.folder != null) TextButton(onClick = {
                     scope.launch {
@@ -259,6 +324,25 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
                         catch (_: Exception) { error = R.string.yf_hive_error }
                     }
                 }) { Text(stringResource(R.string.yf_hive_export)) }
+            }
+            if (room.members.isEmpty()) {
+                TextButton(onClick = { creating = true; title = room.title; goal = room.objective; mode = room.mode; members = room.members }) {
+                    Text(stringResource(R.string.yf_model_add_manual))
+                }
+            }
+            detailMemberId?.let { memberId ->
+                room.members.firstOrNull { it.entryId == memberId }?.let { member ->
+                    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(member.label, style = MaterialTheme.typography.titleMedium)
+                            room.posts.filter { it.author == member.entryId }.takeLast(8).forEach { Text(it.body.take(500)) }
+                            Row {
+                                TextButton(onClick = { replacingMemberId = member.entryId; pickModel = true }) { Text(stringResource(R.string.yf_hive_replace_model)) }
+                                TextButton(onClick = { detailMemberId = null }) { Text(stringResource(R.string.common_cancel)) }
+                            }
+                        }
+                    }
+                }
             }
             if (room.interrupted && job == null) Text(stringResource(R.string.yf_hive_interrupted), Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodySmall)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -322,15 +406,57 @@ internal fun HiveSheet(sessionId: String, repo: ProviderRepository, onDismiss: (
         }
         Spacer(Modifier.navigationBarsPadding().height(4.dp))
     }
+    if (editingMemberId != null) {
+        val member = members.firstOrNull { it.entryId == editingMemberId }
+        if (member != null) {
+            LiftSheet(onDismiss = { editingMemberId = null }) { close ->
+                ModelPickerHeader(stringResource(R.string.yf_hive_edit_persona), close) { editingMemberId = null }
+                LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
+                    item {
+                        ListItem(
+                            headlineContent = { Text(stringResource(R.string.yf_hive_default_persona)) },
+                            supportingContent = { Text(stringResource(R.string.yf_hive_default_persona_note)) },
+                            leadingContent = { RadioButton(selected = editingPersonaId == null, onClick = { editingPersonaId = null }) },
+                            modifier = Modifier.fillMaxWidth().clickable { editingPersonaId = null },
+                        )
+                    }
+                    items(personaSet.items, key = { it.id }) { persona ->
+                        ListItem(
+                            headlineContent = { Text(persona.name) },
+                            leadingContent = { RadioButton(selected = editingPersonaId == persona.id, onClick = { editingPersonaId = persona.id }) },
+                            modifier = Modifier.fillMaxWidth().clickable { editingPersonaId = persona.id },
+                        )
+                    }
+                }
+                    Button(onClick = {
+                        val updated = members.map { if (it.entryId == member.entryId) it.copy(personaId = editingPersonaId) else it }
+                        members = updated
+                        room?.let { active ->
+                            scope.launch { persist { all -> all.map { if (it.id == active.id) it.copy(members = updated) else it } } }
+                        }
+                        editingMemberId = null
+                    }, modifier = Modifier.fillMaxWidth().padding(16.dp)) { Text(stringResource(R.string.common_save)) }
+            }
+        }
+    }
     if (pickModel) {
         UnifiedModelPickerSheet(
             providerRepository = repo, title = stringResource(R.string.yf_model_add_manual), modalityFilter = PickerModalityFilter.CHAT,
             boundGroup = null, boundGroupName = null, selectedId = null,
             onSelect = { id ->
                 val entry = config.modelEntries.find { it.id == id }
-                if (entry != null && members.size < HiveProtocol.MAX_MEMBERS && members.none { it.entryId == id }) {
-                    members = members + HiveMember(entry.id, entry.model.displayName)
+                if (entry != null) {
+                    val replacing = replacingMemberId
+                    val current = members.firstOrNull { it.entryId == replacing }
+                    val updated = if (current != null) members.map { if (it.entryId == replacing) HiveMember(entry.id, entry.model.displayName, current.personaId) else it }
+                    else if (members.size < HiveProtocol.MAX_MEMBERS && members.none { it.entryId == id }) members + HiveMember(entry.id, entry.model.displayName)
+                    else members
+                    members = updated
+                    room?.let { active ->
+                        scope.launch { persist { all -> all.map { if (it.id == active.id) it.copy(members = updated) else it } } }
+                    }
                 }
+                replacingMemberId = null
                 pickModel = false
             },
             onDismiss = { pickModel = false },

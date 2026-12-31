@@ -30,6 +30,15 @@ class HiveProtocolTest {
         assertEquals(snapshot, Json.decodeFromString<HiveRoom>(Json.encodeToString(snapshot)))
     }
 
+    @Test fun commanderModeSurvivesRoomSerializationWithPerMemberPersona() {
+        val snapshot = HiveRoom(
+            "Commander room", "Delegate and review", HiveMode.COMMANDER,
+            listOf(first.copy(personaId = "reviewer"), second),
+        )
+        assertEquals(snapshot, Json.decodeFromString<HiveRoom>(Json.encodeToString(snapshot)))
+        assertEquals("reviewer", snapshot.members.first().personaId)
+    }
+
     @Test fun filenameAndImageSignatureValidation() {
         assertEquals("截图.jpg", HiveProtocol.safeName("../../.截<图>.jpg"))
         assertEquals("attachment", HiveProtocol.safeName("../.."))
