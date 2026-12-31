@@ -9083,7 +9083,7 @@ class ChatViewModel(
      * Mirrors iOS's edit/retry behavior — no duplicate user messages.
      */
     fun retryFromMessage(messageId: String) {
-        startRetryFromMessage(messageId)
+        startRetryFromMessage(messageId, allowHive = true)
     }
 
     /**
@@ -9094,7 +9094,7 @@ class ChatViewModel(
      * for a retry that had returned here without doing anything. The checks
      * and their order are unchanged; only the bare returns now carry a code.
      */
-    internal fun startRetryFromMessage(messageId: String): String? {
+    internal fun startRetryFromMessage(messageId: String, allowHive: Boolean = false): String? {
         if (_isStreaming.value) return RETRY_BUSY
         // [T-android-mute-reset-on-drain] Retry is new work, as on iOS.
         com.openminis.app.agent.jobs.AgentJobRegistry.clearDelegationMute(activeSessionId)
@@ -9187,7 +9187,7 @@ class ChatViewModel(
                 agentHistory.add(entity.toLLMMessage())
             }
 
-            streamLaunched = runRerunStreamTail(provider, "retryFromMessage")
+            streamLaunched = runRerunStreamTail(provider, "retryFromMessage", allowHive = allowHive)
             } finally {
                 if (!streamLaunched) {
                     AppLogger.info(TAG_STREAM, "retry _isStreaming=false (setup aborted)")
@@ -9352,7 +9352,9 @@ class ChatViewModel(
     private suspend fun runRerunStreamTail(
         initialProvider: LLMProvider,
         label: String,
+        allowHive: Boolean = false,
     ): Boolean {
+        if (allowHive) _hiveSettingsLoaded.first { it }
         var provider = initialProvider
         // Refresh OAuth token if needed
         if ((provider as? com.openminis.app.provider.anthropic.AnthropicProvider)?.isOAuth == true) {
@@ -9432,12 +9434,16 @@ class ChatViewModel(
                             "muted=${com.openminis.app.agent.jobs.AgentJobRegistry.mutedSnapshot().contains(activeSessionId)} mutedSet=${com.openminis.app.agent.jobs.AgentJobRegistry.mutedSnapshot()} " +
                             "isStreaming=${_isStreaming.value} canResume=${_canResume.value}",
                     )
-                    runAgentLoop(
+                    routeChatTurn(
+                        allowHive = allowHive,
                         provider = launchedProvider,
                         systemPrompt = systemPrompt,
                         fallbackProviders = fallbackProviders,
                         fallbackStrategy = activeFallbackStrategy,
                     )
+                    if (allowHive && _hiveConfig.value.active) {
+                        drainQueuedPrompts(launchedProvider, systemPrompt, fallbackProviders, activeFallbackStrategy)
+                    }
                     AppLogger.info(TAG_STREAM, "$label runAgentLoop RETURN normal")
                 } catch (e: CancellationException) {
                     AppLogger.info(TAG_STREAM, "$label runAgentLoop CANCELLED")
