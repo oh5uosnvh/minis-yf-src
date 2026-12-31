@@ -114,6 +114,17 @@ jobs:
           cp deps/build/rclone/rclone.aar src/android/app/libs/rclone.aar
           ls -l src/android/app/libs src/android/app/src/main/assets | head -30
 
+      - name: Fetch pinned DSH Go room conformance recordings
+        run: |
+          set -euo pipefail
+          revision=f23b35dda18a5b71d40b1e7041e072a34a5f3569
+          fixture="$RUNNER_TEMP/dsh-room-conformance.json"
+          curl -fsSL --retry 2 --max-time 45 \
+            "https://raw.githubusercontent.com/ccch1mneyyy/dsh-Go/$revision/packages/dsh_client/test/fixtures/room_conformance.json" \
+            -o "$fixture"
+          printf '%s  %s\n' '70d8c883d535eb315e6b289c8ba4c0fd5ed629ccd87b7916fc2d328f8e4e6f91' "$fixture" | sha256sum --check --status
+          echo "DSH_ROOM_FIXTURE=$fixture" >> "$GITHUB_ENV"
+
       - name: Unit tests (YF fork rules)
         working-directory: source/src/android
         run: |
