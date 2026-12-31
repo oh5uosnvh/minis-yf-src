@@ -11941,7 +11941,7 @@ class ChatViewModel(
                         if (hiveProgressGeneration.get() == progressGeneration) current + (member.seatId to phase) else current
                     }
                 },
-            ) { member, reply ->
+            ) { member, phase, reply ->
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val entry = providerRepository.allVisibleEntries().firstOrNull { it.id == member.entryId }
                 val instance = entry?.let { providerRepository.instance(it.providerInstanceId) }
@@ -11950,11 +11950,12 @@ class ChatViewModel(
                 val parts = listOf(AgentContentPart.Text(text))
                 val raw = org.json.JSONArray(buildAssistantPartsJson(parts)).apply {
                     getJSONObject(0).put("hiveMemberId", member.seatId)
+                    if (phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING) getJSONObject(0).put("hiveReview", true)
                 }.toString()
                 val row = chatRepository.appendMessage(sid, "assistant", raw, modelSnapshot = if (entry != null && instance != null)
                     com.openminis.app.data.model.ModelAttributionSnapshot(entry.model.id, label, instance.providerType.name, instance.id)
                 else null)
-                agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.seatId))
+                agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.seatId, hiveReview = phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING))
                 _messages.update { current ->
                     val response = ChatMessage(row.id, "assistant", text, sourceDbIds = listOf(row.id), hiveMemberId = member.seatId)
                     current.filterNot { it.id == placeholder } + response
@@ -21094,6 +21095,7 @@ internal object ChatHistoryRebuild {
             val imageParts = mutableListOf<LLMMessage.ImagePart>()
             var textContent = ""
             var hiveMemberId: String? = null
+            var hiveReview = false
 
             try {
                 val array = org.json.JSONArray(partsJson)
@@ -21103,6 +21105,7 @@ internal object ChatHistoryRebuild {
                         "text" -> {
                             if (r == LLMMessage.Role.ASSISTANT && hiveMemberId == null) {
                                 hiveMemberId = obj.optString("hiveMemberId", "").ifEmpty { null }
+                                hiveReview = obj.optBoolean("hiveReview", false)
                             }
                             val value = obj.optString("value", "")
                             // [T-android-retry-attachment-loss] The persisted
@@ -21291,6 +21294,7 @@ internal object ChatHistoryRebuild {
                 dbMessageId = id,
                 reasoningContent = reasoningContent,
                 hiveMemberId = hiveMemberId,
+                hiveReview = hiveReview,
             )
             // [FIX-261029-09] The stored send time, re-sent as it was.
             return if (r == LLMMessage.Role.USER) UserMessageTime.withNote(msg, sentTime) else msg

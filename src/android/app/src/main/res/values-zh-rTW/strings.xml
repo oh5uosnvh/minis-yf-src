@@ -2911,4 +2911,5 @@
     <string name="yf_hive_phase_completed">已回覆</string>
     <string name="yf_hive_phase_stopped">已停止</string>
     <string name="yf_hive_phase_idle">閒置</string>
+    <string name="yf_hive_review_failed">成員回覆已儲存，但沒有模型完成蜂巢複核。</string>
 </resources>

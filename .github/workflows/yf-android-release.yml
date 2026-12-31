@@ -136,6 +136,38 @@ jobs:
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 
+      - name: Build isolated Hive device-test APK (unsigned)
+        if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'push'
+        working-directory: source/src/android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace \
+            -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
+            -Dkotlin.daemon.jvm.options=-Xmx4g -Pandroid.suppressUnsupportedCompileSdk=36 \
+            -PyfHiveTestBuild=true :app:assembleGithubRelease
+          apk=app/build/outputs/apk/github/release/app-github-release-unsigned.apk
+          test -s "$apk"
+          badging=$("$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$apk")
+          [[ "$badging" == "package: name='com.openminis.app.yf.hivetest' "* ]]
+          if "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"; then
+            echo '::error::Expected an unsigned APK for local test signing.'
+            exit 1
+          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age
+          age -r age1urvr2p5gf69552urrl6pmw852p9z4qj4rngkkru6h26rdqyku52q4jkeck \
+            -o "$RUNNER_TEMP/minis-yf-hive-test.apk.age" "$apk"
+
+      - name: Upload encrypted device-test build
+        if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: minis-yf-hive-test-${{ github.sha }}
+          path: ${{ runner.temp }}/minis-yf-hive-test.apk.age
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
       - name: Build APK with the pinned signing identity
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         working-directory: source/src/android

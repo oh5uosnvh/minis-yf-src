@@ -3201,4 +3201,5 @@
     <string name="yf_hive_phase_completed">Replied</string>
     <string name="yf_hive_phase_stopped">Stopped</string>
     <string name="yf_hive_phase_idle">Idle</string>
+    <string name="yf_hive_review_failed">Member replies were saved, but no model completed the Hive review.</string>
 </resources>

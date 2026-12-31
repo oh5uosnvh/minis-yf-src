@@ -35,6 +35,8 @@ fun statsBuildValue(name: String): String =
     ((findProperty(name) as String?) ?: System.getenv(name) ?: "")
         .trim().replace("\\", "\\\\").replace("\"", "\\\"")
 
+val yfHiveTestBuild = providers.gradleProperty("yfHiveTestBuild").map { it.toBooleanStrict() }.getOrElse(false)
+
 android {
     namespace = "com.openminis.app"
     // [T-android-dynamic-island] Bumped 35→36 so the Android 16 (Baklava)
@@ -48,7 +50,9 @@ android {
     defaultConfig {
         // [YF] Distinct package id so this fork coexists with the official
         // 1.16 build (A/B comparison without uninstalling either).
-        applicationId = "com.openminis.app.yf"
+        applicationId = if (yfHiveTestBuild) "com.openminis.app.yf.hivetest" else "com.openminis.app.yf"
+        manifestPlaceholders["yfAppLabel"] = if (yfHiveTestBuild) "Minis YF · Hive Test" else "@string/app_name"
+        manifestPlaceholders["yfLinkScheme"] = if (yfHiveTestBuild) "minis-yf-hivetest" else "minis"
         minSdk = 26
         targetSdk = 35
         // YF build based on upstream 1.16 source tag (upstream source versionCode 48).
@@ -197,7 +201,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = releaseSigning
+            signingConfig = if (yfHiveTestBuild) null else releaseSigning
             // [FEAT-261115-06] Statistics channel of a release build.
             val statsChannel = if (defaultConfig.versionName.orEmpty().contains("-beta")) "beta" else "release"
             buildConfigField("String", "STATS_CHANNEL", "\"$statsChannel\"")
