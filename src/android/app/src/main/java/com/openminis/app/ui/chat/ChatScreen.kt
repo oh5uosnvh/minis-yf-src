@@ -8545,9 +8545,11 @@ fun ChatScreen(
     // Memory bottom sheet
     if (showHive) {
             val hiveTranscript = remember(messages) {
-                            .filter { it.role == "user" || it.role == "assistant" }
-                            .filterNot { it.isStreaming || it.isQueued }
-                            .map { it.role to it.content.take(8_000) }.toList()
+                messages.asSequence()
+                    .filter { it.role == "user" || it.role == "assistant" }
+                    .filterNot { it.isStreaming || it.isQueued }
+                    .map { it.role to it.content.take(8_000) }
+                    .toList()
             }
         com.openminis.app.ui.hive.HiveSheet(
             sessionId = sessionId,
