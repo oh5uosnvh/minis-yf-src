@@ -3,18 +3,38 @@ name: yf-android-release
 on:
   workflow_dispatch:
   push:
-    branches: [main, "yf/1.16-*"]
+    branches: [main, 'yf/1.16-integration']
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   YF_REAL_GITHUB: obra/superpowers
+  YF_APK_PATH: ${{ github.workspace }}/source/src/android/app/build/outputs/apk/github/release/app-github-release.apk
 
 jobs:
   build:
+    # Branch pushes validate source only; signing is never a fallback.
+    if: >-
+      github.repository == 'oh5uosnvh/minis-yf-src' &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/yf/1.16-integration')
+    # Only a manual candidate run uses the protected installed-signer environment.
+    environment: ${{ github.ref == 'refs/heads/main' && 'yf-release-signing' || (github.event_name == 'workflow_dispatch' && 'yf-installed-signing' || 'yf-source-validation') }}
+    env:
+      # These are public certificate digests, not passwords or keystore hashes.
+      YF_EXPECTED_CERT_SHA256: ${{ github.ref == 'refs/heads/main' && '209859cb7971d93d75de60f3e4bf419c85e3b96c69640af501d9eb7b7d781c6c' || 'e73072bf3e071b19d2c85ee417cc2a5002f347d8c2626624b821b73439e59d5f' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Check candidate signing credentials are available
+        if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'workflow_dispatch'
+        env:
+          HAS_INSTALLED_KEY: ${{ secrets.YF_INSTALLED_KEYSTORE_B64 != '' && secrets.YF_INSTALLED_KEYSTORE_PASSWORD != '' }}
+        run: |
+          if [[ "$HAS_INSTALLED_KEY" != true ]]; then
+            echo '::error::The installed signer keystore is unavailable; refusing to sign this candidate.'
+            exit 1
+          fi
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL \
@@ -27,7 +47,7 @@ jobs:
         with:
           repository: oh5uosnvh/minis-yf-src
           ref: ${{ github.sha }}
-          token: ${{ secrets.PAT || github.token }}
+          token: ${{ github.token }}
           path: source
           persist-credentials: false
           fetch-depth: 1
@@ -94,30 +114,6 @@ jobs:
           cp deps/build/rclone/rclone.aar src/android/app/libs/rclone.aar
           ls -l src/android/app/libs src/android/app/src/main/assets | head -30
 
-      - name: Retrieve existing signing keystore
-        if: github.ref == 'refs/heads/main'
-        id: keystore
-        env:
-          PAT: ${{ secrets.PAT }}
-          KS_PASS: ${{ secrets.KS_PASS }}
-        run: |
-          set -euo pipefail
-          echo "::add-mask::$KS_PASS"
-          API="https://api.github.com/repos/oh5uosnvh/minis-yf-src/contents/keys/minisyf.jks.b64"
-          mkdir -p "$RUNNER_TEMP/keys"
-          KS="$RUNNER_TEMP/keys/minisyf.jks"
-          code=$(curl -sS -o "$RUNNER_TEMP/ks.json" -w '%{http_code}' \
-            -H "Authorization: token $PAT" -H "Accept: application/vnd.github+json" "$API")
-          if [ "$code" = "200" ]; then
-            echo "keystore: reusing the one already in the private repo"
-            jq -r .content "$RUNNER_TEMP/ks.json" | tr -d '\n' | base64 -d > "$KS"
-          else
-            echo "::error::Existing signing key unavailable (HTTP $code); refusing to rotate signing identity"
-            exit 1
-          fi
-          keytool -list -keystore "$KS" -storepass "$KS_PASS" | grep -i minisyf
-          echo "path=$KS" >> "$GITHUB_OUTPUT"
-
       - name: Unit tests (YF fork rules)
         working-directory: source/src/android
         run: |
@@ -129,26 +125,74 @@ jobs:
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 
-      - name: Build release APK (debug signing on validation branches)
+      - name: Build APK with the pinned signing identity
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         working-directory: source/src/android
         env:
-          YF_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
-          YF_KEYSTORE_PASSWORD: ${{ secrets.KS_PASS }}
-          YF_KEY_ALIAS: minisyf
-          YF_KEY_PASSWORD: ${{ secrets.KS_PASS }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.KS_PASS || '' }}
+          INSTALLED_KEYSTORE_B64: ${{ github.ref == 'refs/heads/yf/1.16-integration' && secrets.YF_INSTALLED_KEYSTORE_B64 || '' }}
+          INSTALLED_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/yf/1.16-integration' && secrets.YF_INSTALLED_KEYSTORE_PASSWORD || '' }}
         run: |
-          ./gradlew --no-daemon --stacktrace \
+          set -euo pipefail
+          umask 077
+          signing_dir=$(mktemp -d "$RUNNER_TEMP/yf-signing.XXXXXXXX")
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          export YF_KEYSTORE_PATH="$signing_dir/signing.jks"
+          case "$GITHUB_REF" in
+            refs/heads/main)
+              export YF_KEY_ALIAS=minisyf
+              export YF_KEYSTORE_PASSWORD="$RELEASE_KEYSTORE_PASSWORD"
+              base64 --decode < ../../keys/minisyf.jks.b64 > "$YF_KEYSTORE_PATH"
+              ;;
+            refs/heads/yf/1.16-integration)
+              export YF_KEY_ALIAS=androiddebugkey
+              export YF_KEYSTORE_PASSWORD="$INSTALLED_KEYSTORE_PASSWORD"
+              printf '%s' "$INSTALLED_KEYSTORE_B64" | base64 --decode > "$YF_KEYSTORE_PATH"
+              ;;
+            *) exit 1 ;;
+          esac
+          unset RELEASE_KEYSTORE_PASSWORD INSTALLED_KEYSTORE_PASSWORD INSTALLED_KEYSTORE_B64
+          export YF_KEY_PASSWORD="$YF_KEYSTORE_PASSWORD"
+          if [[ -z "$YF_KEYSTORE_PASSWORD" || ! -s "$YF_KEYSTORE_PATH" ]]; then
+            echo '::error::Signing credentials are missing; refusing to use a fallback.'
+            exit 1
+          fi
+          if ! keytool -exportcert -keystore "$YF_KEYSTORE_PATH" -alias "$YF_KEY_ALIAS" \
+              -storepass:env YF_KEYSTORE_PASSWORD > "$signing_dir/signer.der" 2>/dev/null; then
+            echo '::error::The configured keystore or alias could not be opened.'
+            exit 1
+          fi
+          if ! printf '%s  %s\n' "$YF_EXPECTED_CERT_SHA256" "$signing_dir/signer.der" | sha256sum --check --status; then
+            echo '::error::Keystore certificate does not match the pinned signing identity.'
+            exit 1
+          fi
+          rm -f -- "$YF_APK_PATH"
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --stacktrace \
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options=-Xmx4g \
             -Pandroid.suppressUnsupportedCompileSdk=36 \
-            :app:assembleRelease
-          ls -l app/build/outputs/apk/github/release/
+            :app:assembleGithubRelease
 
-      - name: Upload APK artifact
+      - name: Verify package and exact APK signer
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+        run: |
+          bash source/.github/signing/verify-yf-apk.sh \
+            "$ANDROID_HOME/build-tools/36.0.0" "$YF_APK_PATH" "$YF_EXPECTED_CERT_SHA256"
+
+      - name: Upload release APK artifact
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: MinisYF-1.16-yf.1-${{ github.ref == 'refs/heads/main' && 'release' || 'candidate-debug' }}
-          path: source/src/android/app/build/outputs/apk/github/release/app-github-release.apk
+          name: MinisYF-1.16-yf.2-release
+          path: ${{ env.YF_APK_PATH }}
+          if-no-files-found: error
+
+      - name: Upload candidate APK artifact (private repository only)
+        if: github.ref == 'refs/heads/yf/1.16-integration' && github.event_name == 'workflow_dispatch' && github.event.repository.private == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinisYF-1.16-yf.2-candidate-same-signer
+          path: ${{ env.YF_APK_PATH }}
           if-no-files-found: error
 
       - name: Publish release
@@ -166,7 +210,7 @@ jobs:
           TAG="yf-run-${NEXT}"
           echo "publishing $TAG for $COMMIT"
           cp "$APK" "$RUNNER_TEMP/MinisYF-1.16-yf-release.apk"
-          NOTES=$(printf 'Minis YF 1.16-yf.1\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
+          NOTES=$(printf 'Minis YF 1.16-yf.2\n\nsource commit: %s\nworkflow run: %s/%s/actions/runs/%s' \
             "$COMMIT" "${GITHUB_SERVER_URL}" "${GITHUB_REPOSITORY}" "${GITHUB_RUN_ID}")
           gh release create "$TAG" "$RUNNER_TEMP/MinisYF-1.16-yf-release.apk" \
             --repo "${GITHUB_REPOSITORY}" \

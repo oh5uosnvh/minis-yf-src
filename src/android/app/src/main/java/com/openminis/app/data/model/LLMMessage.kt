@@ -29,6 +29,8 @@ data class LLMMessage(
      * reasoning_content once `thinking` is enabled.
      */
     val reasoningContent: String? = null,
+    /** Local Hive seat attribution; never serialized into a provider request. */
+    val hiveMemberId: String? = null,
 ) {
     enum class Role(val value: String) {
         USER("user"),

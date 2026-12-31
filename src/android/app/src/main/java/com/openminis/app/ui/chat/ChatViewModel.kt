@@ -6621,7 +6621,36 @@ class ChatViewModel(
      */
     private val recentlyFailedEntryIds = java.util.Collections.synchronizedSet(mutableSetOf<String>())
 
+    private val hiveSettings = com.openminis.app.ui.hive.HiveSessionSettings.get(context)
+    private val _hiveConfig = MutableStateFlow(com.openminis.app.ui.hive.HiveSessionConfig())
+    internal val hiveConfig = _hiveConfig.asStateFlow()
+    private val _hiveSettingsLoaded = MutableStateFlow(false)
+    internal val hiveSettingsLoaded = _hiveSettingsLoaded.asStateFlow()
+    private var hiveSave: Job? = null
+
+    internal fun saveHiveConfig(config: com.openminis.app.ui.hive.HiveSessionConfig) {
+        val previous = _hiveConfig.value
+        _hiveConfig.value = config
+        val pending = hiveSave
+        hiveSave = viewModelScope.launch {
+            pending?.join()
+            try {
+                if (realSessionId.isNotEmpty()) hiveSettings.write(realSessionId, config)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                if (_hiveConfig.value == config) _hiveConfig.value = previous
+                _error.value = context.getString(R.string.yf_hive_save_error)
+            }
+        }
+    }
+
     init {
+        viewModelScope.launch {
+            val stored = withContext(Dispatchers.IO) { hiveSettings.read(sessionId) }
+            if (stored != null) _hiveConfig.value = stored
+            _hiveSettingsLoaded.value = true
+        }
         loadSession()
         // [T-android-context-usage-hint] Loop-END path for the usage line.
         //
@@ -6955,6 +6984,15 @@ class ChatViewModel(
             memoryEnabled = _memoryEnabled.value,
         )
         realSessionId = session.id
+        if (_hiveConfig.value.members.isNotEmpty()) {
+            try {
+                hiveSettings.write(session.id, _hiveConfig.value)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _error.value = context.getString(R.string.yf_hive_save_error)
+            }
+        }
         followStoredTitle(session.id)
         AppLogger.info(TAG, "ensureSession CREATED reason=$reason session=${session.id.take(8)}")
         // [FEAT-261115-06] A new chat; a turn counted under the draft id follows it.
@@ -10037,7 +10075,9 @@ class ChatViewModel(
             com.openminis.app.agent.jobs.AgentJobRegistry.clearDelegationMute(activeSessionId)
             // [T-scheduled-preemptive-insert] One scheduled fire per round,
             // never merged; everything else merges as before.
-            val queued = QueuedPromptBatching.nextDrainBatch(_promptQueue.value)
+            val next = QueuedPromptBatching.nextDrainBatch(_promptQueue.value)
+            val queued = if (_hiveConfig.value.active && next.any { it.origin == QueuedPromptOrigin.USER })
+                next.filter { it.origin == QueuedPromptOrigin.USER } else next
             // [T-loop-reminder-scheduled-exempt] A queued fire drained as its
             // own turn (fires travel alone): exempt its poll.
             if (queued.any { it.isScheduledFire }) toolLoopDetector.exemptNextCallForScheduledFire()
@@ -10109,7 +10149,8 @@ class ChatViewModel(
             ).let { UserMessageTime.withNote(it, drainSentTime) })
 
             try {
-                runAgentLoop(
+                routeChatTurn(
+                    allowHive = queued.all { it.origin == QueuedPromptOrigin.USER },
                     provider = provider,
                     systemPrompt = systemPrompt,
                     fallbackProviders = fallbackProviders,
@@ -10511,6 +10552,7 @@ class ChatViewModel(
                 }
             }
             // Ensure session exists in DB (creates on first message for draft sessions)
+            if (!headless) _hiveSettingsLoaded.first { it }
             val activeSessionId = ensureSession(SessionCreationReason.SEND)
             // [T-port-user-ask-recovery] A question restored after a kill waits
             // with no run behind it: this message answers it in the user's own
@@ -10725,7 +10767,8 @@ class ChatViewModel(
                         val fallbackProviders = buildFallbackProviders(provider)
 
                         AppLogger.info(TAG_STREAM, "send runAgentLoop CALL")
-                        runAgentLoop(
+                        routeChatTurn(
+                            allowHive = !headless,
                             provider = provider,
                             systemPrompt = systemPrompt,
                             fallbackProviders = fallbackProviders,
@@ -11164,7 +11207,8 @@ class ChatViewModel(
                         }
                         val fallbackProviders = buildFallbackProviders(provider)
                         AppLogger.info(TAG_STREAM, "retryLast runAgentLoop CALL")
-                        runAgentLoop(
+                        routeChatTurn(
+                            allowHive = true,
                             provider = provider,
                             systemPrompt = systemPrompt,
                             fallbackProviders = fallbackProviders,
@@ -11859,6 +11903,49 @@ class ChatViewModel(
             )
         }
         return turn
+    }
+
+    /** Hive uses the same persisted prompt/queue/stop lifecycle as the normal composer. */
+    private suspend fun routeChatTurn(
+        allowHive: Boolean,
+        provider: LLMProvider,
+        systemPrompt: String?,
+        fallbackProviders: List<FallbackCandidate>,
+        fallbackStrategy: com.openminis.app.data.model.FallbackStrategy,
+        prefill: List<com.openminis.app.scheduled.PrefilledToolCall> = emptyList(),
+    ) {
+        val config = _hiveConfig.value
+        if (!allowHive || !config.active || helperConfig != null || prefill.isNotEmpty()) {
+            runAgentLoop(provider, systemPrompt, fallbackProviders, fallbackStrategy, prefill)
+            return
+        }
+        val sid = activeSessionId
+        val placeholder = "hive_wait_${java.util.UUID.randomUUID()}"
+        _messages.update { it + ChatMessage(placeholder, "assistant", "", isAwaitingModelResponse = true) }
+        try {
+            com.openminis.app.ui.hive.HiveChatRunner(context, providerRepository).run(sid, config, agentHistory.toList()) { member, reply ->
+                val entry = providerRepository.allVisibleEntries().firstOrNull { it.id == member.entryId }
+                val instance = entry?.let { providerRepository.instance(it.providerInstanceId) }
+                val label = member.label
+                val text = "$label:\n\n$reply"
+                val parts = listOf(AgentContentPart.Text(text))
+                val raw = org.json.JSONArray(buildAssistantPartsJson(parts)).apply {
+                    getJSONObject(0).put("hiveMemberId", member.entryId)
+                }.toString()
+                val row = chatRepository.appendMessage(sid, "assistant", raw, modelSnapshot = if (entry != null && instance != null)
+                    com.openminis.app.data.model.ModelAttributionSnapshot(entry.model.id, label, instance.providerType.name, instance.id)
+                else null)
+                agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.entryId))
+                _messages.update { current ->
+                    val response = ChatMessage(row.id, "assistant", text, sourceDbIds = listOf(row.id))
+                    current.filterNot { it.id == placeholder } + response
+                }
+                chatRepository.updateSessionPreview(sid, raw)
+            }
+            generateSessionTitleIfNeeded()
+        } finally {
+            _messages.update { it.filterNot { msg -> msg.id == placeholder } }
+        }
     }
 
     private suspend fun runAgentLoop(
@@ -15319,7 +15406,9 @@ class ChatViewModel(
             // next turn via pendingScriptedTurn — then the model answers it and
             // resumes. Other programmatic prompts still wait for the drain.
             // QueuedPromptBatching.nextInsertBatch holds the rules.
-            val insertBatch = QueuedPromptBatching.nextInsertBatch(_promptQueue.value)
+            val insertBatch = QueuedPromptBatching.nextInsertBatch(
+                _promptQueue.value.filterNot { _hiveConfig.value.active && it.origin == QueuedPromptOrigin.USER },
+            )
             // [FIX-261127-SUBAGENT-QUEUE-ANDROID] Finished / interrupted sub
             // agent results now go in here too (after a user follow-up, before
             // a scheduled fire), merged into one message, instead of waiting for
@@ -20969,6 +21058,7 @@ internal object ChatHistoryRebuild {
             val contentParts = mutableListOf<AgentContentPart>()
             val imageParts = mutableListOf<LLMMessage.ImagePart>()
             var textContent = ""
+            var hiveMemberId: String? = null
 
             try {
                 val array = org.json.JSONArray(partsJson)
@@ -20976,6 +21066,9 @@ internal object ChatHistoryRebuild {
                     val obj = array.getJSONObject(i)
                     when (obj.optString("type")) {
                         "text" -> {
+                            if (r == LLMMessage.Role.ASSISTANT && hiveMemberId == null) {
+                                hiveMemberId = obj.optString("hiveMemberId", "").ifEmpty { null }
+                            }
                             val value = obj.optString("value", "")
                             // [T-android-retry-attachment-loss] The persisted
                             // <user-attached-files> XML must reach the model via a
@@ -21162,6 +21255,7 @@ internal object ChatHistoryRebuild {
                 contentParts = contentParts,
                 dbMessageId = id,
                 reasoningContent = reasoningContent,
+                hiveMemberId = hiveMemberId,
             )
             // [FIX-261029-09] The stored send time, re-sent as it was.
             return if (r == LLMMessage.Role.USER) UserMessageTime.withNote(msg, sentTime) else msg

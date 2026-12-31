@@ -3578,9 +3578,6 @@ fun ChatScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { showHive = true }) {
-                        com.openminis.app.ui.hive.HiveGlyph()
-                    }
                     // iOS: "..." circle button → dropdown menu
                     Box {
                         IconButton(onClick = { showChatMenu = true }) {
@@ -3733,11 +3730,6 @@ fun ChatScreen(
                                     },
                                 )
                             }
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.yf_hive_title)) },
-                                onClick = { showChatMenu = false; showHive = true },
-                                leadingIcon = { com.openminis.app.ui.hive.HiveGlyph() },
-                            )
                             // [PAR-261104-01] Speak Responses, after the session rows as on iOS.
                             SpeakResponsesMenuItem()
                             MinisMenuDivider()
@@ -7874,7 +7866,13 @@ fun ChatScreen(
                         InputCircleButton(onClick = {
                             showHive = true
                         }) {
-                            com.openminis.app.ui.hive.HiveGlyph()
+                            val enabled by viewModel.hiveConfig.collectAsState()
+                            CompositionLocalProvider(
+                                androidx.compose.material3.LocalContentColor provides if (enabled.active)
+                                    MaterialTheme.colorScheme.primary else androidx.compose.material3.LocalContentColor.current,
+                            ) {
+                                com.openminis.app.ui.hive.HiveGlyph(stringResource(R.string.yf_hive_title))
+                            }
                         }
 
                         Spacer(modifier = Modifier.width(8.dp))
@@ -8542,23 +8540,20 @@ fun ChatScreen(
         )
     }
 
-    // Memory bottom sheet
     if (showHive) {
-            val hiveTranscript = remember(messages) {
-                messages.asSequence()
-                    .filter { it.role == "user" || it.role == "assistant" }
-                    .filterNot { it.isStreaming || it.isQueued }
-                    .map { it.role to it.content.take(8_000) }
-                    .toList()
-            }
-        com.openminis.app.ui.hive.HiveSheet(
-            sessionId = sessionId,
+        val config by viewModel.hiveConfig.collectAsState()
+        val loaded by viewModel.hiveSettingsLoaded.collectAsState()
+        if (loaded) com.openminis.app.ui.hive.HiveSheet(
+            initial = config,
             repo = providerRepository,
-            initialTranscript = hiveTranscript,
-            initialTitle = sessionTitle,
+            onSave = {
+                viewModel.saveHiveConfig(it)
+                showHive = false
+            },
             onDismiss = { showHive = false },
         )
     }
+    // Memory bottom sheet
     if (showMemorySheet && memoryRepository != null) {
         SessionMemorySheet(
             memoryRepository = memoryRepository,

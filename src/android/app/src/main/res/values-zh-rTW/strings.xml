@@ -2892,4 +2892,13 @@
     <string name="yf_hive_send">傳送</string>
     <string name="yf_hive_error">無法讀取或儲存群組或資料夾。</string>
     <string name="yf_hive_attachment_error">無法新增附件：最多 6 個，每個不超過 2 MiB，總計不超過 2.5 MiB；圖片支援 PNG/JPEG/GIF/WebP。</string>
+    <string name="yf_hive_enable_session">在此對話開啟蜂巢</string>
+    <string name="yf_hive_models">模型</string>
+    <string name="yf_hive_add_model">＋ 新增模型</string>
+    <string name="yf_hive_remove_member">移除成員</string>
+    <string name="yf_hive_filter">篩選蜂巢對話</string>
+    <string name="yf_hive_empty">尚無已開啟蜂巢模式的對話</string>
+    <string name="yf_hive_save_error">無法儲存蜂巢設定。</string>
+    <string name="yf_hive_run_error">蜂巢成員未傳回回覆。</string>
+    <string name="yf_hive_unavailable">所選蜂巢成員無法使用，請檢查模型設定。</string>
 </resources>

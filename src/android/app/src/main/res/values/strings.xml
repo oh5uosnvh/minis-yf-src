@@ -3182,4 +3182,13 @@
     <string name="yf_hive_send">Send</string>
     <string name="yf_hive_error">Could not read or save the room or folder.</string>
     <string name="yf_hive_attachment_error">Could not attach files. Use up to 6 files, 2 MiB each, 2.5 MiB total, and PNG/JPEG/GIF/WebP for images.</string>
+    <string name="yf_hive_enable_session">Enable in this chat</string>
+    <string name="yf_hive_models">Models</string>
+    <string name="yf_hive_add_model">Add model</string>
+    <string name="yf_hive_remove_member">Remove member</string>
+    <string name="yf_hive_filter">Filter Hive chats</string>
+    <string name="yf_hive_empty">No Hive chats yet</string>
+    <string name="yf_hive_save_error">Could not save Hive settings.</string>
+    <string name="yf_hive_run_error">Hive members did not return a reply.</string>
+    <string name="yf_hive_unavailable">Hive members are unavailable; update your model selections.</string>
 </resources>

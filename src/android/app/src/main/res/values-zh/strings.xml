@@ -2970,4 +2970,13 @@
     <string name="yf_hive_send">发送</string>
     <string name="yf_hive_error">无法读取或保存群组或文件夹。</string>
     <string name="yf_hive_attachment_error">无法添加附件：最多 6 个，每个不超过 2 MiB，总计不超过 2.5 MiB；图片支持 PNG/JPEG/GIF/WebP。</string>
+    <string name="yf_hive_enable_session">在此会话开启蜂巢</string>
+    <string name="yf_hive_models">模型</string>
+    <string name="yf_hive_add_model">＋ 添加模型</string>
+    <string name="yf_hive_remove_member">移除成员</string>
+    <string name="yf_hive_filter">筛选蜂巢会话</string>
+    <string name="yf_hive_empty">暂无已开启蜂巢模式的会话</string>
+    <string name="yf_hive_save_error">无法保存蜂巢设置。</string>
+    <string name="yf_hive_run_error">蜂巢成员未返回回复。</string>
+    <string name="yf_hive_unavailable">所选蜂巢成员不可用，请检查模型设置。</string>
 </resources>

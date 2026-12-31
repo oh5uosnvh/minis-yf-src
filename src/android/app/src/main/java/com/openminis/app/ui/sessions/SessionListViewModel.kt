@@ -220,11 +220,19 @@ class SessionListViewModel(
         searchFolderPages.update { FolderPages.afterSearchShowMore(it, folderId, pagesShown) }
     }
 
-    // The list to actually show: search results when searching, otherwise all sessions
-    val displayedSessions: StateFlow<List<ChatSessionEntity>> = combine(
-        _allSessions, searchResults, searchQuery, isSearchActive
-    ) { all, results, q, active ->
+    private val hiveSettings = com.openminis.app.ui.hive.HiveSessionSettings.get(context)
+    val showHiveOnly = MutableStateFlow(false)
+
+    init { viewModelScope.launch { hiveSettings.refresh() } }
+
+    // Filter in the ViewModel so search and Select All use the same subset.
+    private val matchingSessions = combine(_allSessions, searchResults, searchQuery, isSearchActive) { all, results, q, active ->
         if (active && q.isNotBlank()) results else all
+    }
+    val displayedSessions: StateFlow<List<ChatSessionEntity>> = combine(
+        matchingSessions, showHiveOnly, hiveSettings.enabled,
+    ) { rows, hiveOnly, enabled ->
+        if (hiveOnly) rows.filter { it.id in enabled } else rows
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // ─── Session groups ("folders") ────────────────────────────────────────
