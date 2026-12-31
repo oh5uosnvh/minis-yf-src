@@ -410,7 +410,11 @@ internal fun HiveSheet(
         val member = members.firstOrNull { it.entryId == editingMemberId }
         if (member != null) {
             LiftSheet(onDismiss = { editingMemberId = null }) { close ->
-                ModelPickerHeader(stringResource(R.string.yf_hive_edit_persona), close) { editingMemberId = null }
+                ModelPickerHeader(
+                    stringResource(R.string.yf_hive_edit_persona),
+                    close,
+                    onDismiss = { editingMemberId = null },
+                )
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(16.dp)) {
                     item {
                         ListItem(
