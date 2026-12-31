@@ -29,12 +29,13 @@ data class BackupSubAgentRecord(
     val subAgentDescription: String,
     val instructions: String,
     val modelGroupId: String? = null,
-    val modelEntryId: String? = null,
     val sortOrder: Int,
     /** ISO-8601, whole seconds, UTC (`2026-09-28T12:00:00Z`). */
     val updatedAt: String,
     /** iOS ThinkingLevel raw value (`"high"`); absent = not set. */
     val thinkingLevelOverride: String? = null,
+    /** Android YF direct-model binding; older records omit it. */
+    val modelEntryId: String? = null,
 )
 
 internal object BackupSubAgentMapping {
