@@ -6,17 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-
-@Serializable
-internal data class HiveSessionConfig(
-    val enabled: Boolean = false,
-    val mode: HiveMode = HiveMode.COLLABORATE,
-    val members: List<HiveMember> = emptyList(),
-) {
-    val active: Boolean get() = enabled && members.isNotEmpty()
-}
 
 /** Session metadata only. The chat database remains the sole owner of the transcript. */
 internal class HiveSessionSettings private constructor(context: Context) {
@@ -39,6 +29,21 @@ internal class HiveSessionSettings private constructor(context: Context) {
         synchronized(prefs) {
             check(prefs.edit().putString(id, json.encodeToString(HiveSessionConfig.serializer(), config)).commit())
             _enabled.update { if (config.active) it + id else it - id }
+        }
+    }
+
+    /** Existing settings may be newer than the imported transcript; never overwrite them. */
+    suspend fun restoreMissing(records: Map<String, HiveSessionConfig>) = withContext(Dispatchers.IO) {
+        if (records.isEmpty()) return@withContext
+        synchronized(prefs) {
+            val missing = records.filterKeys { !prefs.contains(it) }
+            if (missing.isEmpty()) return@synchronized
+            val edit = prefs.edit()
+            for ((id, config) in missing) {
+                edit.putString(id, json.encodeToString(HiveSessionConfig.serializer(), config))
+            }
+            check(edit.commit())
+            _enabled.update { ids -> ids + missing.filterValues { it.active }.keys }
         }
     }
 

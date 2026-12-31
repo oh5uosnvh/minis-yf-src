@@ -278,6 +278,7 @@ class BackupExporter(
         snapshotAtMillis: Long,
     ): BackupManifest.CategoryStat {
         val dao = db.chatDao()
+        val hiveSettings = com.openminis.app.ui.hive.HiveSessionSettings.get(context)
         var messageCount = 0
         var fileCount = 0
         var fileBytes = 0L
@@ -300,7 +301,7 @@ class BackupExporter(
                                 )
                                 continue
                             }
-                            sessions.write("SessionV2", 1, sessionRecord(session))
+                            sessions.write("SessionV2", 1, sessionRecord(session, hiveSettings.read(session.id)))
 
                             for (msg in dao.loadMessages(session.id)) {
                                 if (msg.createdAt > snapshotAtMillis) continue
@@ -920,7 +921,10 @@ class BackupExporter(
          *
          * Device-local fields are deliberately absent — see [messageRecord].
          */
-        internal fun sessionRecord(s: ChatSessionEntity): JsonElement = buildJsonObject {
+        internal fun sessionRecord(
+            s: ChatSessionEntity,
+            hive: com.openminis.app.ui.hive.HiveSessionConfig? = null,
+        ): JsonElement = buildJsonObject {
             put("session", buildJsonObject {
                 put("id", JsonPrimitive(s.id))
                 put("title", s.title?.let(::JsonPrimitive) ?: JsonNull)
@@ -949,6 +953,10 @@ class BackupExporter(
             // Android-only, preserved per §2.2 rule 4.
             put("editCount", JsonPrimitive(s.editCount))
             put("thinkingOverride", s.thinkingOverride?.let(::JsonPrimitive) ?: JsonNull)
+            if (hive != null) {
+                val codec = com.openminis.app.ui.hive.HiveSettingsRecord
+                put(codec.FIELD, codec.encode(hive))
+            }
         }
 
         /**
