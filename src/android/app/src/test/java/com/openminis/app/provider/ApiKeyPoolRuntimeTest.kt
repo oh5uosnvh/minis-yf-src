@@ -39,6 +39,17 @@ class ApiKeyPoolRuntimeTest {
         assertEquals(1, calls)
     }
 
+    @Test fun zeroBalanceRecoveryAndDisabledPool() = runBlocking {
+        val config = ApiKeyPoolConfig(KeyRotationStrategy.order, listOf(ApiKeyPoolEntry("a"), ApiKeyPoolEntry("b")))
+        val pool = ApiKeyPoolRuntime(config)
+        pool.balance("a", 0.0, true, null)
+        assertEquals("b", pool.call { it })
+        pool.balance("a", 2.0, true, null)
+        assertEquals("a", pool.call { it })
+        pool.update(config.copy(entries = config.entries.map { it.copy(enabled = false) }))
+        assertTrue(runCatching { pool.call { it } }.exceptionOrNull() is IllegalStateException)
+    }
+
     @Test fun disabledKeysAreSkipped() = runBlocking {
         val pool = ApiKeyPoolRuntime(ApiKeyPoolConfig(KeyRotationStrategy.order, listOf(ApiKeyPoolEntry("a", false), ApiKeyPoolEntry("b"))))
         assertEquals("b", pool.call { it })

@@ -49,7 +49,7 @@ internal class KeyBalanceProbe(private val http: QuotaHttpTransport, private val
         var retryAt = 0L
         var nextAt = 0L
         var hint: String? = null
-        val cache = linkedMapOf<String, KeyBalance>()
+        val cache = linkedMapOf<String, Pair<Long, KeyBalance>>()
     }
     private val sites = ConcurrentHashMap<String, Site>()
     private class Stop(val reason: String) : Exception()
@@ -62,9 +62,11 @@ internal class KeyBalanceProbe(private val http: QuotaHttpTransport, private val
         val host = url.host.trimEnd('.')
         val site = sites.computeIfAbsent(origin) { Site() }
         val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).contentToString() + custom.toString()
-        val start = System.currentTimeMillis()
+        val start = System.nanoTime()
         return site.mutex.withLock {
-            site.cache[digest]?.let { if ((!force || it.timestamp >= start) && System.currentTimeMillis() - it.timestamp < 60_000) return@withLock it }
+            site.cache[digest]?.let { (at, cached) ->
+                if ((!force || at > start) && System.nanoTime() - at < 60_000_000_000L) return@withLock cached
+            }
             suspend fun get(path: String, public: Boolean = false, optional: Boolean = false): JsonObject? {
                 if (site.retryAt > System.currentTimeMillis()) throw Stop("接口限流，请稍后刷新")
                 delay((site.nextAt - System.currentTimeMillis()).coerceAtLeast(0))
@@ -193,7 +195,7 @@ internal class KeyBalanceProbe(private val http: QuotaHttpTransport, private val
             }
             try {
                 val result = readBalance() ?: return@withLock KeyBalance.failure("未找到可读余额，可自定义接口")
-                site.cache[digest] = result
+                site.cache[digest] = System.nanoTime() to result
                 if (site.cache.size > 128) site.cache.remove(site.cache.keys.first())
                 result
             } catch (e: CancellationException) { throw e }
