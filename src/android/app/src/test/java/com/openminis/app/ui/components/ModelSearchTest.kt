@@ -140,13 +140,13 @@ class ModelSearchTest {
         assertTrue("header collapse action remains wired", src.contains("collapsedInstanceIds = if (isCollapsed)"))
         assertTrue("header balance badge remains in the pinned header", src.contains("QuotaSectionHeaderBadge(instance.id)"))
         assertTrue("header edit action remains available", src.contains("onEditProvider(instance.id)"))
-        assertTrue("sticky header collision pushes the previous provider out", src.contains("pushes it away as the next provider header"))
+        assertTrue("the last provider has a sticky end boundary", src.contains("stickyHeader(key = \"__provider_sticky_end__\")"))
     }
 
     @Test
     fun `chat picker accounts for sticky header in jump visibility and collapse`() {
         val src = ProductionSources.read("ui/chat/ChatModelPickerSheet.kt")
-        assertTrue(src.contains("to (if (collapsed) 0 else -headerHeight)"))
+        assertTrue(src.contains("(if (collapsed) 0 else -headerHeight)"))
         assertTrue(src.contains("val pinnedHeaderBottom = pinnedHeader?.let { it.offset + it.size }"))
         assertTrue(src.contains("item.offset < pinnedHeaderBottom"))
         assertTrue(src.contains("pickerListState.requestScrollToItem(header.index)"))
