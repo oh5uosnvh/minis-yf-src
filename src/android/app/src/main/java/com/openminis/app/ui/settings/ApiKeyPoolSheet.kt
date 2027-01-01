@@ -97,7 +97,6 @@ internal fun ApiKeyPoolSheet(
     var confirmDiscard by remember { mutableStateOf(false) }
     var editingKey by remember { mutableStateOf<String?>(null) }
     var editedValue by remember { mutableStateOf("") }
-    val balances = remember { androidx.compose.runtime.mutableStateMapOf<String, com.openminis.app.quota.KeyBalance>() }
     val clipboard = LocalClipboardManager.current
     fun interceptDismiss(): Boolean {
         if (dirty) confirmDiscard = true
@@ -177,16 +176,6 @@ internal fun ApiKeyPoolSheet(
                             }
                         }
                     }
-                    repository.instance(instanceId)?.let { instance ->
-                        com.openminis.app.ui.quota.KeyBalancePanel(
-                            com.openminis.app.ui.quota.balanceBase(instance.providerType, instance.customBaseURL),
-                            draft.entries.map { it.key }, instanceId, balances,
-                        ) { key, result ->
-                            val pool = repository.loadApiKeyPool(instanceId)
-                            if (pool != null && result.remaining != null) repository.apiKeyPoolRuntime(instanceId, pool)
-                                .balance(key, result.remaining, result.unit == "USD", result.reset)
-                        }
-                    }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text("${draft.entries.count { it.enabled }}/${draft.entries.size} 已启用", Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         IconButton(onClick = { showDeleteAll = true }) {
@@ -200,7 +189,6 @@ internal fun ApiKeyPoolSheet(
                         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("${index + 1}. ${entry.key.maskApiKey()}", style = MaterialTheme.typography.bodyMedium)
-                                balances[entry.key]?.let { com.openminis.app.ui.quota.KeyBalanceLine(it) }
                                 Text(if (entry.enabled) "已启用" else "已停用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Box {

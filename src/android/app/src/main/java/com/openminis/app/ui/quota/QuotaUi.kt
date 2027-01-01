@@ -114,6 +114,8 @@ class QuotaResourceStrings(private val context: Context) : QuotaStrings {
         QuotaSource.relayAccountLedger -> s(R.string.quota_source_relay)
         QuotaSource.derived -> s(R.string.quota_source_derived)
     }
+    override fun keyUncapped() = context.getString(R.string.quota_key_uncapped)
+    override fun keyRemaining(figure: String) = context.getString(R.string.quota_key_left, figure)
 }
 
 @Composable
@@ -514,7 +516,8 @@ private fun PoolDetails(pool: QuotaPool, tone: QuotaTone, detailed: Boolean) {
             )
         }
         Text(
-            context.getString(R.string.quota_no_limit),
+            context.getString(if (pool.provenance.adapterId == com.openminis.app.quota.RelayKind.newAPI.adapterId)
+                R.string.quota_key_uncapped_no_wallet else R.string.quota_no_limit),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

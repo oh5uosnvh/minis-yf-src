@@ -703,10 +703,6 @@ private fun ColumnScope.ApiKeyConfigSection(
         }
     }
 
-    com.openminis.app.ui.quota.KeyBalancePanel(
-        com.openminis.app.ui.quota.balanceBase(providerType, customBaseURL),
-        (listOf(apiKey.trim()) + apiKeyPool.lines().map { it.trim() }).filter { it.isNotEmpty() }.distinct(),
-    )
     // ── Save button (outside any section — terminal action) ────────────
     Spacer(Modifier.height(20.dp))
     val saveOnce = rememberSaveOnce()

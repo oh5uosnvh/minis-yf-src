@@ -2586,6 +2586,9 @@
     <string name="quota_data_expired">資料已過期，請重新整理</string>
     <string name="quota_prepaid_no_percent">預付餘額沒有總額上限，因此不顯示百分比。</string>
     <string name="quota_account_rejected">服務商表示此帳號目前無法處理請求。</string>
+    <string name="quota_key_uncapped">Key 無上限</string>
+    <string name="quota_key_left">Key 剩餘 %1$s</string>
+    <string name="quota_key_uncapped_no_wallet">Key 無上限 · 未提供帳戶餘額</string>
     <string name="quota_no_limit">無上限</string>
     <string name="quota_pool_no_key_balance">此 Key 無獨立餘額</string>
     <string name="quota_of_used">已用 %1$s / %2$s</string>

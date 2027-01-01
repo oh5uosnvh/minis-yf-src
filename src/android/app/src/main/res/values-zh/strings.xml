@@ -2603,6 +2603,9 @@
     <string name="quota_data_expired">数据已过期，请刷新</string>
     <string name="quota_prepaid_no_percent">预付费余额没有总额上限，因此不显示百分比。</string>
     <string name="quota_account_rejected">服务商表示此账号当前无法处理请求。</string>
+    <string name="quota_key_uncapped">Key 无上限</string>
+    <string name="quota_key_left">Key 剩余 %1$s</string>
+    <string name="quota_key_uncapped_no_wallet">Key 无上限 · 未提供账户余额</string>
     <string name="quota_no_limit">无上限</string>
     <string name="quota_pool_no_key_balance">该 Key 无独立余额</string>
     <string name="quota_of_used">已用 %1$s / %2$s</string>

@@ -106,6 +106,8 @@ interface QuotaStrings {
     fun account(figure: String): String
     fun left(figure: String): String
     fun quota(): String
+    fun keyUncapped(): String = "No key limit"
+    fun keyRemaining(figure: String): String = "Key left $figure"
     fun role(role: QuotaAmounts.Role): String
     fun period(period: QuotaWindow.CalendarPeriod): String
     fun source(source: QuotaSource): String
@@ -246,7 +248,11 @@ object QuotaFormat {
         QuotaPool.Kind.spendCap, QuotaPool.Kind.allowance, QuotaPool.Kind.usageWindow -> {
             val u = status.utilization
             val r = pool.amounts?.remaining
+            val relayKey = pool.provenance.adapterId in setOf(RelayKind.newAPI.adapterId, RelayKind.liteLLM.adapterId)
+                && pool.kind != QuotaPool.Kind.usageWindow
             when {
+                relayKey && pool.unlimited -> strings.keyUncapped()
+                relayKey && r != null -> strings.keyRemaining(amount(r, pool.unit, locale, strings))
                 u != null -> {
                     val window = status.decidingWindowId?.let { "$it " }.orEmpty()
                     strings.account(window + percentUsedText(u.percent, strings))

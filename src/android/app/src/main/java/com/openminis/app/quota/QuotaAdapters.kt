@@ -74,7 +74,7 @@ data class QuotaInstanceDescriptor(
 
 object QuotaVendorDetector {
     fun vendor(d: QuotaInstanceDescriptor): QuotaVendor {
-        if (d.providerKind == QuotaInstanceDescriptor.ProviderKind.unsupported) return QuotaVendor.unknown
+
         if (d.isOpenCodeChannel) return QuotaVendor.openCode
         val host = d.customHost
         if (host != null) {
@@ -1507,19 +1507,21 @@ object QuotaResponseShape {
 /** [T-quota-relay-probe] Which relay family answered, and so which endpoint to use next time. */
 @Suppress("EnumEntryName")
 enum class RelayKind {
-    sub2api, newAPI, openAIBilling;
+    sub2api, newAPI, openAIBilling, liteLLM;
 
     val displayName: String
         get() = when (this) {
             sub2api -> "Sub2API"
             newAPI -> "New API"
             openAIBilling -> "OpenAI-compatible billing"
+            liteLLM -> "LiteLLM"
         }
 
     val path: String
         get() = when (this) {
             sub2api -> "/v1/usage"
-            newAPI -> "/api/usage/token"
+            newAPI -> "/api/usage/token/"
+            liteLLM -> "/key/info"
             openAIBilling -> "/v1/dashboard/billing/subscription"
         }
 
@@ -1546,11 +1548,11 @@ enum class RelayKind {
  * 1. Sub2API `GET /v1/usage` - a boolean `isValid` marks it. Modes:
  *    `quota_limited` (quota.remaining / limit / used), wallet (`balance`),
  *    subscription (`remaining`, -1 = unlimited). USD.
- * 2. New API `GET /api/usage/token` - `data.total_granted / total_used /
- *    total_available / unlimited_quota` in the relay's quota units (shown as
- *    units: the per-dollar rate is a per-site setting, never assumed).
+ * 2. New API `GET /api/usage/token/` plus public `/api/status`: Key cap,
+ *    a separately reported `user_quota` wallet or plan, and site units.
  * 3. OpenAI-compatible `GET /v1/dashboard/billing/subscription` (+ `/usage`):
  *    `hard_limit_usd` (>= 1e8 = unlimited), `total_usage` in cents.
+ * 4. LiteLLM `GET /key/info`: self Key spend and configured budget.
  * CLIProxyAPI has no endpoint a client key can read, so it probes as "none found".
  *
  * Requests go only to the relay the instance already sends its chats to, with
@@ -1574,7 +1576,8 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         if (raw.isNullOrEmpty()) return null
         val uri = runCatching { URI(raw) }.getOrNull() ?: return null
         val scheme = uri.scheme?.lowercase()
-        if ((scheme != "https" && scheme != "http") || uri.host.isNullOrEmpty()) return null
+        if ((scheme != "https" && scheme != "http") || uri.host.isNullOrEmpty() ||
+            uri.rawUserInfo != null || uri.rawQuery != null || uri.rawFragment != null) return null
         var path = uri.rawPath.orEmpty().trimEnd('/')
         if (path.lowercase().endsWith("/v1")) path = path.dropLast(3)
         path = path.trimEnd('/')
@@ -1584,75 +1587,68 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
     override suspend fun fetch(ctx: QuotaFetchContext): QuotaFetchOutcome {
         val root = root(ctx.descriptor)
             ?: throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "relay has no usable base URL")
-        val order = ctx.relayKindHint?.let { listOf(it) } ?: RelayKind.entries
-        val errors = mutableListOf<QuotaFetchError>()
+        val order = (listOfNotNull(ctx.relayKindHint) + RelayKind.entries).distinct()
         for (kind in order) {
             try {
                 val snap = query(kind, root, ctx)
-                return QuotaFetchOutcome(snap, isComplete = true, partialErrors = errors, relayKind = kind)
+                return QuotaFetchOutcome(snap, isComplete = true, relayKind = kind)
             } catch (e: QuotaFetchError) {
-                // A known type that now refuses is reported as is (key rejected,
-                // rate limited...). While probing, move on to the next family.
-                if (ctx.relayKindHint != null) throw e
-                errors += e
+                // Never keep sending the credential after authentication or rate-limit errors.
+                if (!e.missingRoute()) throw e
             }
-        }
-        // Every family refused the key -> it is the key (or the relay's policy),
-        // not a missing endpoint. Anything else -> no endpoint found.
-        val first = errors.firstOrNull()
-        if (first != null && errors.all { it.kind == QuotaError.Kind.unauthorized || it.kind == QuotaError.Kind.forbidden }) {
-            throw first
         }
         val checked = order.joinToString(", ") { it.path }
         throw QuotaFetchError(QuotaError.Kind.notFound, "no balance endpoint on this relay (checked $checked)")
     }
 
+    private fun QuotaFetchError.missingRoute() =
+        kind == QuotaError.Kind.notFound || kind == QuotaError.Kind.unsupportedResponse || httpStatus == 405
+
     private suspend fun query(kind: RelayKind, root: String, ctx: QuotaFetchContext): UpstreamQuotaSnapshot {
-        suspend fun get(path: String): QuotaHttpResponse {
-            val r = ctx.transport.get(root + path, ctx.credential, ctx.extraHeaders)
+        suspend fun get(path: String, public: Boolean = false): ByteArray {
+            val r = ctx.transport.get(root + path, if (public) "" else ctx.credential,
+                if (public) emptyMap() else ctx.extraHeaders)
             QuotaHttp.error(r, path, ctx.now)?.let { throw it }
-            return r
+            return r.body
+        }
+        suspend fun optional(path: String, public: Boolean = false): ByteArray? = try {
+            get(path, public)
+        } catch (e: QuotaFetchError) {
+            if (e.kind == QuotaError.Kind.rateLimited || (!public && !e.missingRoute())) throw e
+            null
+        } catch (e: java.io.IOException) {
+            if (!public) throw e
+            null
+        }
+        suspend fun either(path: String, alt: String): ByteArray = try {
+            get(path)
+        } catch (e: QuotaFetchError) {
+            // Only documented same-origin aliases; never follow a Location with a Key.
+            if (!e.missingRoute() && e.httpStatus !in listOf(301, 307, 308)) throw e
+            get(alt)
         }
         val host = runCatching { URI(root).host }.getOrNull().orEmpty()
         return when (kind) {
-            RelayKind.sub2api -> parseSub2API(get(kind.path).body, ctx.subjectId, host, ctx.now)
+            RelayKind.sub2api -> parseSub2API(get(kind.path), ctx.subjectId, host, ctx.now)
             RelayKind.newAPI -> {
-                val body = get(kind.path).body
-                // [YF-magpie-quota-unlimited] An unlimited key whose relay
-                // tells no user_quota still reports the account's spend at
-                // /v1/dashboard/billing/usage: fetch it so the card shows the
-                // spend beside "unlimited" instead of an error.
-                val needUsage = newAPINeedsBillingUsage(body)
-                val usage = if (needUsage) runCatching { get("/v1/dashboard/billing/usage").body }.getOrNull() else null
-                parseNewAPI(body, ctx.subjectId, host, ctx.now, usage)
+                val body = either(kind.path, kind.path.trimEnd('/'))
+                newAPIToken(body) // Do not fetch public status for an HTML or unrelated response.
+                val status = optional("/api/status", public = true)
+                val usage = if (newAPINeedsBillingUsage(body)) optional("/v1/dashboard/billing/usage") else null
+                parseNewAPI(body, ctx.subjectId, host, ctx.now, usage, status)
             }
             RelayKind.openAIBilling -> {
-                // [YF-magpie-quota] OpenAI's old credit query, which relays still
-                // answer, is read where the subscription query is not there.
                 val sub = try {
-                    get(kind.path).body
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
+                    either(kind.path, "/dashboard/billing/subscription")
                 } catch (e: QuotaFetchError) {
-                    if (e.kind != QuotaError.Kind.notFound && e.kind != QuotaError.Kind.unsupportedResponse) throw e
-                    try {
-                        get("/v1/dashboard/billing/credit_grants").body
-                    } catch (e2: kotlinx.coroutines.CancellationException) {
-                        throw e2
-                    } catch (e2: QuotaFetchError) {
-                        if (e2.kind != QuotaError.Kind.notFound) throw e2
-                        throw e
-                    }
+                    if (!e.missingRoute()) throw e
+                    either("/v1/dashboard/billing/credit_grants", "/dashboard/billing/credit_grants")
                 }
-                val usage = try {
-                    get("/v1/dashboard/billing/usage").body
-                } catch (e: kotlinx.coroutines.CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    null
-                }
-                parseOpenAIBilling(sub, usage, ctx.subjectId, host, ctx.now)
+                val status = optional("/api/status", public = true)
+                val usage = optional("/v1/dashboard/billing/usage") ?: optional("/dashboard/billing/usage")
+                parseOpenAIBilling(sub, usage, ctx.subjectId, host, ctx.now, status)
             }
+            RelayKind.liteLLM -> parseLiteLLM(get(kind.path), ctx.subjectId, host, ctx.now)
         }
     }
 
@@ -1685,6 +1681,8 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         val isValid = o.bool("isValid")
             ?: throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "no isValid: not Sub2API")
         val prov = provenance(RelayKind.sub2api, relayHost)
+        val unitCode = (o.str("unit") ?: o.obj("quota")?.str("unit"))?.uppercase(java.util.Locale.ROOT)
+            ?.takeIf { it.matches(Regex("[A-Z]{3}")) } ?: "USD"
         val keyUsed = o.obj("usage")?.obj("total")?.dec("actual_cost")
         val key = QuotaPoolKey.of(subjectId, "relay")
         val verdict = if (!isValid) QuotaPool.Verdict.rejected else null
@@ -1746,17 +1744,18 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         }
 
         var pool = QuotaPool(
-            id = key, subjectId = subjectId, kind = QuotaPool.Kind.prepaidBalance, unit = QuotaUnit.Currency("USD"),
+            id = key, subjectId = subjectId, kind = QuotaPool.Kind.prepaidBalance, unit = QuotaUnit.Currency(unitCode),
             vendorLabel = "Sub2API", verdict = verdict, provenance = prov, observedAt = now,
         )
         when {
             o.str("mode") == "quota_limited" -> {
                 val q = o.obj("quota")
                 val limit = q?.dec("limit")
-                val remaining = q?.dec("remaining")?.max(BigDecimal.ZERO)
-                val used = if (o["quota"] != null) q?.dec("used") else keyUsed
+                val used = if (q != null) q.dec("used") else keyUsed
+                val remaining = (q?.dec("remaining") ?: o.dec("remaining")
+                    ?: if (limit != null && used != null) limit.subtract(used) else null)?.max(BigDecimal.ZERO)
                 pool = pool.copy(
-                    kind = if (limit != null) QuotaPool.Kind.spendCap else QuotaPool.Kind.prepaidBalance,
+                    kind = QuotaPool.Kind.spendCap,
                     vendorLabel = "Sub2API key quota",
                     amounts = QuotaAmounts(total = limit, used = used, remaining = remaining),
                     windows = keyLimits,
@@ -1791,93 +1790,107 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
 
     // New API
 
-    /**
-     * [YF-magpie-quota-unlimited] Whether [body] is new-api's key query for an
-     * unlimited key whose relay tells no `user_quota` - the one shape magpie
-     * refuses (newAPIKeyField -> errNewAPIUnlimitedKey).
-     */
-    fun newAPINeedsBillingUsage(body: ByteArray): Boolean = runCatching {
+    // New API's public site settings define denomination, not the URL or hostname.
+    private data class RelayUnits(val unit: QuotaUnit, val divisor: BigDecimal = BigDecimal.ONE, val rate: BigDecimal = BigDecimal.ONE) {
+        fun fromPoints(value: BigDecimal?): BigDecimal? = value?.divide(divisor, java.math.MathContext.DECIMAL128)
+            ?.multiply(rate)?.canonical()
+        fun fromBilling(value: BigDecimal?): BigDecimal? = value?.multiply(rate)?.canonical()
+    }
+
+    private fun statusData(body: ByteArray?) = body?.let {
+        runCatching { QuotaHttp.json.parseToJsonElement(it.decodeToString()) as? JsonObject }.getOrNull()
+    }?.let { it.obj("data") ?: it }
+
+    private fun siteUnits(statusBody: ByteArray?, billing: Boolean = false): RelayUnits {
+        val d = statusData(statusBody)
+        val divisor = d?.dec("quota_per_unit")?.takeIf { it.signum() > 0 } ?: BigDecimal(500_000)
+        val type = d?.str("quota_display_type")?.uppercase(java.util.Locale.ROOT)
+            ?: if (d?.bool("display_in_currency") == false) "TOKENS" else "USD"
+        return when (type) {
+            "TOKENS" -> RelayUnits(QuotaUnit.Tokens(QuotaUnit.TokenKind.total))
+            "CNY" -> {
+                val rate = d?.dec("usd_exchange_rate")?.takeIf { it.signum() > 0 }
+                if (rate == null && !billing) RelayUnits(QuotaUnit.Currency("USD"), divisor)
+                else RelayUnits(QuotaUnit.Currency("CNY"), divisor, if (billing) BigDecimal.ONE else rate ?: BigDecimal.ONE)
+            }
+            "CUSTOM" -> {
+                val symbol = d?.str("custom_currency_symbol")?.trim()?.takeIf { it.isNotEmpty() && it.length <= 8 && it.none { c -> c.isISOControl() } }
+                val rate = d?.dec("custom_currency_exchange_rate")?.takeIf { it.signum() > 0 }
+                if (symbol == null || rate == null) RelayUnits(QuotaUnit.Currency("USD"), divisor)
+                else RelayUnits(QuotaUnit.Custom(symbol), divisor, rate)
+            }
+            else -> RelayUnits(QuotaUnit.Currency("USD"), divisor)
+        }
+    }
+
+    private fun newAPIToken(body: ByteArray): JsonObject {
         val o = obj(body, RelayKind.newAPI)
-        val d = o.obj("data") ?: return false
-        val unlimited = d.bool("unlimited_quota") == true || (d.dec("total_granted")?.signum() ?: 1) < 0
-        val q = d.obj("user_quota")
-        unlimited && (q == null || (q.dec("total_available") == null && q.dec("subscription_available") == null))
+        val d = o.obj("data") ?: o
+        if (o.bool("success") == false || o.bool("code") == false ||
+            (d.dec("total_granted") == null && d.dec("total_available") == null && d.obj("user_quota") == null)) {
+            throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "not New API token usage")
+        }
+        return d
+    }
+
+    private fun JsonObject.unlimitedNewAPI() = bool("unlimited_quota") == true || (dec("total_granted")?.signum() ?: 1) < 0
+
+    fun newAPINeedsBillingUsage(body: ByteArray): Boolean = runCatching {
+        val d = newAPIToken(body)
+        d.unlimitedNewAPI() && d.dec("total_used") == null && d.obj("user_quota")?.let {
+            it.dec("total_available") != null || it.dec("subscription_available") != null
+        } != true
     }.getOrDefault(false)
 
-    /**
-     * [YF-magpie-quota] 1:1 port of magpie's new-api reads (`newAPIKeyField`,
-     * newAPIKeyPath / newAPIUserQuotaPath / newAPIUserSumPath / newAPIUserSubPath):
-     * $1 = 500000 units. An unlimited key has no quota of its own; the
-     * account's (`data.user_quota`) is read in its place, else the key is said
-     * to tell no balance (never $0).
-     *
-     * [YF-magpie-quota-unlimited] An unlimited key on a relay that does not
-     * tell `user_quota` (infistar.ai: `unlimited_quota:true` with no
-     * `user_quota`, while its `/v1/dashboard/billing/usage` still reports the
-     * account's spend) is shown as [QuotaPool.Kind.allowance] marked
-     * [QuotaPool.unlimited] with `used` from that query: the key is not
-     * capped, and what the account has spent is still worth a line. magpie
-     * itself says "no balance" for this shape (newAPIKeyField), so the card
-     * is Minis' own, never a fake remaining amount.
-     */
-    fun parseNewAPI(data: ByteArray, subjectId: QuotaSubjectID, relayHost: String, now: Long, billingUsage: ByteArray? = null): UpstreamQuotaSnapshot {
-        val o = obj(data, RelayKind.newAPI)
-        val d = o.obj("data")
-        if (d == null || (d["total_granted"] == null && d["total_available"] == null && d["user_quota"] == null)) {
-            throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "no data.total_granted: not New API")
-        }
-        val units = BigDecimal(500000)
-        fun usd(v: BigDecimal?): BigDecimal? = v?.divide(units, java.math.MathContext.DECIMAL128)?.let {
-            if (it.signum() == 0) BigDecimal.ZERO else it.stripTrailingZeros()
-        }
-        val unlimited = d.bool("unlimited_quota") == true || (d.dec("total_granted")?.signum() ?: 1) < 0
-        val key = QuotaPoolKey.of(subjectId, "relay")
-        val label = d.str("name")?.let { "New API · $it" } ?: "New API token quota"
-        val prov = provenance(RelayKind.newAPI, relayHost)
-        if (!unlimited) {
-            val pool = QuotaPool(
-                id = key, subjectId = subjectId, kind = QuotaPool.Kind.allowance, unit = QuotaUnit.Currency("USD"),
-                vendorLabel = label,
-                amounts = QuotaAmounts(total = usd(d.dec("total_granted")), used = usd(d.dec("total_used")), remaining = usd(d.dec("total_available"))),
-                provenance = prov, observedAt = now,
-            )
-            return snapshot(pool, RelayKind.newAPI, subjectId, relayHost, now)
-        }
+    fun parseNewAPI(
+        data: ByteArray, subjectId: QuotaSubjectID, relayHost: String, now: Long,
+        billingUsage: ByteArray? = null, status: ByteArray? = null,
+    ): UpstreamQuotaSnapshot {
+        val d = newAPIToken(data)
+        val display = siteUnits(status)
         val q = d.obj("user_quota")
         val wallet = q?.dec("total_available")
         val plan = q?.dec("subscription_available")
-        if (q != null && (wallet != null || plan != null)) {
-            val sum = (wallet ?: BigDecimal.ZERO).add(plan ?: BigDecimal.ZERO)
-            val pool = QuotaPool(
-                id = key, subjectId = subjectId, kind = QuotaPool.Kind.allowance, unit = QuotaUnit.Currency("USD"),
-                vendorLabel = if (plan != null && wallet == null) "$label · plan" else "$label · account",
-                amounts = QuotaAmounts(remaining = usd(sum)),
-                provenance = prov, observedAt = now,
-            )
-            return snapshot(pool, RelayKind.newAPI, subjectId, relayHost, now)
+        val key = QuotaPoolKey.of(subjectId, "relay")
+        val prov = provenance(RelayKind.newAPI, relayHost)
+        val name = d.str("name")?.take(80)
+        val pools = mutableListOf<QuotaPool>()
+        fun pool(id: QuotaPoolKey, kind: QuotaPool.Kind, label: String, amounts: QuotaAmounts,
+                 unit: QuotaUnit = display.unit, unlimited: Boolean = false) =
+            QuotaPool(id = id, subjectId = subjectId, kind = kind, unit = unit, vendorLabel = label,
+                amounts = amounts, unlimited = unlimited, provenance = prov, observedAt = now)
+        if (wallet != null) pools += pool(QuotaPoolKey.of(subjectId, "relay-wallet"), QuotaPool.Kind.prepaidBalance,
+            "New API", QuotaAmounts(remaining = display.fromPoints(wallet)))
+        if (plan != null) pools += pool(QuotaPoolKey.of(subjectId, "relay-plan"), QuotaPool.Kind.usageWindow,
+            "New API · Subscription", QuotaAmounts(remaining = display.fromPoints(plan)))
+        if (!d.unlimitedNewAPI()) {
+            pools += pool(key, QuotaPool.Kind.allowance, "New API · ${name ?: "Key quota"}", QuotaAmounts(
+                total = display.fromPoints(d.dec("total_granted")), used = display.fromPoints(d.dec("total_used")),
+                remaining = display.fromPoints(d.dec("total_available")),
+            ))
+        } else if (pools.isEmpty()) {
+            // Upstream token.go reads token.RemainQuota even for UnlimitedQuota.
+            // Only user_quota is a wallet. Do not infer remaining from unused metadata.
+            val tokenUsed = display.fromPoints(d.dec("total_used"))
+            val billing = siteUnits(status, billing = true)
+            val billed = billing.fromBilling(statusData(billingUsage)?.dec("total_usage")?.movePointLeft(2))
+            pools += pool(key, QuotaPool.Kind.allowance, "New API · ${name ?: "Key quota"}",
+                QuotaAmounts(used = tokenUsed ?: billed), if (tokenUsed != null || billed == null) display.unit else billing.unit, unlimited = true)
         }
-        // [YF-magpie-quota-unlimited] unlimited key, relay tells no user_quota:
-        // the account's spend from /v1/dashboard/billing/usage. new-api's
-        // GetUsage sends `total_usage = amount * 100` (cents of the display
-        // currency), the same unit parseOpenAIBilling divides by 100.
-        val spent = billingUsage?.let { b ->
-            runCatching { QuotaHttp.json.parseToJsonElement(b.decodeToString()) as? JsonObject }.getOrNull()
-                ?.let { it.obj("data") ?: it }?.dec("total_usage")
-        }?.divide(BigDecimal(100))?.let { it.stripTrailingZeros() }
-        if (spent != null) {
-            val pool = QuotaPool(
-                id = key, subjectId = subjectId, kind = QuotaPool.Kind.allowance, unit = QuotaUnit.Currency("USD"),
-                vendorLabel = "$label · unlimited",
-                amounts = QuotaAmounts(used = spent),
-                unlimited = true,
-                provenance = prov, observedAt = now,
-            )
-            return snapshot(pool, RelayKind.newAPI, subjectId, relayHost, now)
-        }
-        throw QuotaFetchError(
-            QuotaError.Kind.unsupportedResponse,
-            "this key has no quota of its own (unlimited), so the relay tells it no balance: turn on \"Allow querying user quota\" for the key on the relay's site, or give the account's access token and user ID in the key's Advanced",
-        )
+        return UpstreamQuotaSnapshot(subjectId = subjectId, provenance = prov, capturedAt = now, pools = pools,
+            bindings = pools.map { accountWideBinding(it.id) })
+    }
+
+    private fun parseLiteLLM(data: ByteArray, subjectId: QuotaSubjectID, host: String, now: Long): UpstreamQuotaSnapshot {
+        val info = obj(data, RelayKind.liteLLM).obj("info")
+        val spent = info?.dec("spend")?.takeIf { it.signum() >= 0 }
+            ?: throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "not LiteLLM self key info")
+        val max = (info.dec("max_budget") ?: info.obj("litellm_budget_table")?.dec("max_budget"))?.takeIf { it.signum() > 0 }
+        val pool = QuotaPool(id = QuotaPoolKey.of(subjectId, "relay"), subjectId = subjectId,
+            kind = QuotaPool.Kind.spendCap, unit = QuotaUnit.Currency("USD"), vendorLabel = "LiteLLM · Key budget",
+            amounts = QuotaAmounts(total = max, used = spent, remaining = max?.subtract(spent)?.max(BigDecimal.ZERO)),
+            unlimited = max == null, provenance = provenance(RelayKind.liteLLM, host), observedAt = now)
+        return snapshot(pool, RelayKind.liteLLM, subjectId, host, now)
     }
 
     // OpenAI-compatible billing
@@ -1888,14 +1901,16 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         subjectId: QuotaSubjectID,
         relayHost: String,
         now: Long,
+        status: ByteArray? = null,
     ): UpstreamQuotaSnapshot {
         fun unwrap(o: JsonObject): JsonObject = o.obj("data") ?: o
         val sub = unwrap(obj(subscription, RelayKind.openAIBilling))
         val use = usage?.let { runCatching { QuotaHttp.json.parseToJsonElement(it.decodeToString()) as? JsonObject }.getOrNull() }
             ?.let(::unwrap) ?: JsonObject(emptyMap())
         val key = QuotaPoolKey.of(subjectId, "relay")
+        val display = siteUnits(status, billing = true)
         var pool = QuotaPool(
-            id = key, subjectId = subjectId, kind = QuotaPool.Kind.spendCap, unit = QuotaUnit.Currency("USD"),
+            id = key, subjectId = subjectId, kind = QuotaPool.Kind.spendCap, unit = display.unit,
             vendorLabel = "Relay billing", provenance = provenance(RelayKind.openAIBilling, relayHost), observedAt = now,
         )
         val usedUSD = use.dec("total_usage")?.divide(BigDecimal(100))?.canonical() ?: use.dec("used_usd")
@@ -1905,15 +1920,17 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         val creditAvailable = sub.dec("total_available")
         pool = when {
             creditAvailable != null -> pool.copy(
-                kind = QuotaPool.Kind.prepaidBalance,
+                kind = QuotaPool.Kind.prepaidBalance, unit = QuotaUnit.Currency("USD"),
                 amounts = QuotaAmounts(total = sub.dec("total_granted"), used = sub.dec("total_used"), remaining = creditAvailable),
             )
-            balance != null -> pool.copy(kind = QuotaPool.Kind.prepaidBalance, amounts = QuotaAmounts(used = usedUSD, remaining = balance))
+            balance != null -> pool.copy(kind = QuotaPool.Kind.prepaidBalance, amounts = QuotaAmounts(
+                used = display.fromBilling(usedUSD), remaining = display.fromBilling(balance)))
             hard != null -> if (hard >= UNLIMITED_SENTINEL_USD) {
-                pool.copy(unlimited = true, amounts = usedUSD?.let { QuotaAmounts(used = it) })
+                pool.copy(unlimited = true, amounts = QuotaAmounts(used = display.fromBilling(usedUSD)))
             } else {
                 pool.copy(amounts = QuotaAmounts(
-                    total = hard, used = usedUSD, remaining = usedUSD?.let { hard.subtract(it).max(BigDecimal.ZERO).canonical() },
+                    total = display.fromBilling(hard), used = display.fromBilling(usedUSD),
+                    remaining = usedUSD?.let { display.fromBilling(hard.subtract(it).max(BigDecimal.ZERO)) },
                 ))
             }
             else -> throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "no hard_limit_usd / balance: not a billing API")

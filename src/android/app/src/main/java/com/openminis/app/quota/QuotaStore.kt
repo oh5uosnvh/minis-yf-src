@@ -397,7 +397,11 @@ object QuotaStore {
             else -> {
                 val credential = credential(instance)
                     ?: return note(instanceId, QuotaSubject.NotConfiguredReason.missingCredential)
-                subjectId = QuotaSubjectID(adapter.vendor, QuotaAccountKey.derive(credential))
+                val fingerprintInput = if (adapter.vendor == QuotaVendor.customRelay) {
+                    // The same key string on two relay origins does not identify the same account.
+                    "${RelayQuotaAdapter.root(d)}\n$credential"
+                } else credential
+                subjectId = QuotaSubjectID(adapter.vendor, QuotaAccountKey.derive(fingerprintInput))
                 attach(instanceId, subjectId, QuotaAccountKey.mask(credential))
                 credentialSource = { credential }
             }
@@ -496,7 +500,7 @@ object QuotaStore {
                 val capKey = d.capabilityKey
                 val rec = st.capabilities[capKey]
                 val relayKind = outcome.relayKind
-                val probedRelay = relayKind != null && ctx.relayKindHint == null
+                val probedRelay = relayKind != null && relayKind != ctx.relayKindHint
                 val capabilities = if (rec?.status != QuotaCapabilityRecord.Status.supported || probedRelay ||
                     QuotaCapabilityGate.shouldProbe(rec, now, userRequested = false, policy = policy)
                 ) {
@@ -927,6 +931,9 @@ object QuotaStore {
      */
     private fun credential(instance: ProviderInstance): String? {
         val repo = repository ?: return null
+        if (instance.credentialType == ProviderCredential.apiKey) {
+            return repo.usableApiKey(instance)?.trim()?.takeIf { it.isNotEmpty() }
+        }
         repo.loadApiKey(instance.id)?.trim()?.takeIf { it.isNotEmpty() }?.let { return it }
         val ctx = appContext ?: return null
         return OAuthManager.forInstance(ctx, instance)?.loadManualBearerToken()?.trim()?.takeIf { it.isNotEmpty() }

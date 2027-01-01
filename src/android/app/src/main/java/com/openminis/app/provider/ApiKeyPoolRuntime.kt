@@ -5,18 +5,11 @@ import com.openminis.app.data.model.KeyRotationStrategy
 import com.openminis.app.data.model.LLMError
 
 internal class ApiKeyPoolRuntime(initial: ApiKeyPoolConfig) {
-    private data class State(val key: String, val enabled: Boolean, var cooldownUntil: Long = 0L, var quotaUntil: Long = 0L, var low: Boolean = false, var disabled: Boolean = false, var failures: Int = 0)
+    private data class State(val key: String, val enabled: Boolean, var cooldownUntil: Long = 0L, var disabled: Boolean = false, var failures: Int = 0)
     private val lock = Any()
     @Volatile private var config = initial
     @Volatile private var states = initial.entries.map { State(it.key, it.enabled) }
     private var cursor = 0
-
-    fun balance(key: String, left: Double, usd: Boolean, reset: Long?) = synchronized(lock) {
-        val state = states.firstOrNull { it.key == key } ?: return@synchronized
-        val now = System.currentTimeMillis()
-        state.low = usd && left < 0.1
-        state.quotaUntil = if (left <= 0) reset?.takeIf { it > now } ?: (now + 1_800_000) else 0L
-    }
 
     fun update(next: ApiKeyPoolConfig) = synchronized(lock) {
         config = next
@@ -38,9 +31,8 @@ internal class ApiKeyPoolRuntime(initial: ApiKeyPoolConfig) {
                             states.indices.map { (cursor + it) % states.size }
                     }
                     val available = order.filter { states[it].key !in tried && states[it].enabled && !states[it].disabled &&
-                        states[it].cooldownUntil <= now && states[it].quotaUntil <= now }
-                    val best = if (config.strategy == KeyRotationStrategy.sequential) available.firstOrNull { !states[it].low } else null
-                    (best ?: available.firstOrNull())
+                        states[it].cooldownUntil <= now }
+                    available.firstOrNull()
                         ?.also {
                             tried += states[it].key
                             if (config.strategy == KeyRotationStrategy.rotate) cursor = (it + 1) % states.size

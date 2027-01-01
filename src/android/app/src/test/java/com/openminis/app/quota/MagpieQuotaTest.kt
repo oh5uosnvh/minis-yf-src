@@ -358,14 +358,15 @@ class MagpieQuotaTest {
         val p1 = RelayQuotaAdapter.parseNewAPI(plain.toByteArray(), rsub, "r", now).pools.single()
         assertTrue(p1.unit == QuotaUnit.Currency("USD") && same(p1.amounts?.total, "2") && same(p1.amounts?.used, "0.5") && same(p1.amounts?.remaining, "1.5"))
         val unl = """{"code":true,"data":{"name":"x","total_granted":0,"total_used":0,"total_available":-4280000,"unlimited_quota":true,"user_quota":{"total_available":2500000,"subscription_available":500000}}}"""
-        val p2 = RelayQuotaAdapter.parseNewAPI(unl.toByteArray(), rsub, "r", now).pools.single()
-        assertTrue("wallet + plan summed, not the key's -$8.56", same(p2.amounts?.remaining, "6") && p2.vendorLabel?.endsWith("account") == true)
+        val pools = RelayQuotaAdapter.parseNewAPI(unl.toByteArray(), rsub, "r", now).pools
+        assertTrue(same(pools.single { it.kind == QuotaPool.Kind.prepaidBalance }.amounts?.remaining, "5"))
+        assertTrue(same(pools.single { it.kind == QuotaPool.Kind.usageWindow }.amounts?.remaining, "1"))
         val unlPlanOnly = """{"code":true,"data":{"total_granted":0,"unlimited_quota":true,"user_quota":{"subscription_available":1000000}}}"""
         val p3 = RelayQuotaAdapter.parseNewAPI(unlPlanOnly.toByteArray(), rsub, "r", now).pools.single()
-        assertTrue(same(p3.amounts?.remaining, "2") && p3.vendorLabel?.endsWith("plan") == true)
+        assertTrue(p3.kind == QuotaPool.Kind.usageWindow && same(p3.amounts?.remaining, "2"))
         val unlNone = """{"code":true,"data":{"total_granted":0,"unlimited_quota":true}}"""
-        val e = runCatching { RelayQuotaAdapter.parseNewAPI(unlNone.toByteArray(), rsub, "r", now) }.exceptionOrNull() as QuotaFetchError
-        assertTrue(e.kind == QuotaError.Kind.unsupportedResponse && e.detail.contains("Allow querying user quota"))
+        val p4 = RelayQuotaAdapter.parseNewAPI(unlNone.toByteArray(), rsub, "r", now).pools.single()
+        assertTrue(p4.unlimited && p4.amounts?.remaining == null)
     }
 
     // ── infistar.ai: unlimited new-api key, relay tells no user_quota ───────
@@ -374,18 +375,15 @@ class MagpieQuotaTest {
     private val infistarUsage = """{"object":"list","total_usage":4.4774}"""
 
     @Test fun `New API unlimited key with no user_quota shows spend beside unlimited, not an error`() {
-        // the relay's own query says unlimited and tells no account quota
-        assertTrue(RelayQuotaAdapter.newAPINeedsBillingUsage(infistarToken.toByteArray()))
+        // The relay already returned the key's spend; no additional request is needed.
+        assertFalse(RelayQuotaAdapter.newAPINeedsBillingUsage(infistarToken.toByteArray()))
         val p = RelayQuotaAdapter.parseNewAPI(infistarToken.toByteArray(), rsub, "infistar.ai", now, infistarUsage.toByteArray()).pools.single()
         assertTrue(p.unlimited && p.kind == QuotaPool.Kind.allowance && p.unit == QuotaUnit.Currency("USD"))
-        assertTrue(p.vendorLabel == "New API · 默认令牌 · unlimited")
         assertTrue(same(p.amounts?.used, "0.044774") && p.amounts?.remaining == null && p.amounts?.total == null)
-        // no usage reply either: still the relay's own message, never $0
-        val e = runCatching { RelayQuotaAdapter.parseNewAPI(infistarToken.toByteArray(), rsub, "infistar.ai", now) }.exceptionOrNull() as QuotaFetchError
-        assertTrue(e.kind == QuotaError.Kind.unsupportedResponse && e.detail.contains("Allow querying user quota"))
-        // the fetch path asks /v1/dashboard/billing/usage only for this shape
+        val noSpend = """{"code":true,"data":{"total_granted":500000,"unlimited_quota":true}}"""
+        assertTrue(RelayQuotaAdapter.newAPINeedsBillingUsage(noSpend.toByteArray()))
         val t = UrlTransport(mapOf(
-            "relay.example.com/api/usage/token" to (200 to infistarToken),
+            "relay.example.com/api/usage/token/" to (200 to noSpend),
             "relay.example.com/v1/dashboard/billing/usage" to (200 to infistarUsage),
         ))
         val o = fetch(RelayQuotaAdapter, desc("https://relay.example.com/v1"), t, key = "sk-relay").getOrThrow()

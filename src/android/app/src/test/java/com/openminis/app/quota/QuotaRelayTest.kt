@@ -23,8 +23,10 @@ class QuotaRelayTest {
 
     private class RouteTransport(private val routes: Map<String, Pair<Int, String>>) : QuotaHttpTransport {
         val hits = mutableListOf<String>()
+        val bearers = mutableListOf<String>()
         override suspend fun get(url: String, bearer: String, headers: Map<String, String>): QuotaHttpResponse {
             hits += url
+            bearers += bearer
             val (code, body) = routes[URI(url).path] ?: (404 to "404 page not found")
             return QuotaHttpResponse(code, body.toByteArray(), emptyMap())
         }
@@ -54,10 +56,10 @@ class QuotaRelayTest {
     }
 
     @Test fun `New API detected on the second endpoint, quota units kept`() {
-        val t = RouteTransport(mapOf("/api/usage/token" to (200 to newAPI)))
+        val t = RouteTransport(mapOf("/api/usage/token/" to (200 to newAPI)))
         val o = run(t).getOrThrow()
         assertEquals(RelayKind.newAPI, o.relayKind)
-        assertEquals(2, t.hits.size)
+        assertEquals(3, t.hits.size)
         // [YF-magpie-quota] new-api's units are dollars at 500000 per $1
         // (magpie's newAPIKeyPath), not a bare "quota" counter.
         val p = o.snapshot.pools.first()
@@ -66,10 +68,63 @@ class QuotaRelayTest {
         assertEquals(0.25, QuotaBarRules.poolFraction(p)!!, 1e-9)
     }
 
+    @Test fun `Infistar live schema stays uncapped without a fabricated wallet in either original view`() {
+        val t = RouteTransport(mapOf(
+            "/api/usage/token/" to (200 to """{"code":true,"data":{"object":"token_usage","total_granted":500000,"total_available":500000,"total_used":0,"unlimited_quota":true}}"""),
+            "/api/status" to (200 to """{"success":true,"data":{"quota_display_type":"CNY","quota_per_unit":500000,"usd_exchange_rate":6.676298}}"""),
+        ))
+        val o = run(t, base = "https://infistar.ai/v1", hint = RelayKind.newAPI).getOrThrow()
+        val pool = o.snapshot.pools.single()
+        assertEquals(listOf("https://infistar.ai/api/usage/token/", "https://infistar.ai/api/status"), t.hits)
+        assertEquals(listOf("sk-relay", ""), t.bearers)
+        assertTrue(pool.unlimited && pool.amounts?.remaining == null && same(pool.amounts?.used, "0"))
+        assertEquals(QuotaUnit.Currency("CNY"), pool.unit)
+        val headline = QuotaHeadline.pick(o.snapshot.pools, now)!!
+        assertEquals("No key limit", QuotaPickerHintRules.headerText(headline.first, headline.second))
+    }
+
+    @Test fun `New API keeps wallet zero and subscription separate and converts exactly`() {
+        val status = """{"data":{"quota_display_type":"CNY","quota_per_unit":250000,"usd_exchange_rate":6.676298}}"""
+        val token = """{"data":{"unlimited_quota":true,"total_available":500000,"user_quota":{"total_available":0,"subscription_available":250000}}}"""
+        val pools = RelayQuotaAdapter.parseNewAPI(token.toByteArray(), rsub, "example.com", now,
+            status = status.toByteArray()).pools
+        val wallet = pools.single { it.kind == QuotaPool.Kind.prepaidBalance }
+        val subscription = pools.single { it.kind == QuotaPool.Kind.usageWindow }
+        assertEquals(QuotaUnit.Currency("CNY"), wallet.unit)
+        assertTrue(same(wallet.amounts?.remaining, "0"))
+        assertTrue(same(subscription.amounts?.remaining, "6.676298"))
+        val tokens = RelayQuotaAdapter.parseNewAPI(newAPI.toByteArray(), rsub, "example.com", now,
+            status = """{"data":{"quota_display_type":"TOKENS","quota_per_unit":500000}}""".toByteArray()).pools.single()
+        assertEquals(QuotaUnit.Tokens(QuotaUnit.TokenKind.total), tokens.unit)
+        assertTrue(same(tokens.amounts?.remaining, "750000"))
+    }
+
+    @Test fun `legacy alias and LiteLLM self budget work in native store format`() {
+        val old = RouteTransport(mapOf("/dashboard/billing/subscription" to (200 to """{"hard_limit_usd":42}"""),
+            "/dashboard/billing/usage" to (200 to """{"total_usage":200}""")))
+        assertTrue(same(run(old, hint = RelayKind.openAIBilling).getOrThrow().snapshot.pools.single().amounts?.remaining, "40"))
+        val lite = RouteTransport(mapOf("/key/info" to (200 to """{"info":{"spend":2.5,"max_budget":10}}""")))
+        val o = run(lite, hint = RelayKind.newAPI).getOrThrow()
+        assertEquals(RelayKind.liteLLM, o.relayKind)
+        assertTrue(same(o.snapshot.pools.single().amounts?.remaining, "7.5"))
+        assertTrue(lite.hits.none { '?' in it })
+    }
+
+    @Test fun `401 403 and 429 immediately stop other authenticated probes`() {
+        for (kind in RelayKind.entries) {
+            for (status in listOf(401, 403, 429)) {
+                val t = RouteTransport(mapOf(kind.path to (status to "{}")))
+                val err = run(t, hint = kind).exceptionOrNull() as QuotaFetchError
+                assertEquals(status, err.httpStatus)
+                assertEquals(1, t.hits.size)
+            }
+        }
+    }
+
     @Test fun `SPA HTML is not mistaken for a relay, billing detected`() {
         val html = "<!doctype html><html><body>SPA</body></html>"
         val t = RouteTransport(mapOf(
-            "/v1/usage" to (200 to html), "/api/usage/token" to (200 to html),
+            "/v1/usage" to (200 to html), "/api/usage/token/" to (200 to html),
             "/v1/dashboard/billing/subscription" to (200 to """{"object":"billing_subscription","hard_limit_usd":50,"has_payment_method":true}"""),
             "/v1/dashboard/billing/usage" to (200 to billingUse),
         ))
@@ -90,16 +145,16 @@ class QuotaRelayTest {
     @Test fun `nothing answers, every family refuses, hints and path prefixes`() {
         val none = run(RouteTransport(emptyMap())).exceptionOrNull() as QuotaFetchError
         assertTrue(none.kind == QuotaError.Kind.notFound && none.detail.contains("/v1/usage") &&
-            none.detail.contains("/api/usage/token") && none.detail.contains("/v1/dashboard/billing/subscription"))
+            none.detail.contains("/api/usage/token/") && none.detail.contains("/v1/dashboard/billing/subscription"))
         val all401 = run(RouteTransport(mapOf(
-            "/v1/usage" to (401 to "{}"), "/api/usage/token" to (401 to "{}"), "/v1/dashboard/billing/subscription" to (401 to "{}"),
+            "/v1/usage" to (401 to "{}"), "/api/usage/token/" to (401 to "{}"), "/v1/dashboard/billing/subscription" to (401 to "{}"),
         ))).exceptionOrNull() as QuotaFetchError
         assertEquals("the key, not a missing endpoint", QuotaError.Kind.unauthorized, all401.kind)
 
-        val t6 = RouteTransport(mapOf("/api/usage/token" to (200 to newAPI), "/v1/usage" to (200 to sub2Wallet)))
+        val t6 = RouteTransport(mapOf("/api/usage/token/" to (200 to newAPI), "/v1/usage" to (200 to sub2Wallet)))
         val o6 = run(t6, hint = RelayKind.newAPI).getOrThrow()
-        assertTrue("a known type skips the probe", o6.relayKind == RelayKind.newAPI && t6.hits == listOf("https://relay.example.com/api/usage/token"))
-        val t7 = RouteTransport(mapOf("/api/usage/token" to (401 to "{}")))
+        assertTrue("a known type skips the probe", o6.relayKind == RelayKind.newAPI && t6.hits == listOf("https://relay.example.com/api/usage/token/", "https://relay.example.com/api/status"))
+        val t7 = RouteTransport(mapOf("/api/usage/token/" to (401 to "{}")))
         val e7 = run(t7, hint = RelayKind.newAPI).exceptionOrNull() as QuotaFetchError
         assertTrue("no re-probe storm", e7.kind == QuotaError.Kind.unauthorized && t7.hits.size == 1)
         val t8 = RouteTransport(mapOf("/gw/v1/usage" to (200 to sub2Wallet)))
