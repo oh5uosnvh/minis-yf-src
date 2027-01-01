@@ -54,8 +54,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // YF build based on upstream 1.16 source tag (upstream source versionCode 48).
-        versionCode = 57
-        versionName = "1.16-yf.8"
+        versionCode = 58
+        versionName = "1.16-yf.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

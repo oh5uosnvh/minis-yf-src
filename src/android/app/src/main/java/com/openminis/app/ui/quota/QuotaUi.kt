@@ -114,8 +114,7 @@ class QuotaResourceStrings(private val context: Context) : QuotaStrings {
         QuotaSource.relayAccountLedger -> s(R.string.quota_source_relay)
         QuotaSource.derived -> s(R.string.quota_source_derived)
     }
-    override fun keyUncapped() = context.getString(R.string.quota_key_uncapped)
-    override fun keyRemaining(figure: String) = context.getString(R.string.quota_key_left, figure)
+    override fun reportedBalance(figure: String) = context.getString(R.string.quota_reported_balance_short, figure)
 }
 
 @Composable
@@ -249,6 +248,7 @@ object QuotaText {
                 pool.vendorLabel ?: context.getString(R.string.quota_pool_balance)
             }
         }
+        QuotaPool.Kind.reportedBalance -> context.getString(R.string.quota_reported_balance_title)
         QuotaPool.Kind.spendCap -> when (pool.vendorLabel) {
             // [FEAT-261116-06] A key that draws on its account has no figure of its own.
             com.openminis.app.quota.UpstreamAiHubMixQuotaAdapter.NO_KEY_BALANCE -> context.getString(R.string.quota_pool_no_key_balance)
@@ -262,6 +262,7 @@ object QuotaText {
     fun kindName(context: Context, kind: QuotaPool.Kind): String = context.getString(
         when (kind) {
             QuotaPool.Kind.prepaidBalance -> R.string.quota_pool_prepaid_balance
+            QuotaPool.Kind.reportedBalance -> R.string.quota_reported_balance_title
             QuotaPool.Kind.spendCap -> R.string.quota_pool_spend_limit
             QuotaPool.Kind.allowance -> R.string.quota_pool_allowance
             QuotaPool.Kind.usageWindow -> R.string.quota_pool_usage_limit
@@ -485,6 +486,13 @@ private fun PoolDetails(pool: QuotaPool, tone: QuotaTone, detailed: Boolean) {
         if ((pool.kind == QuotaPool.Kind.spendCap || pool.kind == QuotaPool.Kind.allowance) && total != null) {
             CapLine(pool, amounts, total, tone)
         }
+        if (pool.kind == QuotaPool.Kind.reportedBalance) {
+            Text(
+                context.getString(R.string.quota_reported_balance_note, pool.vendorLabel ?: pool.provenance.relayHost.orEmpty()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         if (detailed && pool.kind == QuotaPool.Kind.prepaidBalance) {
             Text(
                 context.getString(R.string.quota_prepaid_no_percent),
@@ -505,9 +513,7 @@ private fun PoolDetails(pool: QuotaPool, tone: QuotaTone, detailed: Boolean) {
     }
     pool.windows.forEach { QuotaWindowLine(it, pool) }
     if (pool.unlimited) {
-        // [YF-magpie-quota-unlimited] An unlimited relay key still tells what
-        // the account has spent (new-api's /v1/dashboard/billing/usage): show
-        // the spend under "No limit" instead of hiding it.
+        // Usage is secondary; an unlimited key does not imply wallet cover.
         amounts?.used?.let { used ->
             Text(
                 strings.used(QuotaFormat.amount(used, pool.unit, locale, strings)),
@@ -516,8 +522,8 @@ private fun PoolDetails(pool: QuotaPool, tone: QuotaTone, detailed: Boolean) {
             )
         }
         Text(
-            context.getString(if (pool.provenance.adapterId == com.openminis.app.quota.RelayKind.newAPI.adapterId)
-                R.string.quota_key_uncapped_no_wallet else R.string.quota_no_limit),
+            context.getString(if (pool.subjectId.vendor == com.openminis.app.quota.QuotaVendor.customRelay)
+                R.string.quota_wallet_not_reported else R.string.quota_no_limit),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -188,7 +188,10 @@ private fun ColumnScope.SectionContent(st: QuotaState, display: QuotaInstanceDis
         }
         is QuotaInstanceDisplay.Pools -> {
             val pools = st.poolsOf(display.subjectId)
-            val shared = st.bindingsOf(display.subjectId).any { it.target == QuotaPoolBinding.Target.Subject }
+            val shared = st.bindingsOf(display.subjectId).any {
+                it.target == QuotaPoolBinding.Target.Subject &&
+                    st.pools[it.poolKey]?.kind != QuotaPool.Kind.reportedBalance
+            }
             if (shared) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -579,7 +582,7 @@ private fun PoolSection(st: QuotaState, pool: QuotaPool) {
                 textAlign = TextAlign.End,
             )
         }
-        for (binding in scopes) {
+        for (binding in scopes.filter { pool.kind != QuotaPool.Kind.reportedBalance }) {
             QuotaDivider()
             Row(
                 verticalAlignment = Alignment.CenterVertically,

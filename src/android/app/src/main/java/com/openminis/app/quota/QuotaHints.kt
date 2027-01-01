@@ -142,6 +142,7 @@ object QuotaComposerHintRules {
             // "%@ used" already carries the meaning; the prefix says whose.
             pill.isPercent -> "${strings.quota()} ${pill.text}"
             pool?.kind == QuotaPool.Kind.prepaidBalance -> strings.balance(pill.text)
+            pool?.kind == QuotaPool.Kind.reportedBalance -> strings.reportedBalance(pill.text)
             else -> strings.left(pill.text)
         }
         return Segment(text, pill.text, pill.level)

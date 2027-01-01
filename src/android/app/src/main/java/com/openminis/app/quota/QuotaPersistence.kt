@@ -40,7 +40,7 @@ data class QuotaStoreFile(
     val instanceSubjects: Map<String, QuotaSubjectID> = emptyMap(),
 ) {
     companion object {
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
 
         private val json = Json {
             ignoreUnknownKeys = true
@@ -60,6 +60,25 @@ data class QuotaStoreFile(
             return file.takeIf { it.version <= CURRENT_VERSION }
         }
     }
+}
+
+/** Affected cached snapshots have no balance field. Refresh those on upgrade, not every startup. */
+internal fun QuotaStoreFile.refreshLegacyInfistar(): QuotaStoreFile {
+    val legacy = pools.filter {
+        it.provenance.adapterId == RelayKind.newAPI.adapterId &&
+            it.provenance.relayHost.equals("infistar.ai", ignoreCase = true) &&
+            it.kind == QuotaPool.Kind.allowance && it.unlimited && it.amounts?.remaining == null
+    }.map { it.subjectId }.toSet()
+    if (legacy.isEmpty() || version >= QuotaStoreFile.CURRENT_VERSION) return this
+    val ids = pools.filter { it.subjectId in legacy }.map { it.id }.toSet()
+    return copy(
+        version = QuotaStoreFile.CURRENT_VERSION,
+        pools = pools.filterNot { it.subjectId in legacy },
+        bindings = bindings.filterNot { it.poolKey in ids },
+        subjects = subjects.filterNot { it.id in legacy },
+        summaries = summaries.filterNot { it.subjectId in legacy },
+        instanceSubjects = instanceSubjects.filterValues { it !in legacy },
+    )
 }
 
 // MARK: - Single flight
@@ -106,8 +125,7 @@ interface QuotaStrings {
     fun account(figure: String): String
     fun left(figure: String): String
     fun quota(): String
-    fun keyUncapped(): String = "No key limit"
-    fun keyRemaining(figure: String): String = "Key left $figure"
+    fun reportedBalance(figure: String): String = "Available $figure"
     fun role(role: QuotaAmounts.Role): String
     fun period(period: QuotaWindow.CalendarPeriod): String
     fun source(source: QuotaSource): String
@@ -245,14 +263,15 @@ object QuotaFormat {
         QuotaPool.Kind.prepaidBalance -> pool.amounts?.remaining?.let {
             strings.balance(amount(it, pool.unit, locale, strings))
         }
+        QuotaPool.Kind.reportedBalance -> pool.amounts?.remaining?.let {
+            strings.reportedBalance(amount(it, pool.unit, locale, strings))
+        }
         QuotaPool.Kind.spendCap, QuotaPool.Kind.allowance, QuotaPool.Kind.usageWindow -> {
             val u = status.utilization
             val r = pool.amounts?.remaining
-            val relayKey = pool.provenance.adapterId in setOf(RelayKind.newAPI.adapterId, RelayKind.liteLLM.adapterId)
-                && pool.kind != QuotaPool.Kind.usageWindow
             when {
-                relayKey && pool.unlimited -> strings.keyUncapped()
-                relayKey && r != null -> strings.keyRemaining(amount(r, pool.unit, locale, strings))
+                pool.subjectId.vendor == QuotaVendor.customRelay &&
+                    (pool.unlimited || pool.kind != QuotaPool.Kind.usageWindow) -> null
                 u != null -> {
                     val window = status.decidingWindowId?.let { "$it " }.orEmpty()
                     strings.account(window + percentUsedText(u.percent, strings))
@@ -365,7 +384,7 @@ object QuotaLevelRules {
         var hasPrepaid = false
         for ((status, p) in items) {
             if (status.status == QuotaStatus.unknown || status.freshness == QuotaFreshness.expired ||
-                p.kind == QuotaPool.Kind.rateLimit || p.unlimited
+                p.kind == QuotaPool.Kind.rateLimit || p.kind == QuotaPool.Kind.reportedBalance || p.unlimited
             ) continue
             if (p.verdict == QuotaPool.Verdict.rejected) return QuotaLevel.depleted
             status.utilization?.let { u ->

@@ -1584,10 +1584,17 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
         return "$scheme://${uri.rawAuthority}$path"
     }
 
+    private fun isInfistar(root: String): Boolean = runCatching {
+        val uri = URI(root)
+        uri.scheme == "https" && uri.host.equals("infistar.ai", ignoreCase = true) &&
+            uri.port in setOf(-1, 443) && uri.rawPath.isNullOrEmpty()
+    }.getOrDefault(false)
+
     override suspend fun fetch(ctx: QuotaFetchContext): QuotaFetchOutcome {
         val root = root(ctx.descriptor)
             ?: throw QuotaFetchError(QuotaError.Kind.unsupportedResponse, "relay has no usable base URL")
-        val order = (listOfNotNull(ctx.relayKindHint) + RelayKind.entries).distinct()
+        val preferred = if (isInfistar(root)) RelayKind.newAPI else ctx.relayKindHint
+        val order = (listOfNotNull(preferred) + RelayKind.entries).distinct()
         for (kind in order) {
             try {
                 val snap = query(kind, root, ctx)
@@ -1635,7 +1642,8 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
                 newAPIToken(body) // Do not fetch public status for an HTML or unrelated response.
                 val status = optional("/api/status", public = true)
                 val usage = if (newAPINeedsBillingUsage(body)) optional("/v1/dashboard/billing/usage") else null
-                parseNewAPI(body, ctx.subjectId, host, ctx.now, usage, status)
+                parseNewAPI(body, ctx.subjectId, host, ctx.now, usage, status,
+                    infistarReportedBalance = isInfistar(root))
             }
             RelayKind.openAIBilling -> {
                 val sub = try {
@@ -1845,6 +1853,7 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
     fun parseNewAPI(
         data: ByteArray, subjectId: QuotaSubjectID, relayHost: String, now: Long,
         billingUsage: ByteArray? = null, status: ByteArray? = null,
+        infistarReportedBalance: Boolean = false,
     ): UpstreamQuotaSnapshot {
         val d = newAPIToken(data)
         val display = siteUnits(status)
@@ -1860,9 +1869,25 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
             QuotaPool(id = id, subjectId = subjectId, kind = kind, unit = unit, vendorLabel = label,
                 amounts = amounts, unlimited = unlimited, provenance = prov, observedAt = now)
         if (wallet != null) pools += pool(QuotaPoolKey.of(subjectId, "relay-wallet"), QuotaPool.Kind.prepaidBalance,
-            "New API", QuotaAmounts(remaining = display.fromPoints(wallet)))
+            "New API", QuotaAmounts(remaining = display.fromPoints(wallet), used = display.fromPoints(q?.dec("total_used"))))
         if (plan != null) pools += pool(QuotaPoolKey.of(subjectId, "relay-plan"), QuotaPool.Kind.usageWindow,
             "New API · Subscription", QuotaAmounts(remaining = display.fromPoints(plan)))
+        val available = d.dec("total_available")
+        val consumed = d.dec("total_used")
+        val granted = d.dec("total_granted")
+        val configured = statusData(status)
+        // Verified on Infistar: this field decreases with spending even for an unlimited key.
+        // Its wallet scope is not exposed. Do not generalize it to other New API deployments,
+        // subtract spend twice, assume an exchange rate, or use it as an enforcement limit.
+        val hasCnyScale = configured != null && configured.str("quota_display_type")?.equals("CNY", ignoreCase = true) == true &&
+            configured.dec("quota_per_unit")?.signum() == 1 && configured.dec("usd_exchange_rate")?.signum() == 1
+        if (infistarReportedBalance && d.unlimitedNewAPI() && wallet == null && plan == null &&
+            hasCnyScale && d.str("object") == "token_usage" && available != null && available.signum() >= 0 &&
+            consumed != null && consumed.signum() >= 0 && granted != null && granted.signum() > 0 && granted.compareTo(available.add(consumed)) == 0
+        ) {
+            pools += pool(QuotaPoolKey.of(subjectId, "relay-reported-balance"), QuotaPool.Kind.reportedBalance,
+                "Infistar", QuotaAmounts(remaining = display.fromPoints(available), used = display.fromPoints(consumed)))
+        }
         if (!d.unlimitedNewAPI()) {
             pools += pool(key, QuotaPool.Kind.allowance, "New API · ${name ?: "Key quota"}", QuotaAmounts(
                 total = display.fromPoints(d.dec("total_granted")), used = display.fromPoints(d.dec("total_used")),

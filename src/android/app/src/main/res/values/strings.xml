@@ -2814,9 +2814,10 @@
     <string name="quota_data_expired">Data expired — refresh to update</string>
     <string name="quota_prepaid_no_percent">Prepaid balance — no total cap, so no percentage is shown.</string>
     <string name="quota_account_rejected">The provider says this account can\'t serve requests right now.</string>
-    <string name="quota_key_uncapped">No key limit</string>
-    <string name="quota_key_left">Key left %1$s</string>
-    <string name="quota_key_uncapped_no_wallet">No key limit · account balance not reported</string>
+    <string name="quota_reported_balance_short">Available %1$s</string>
+    <string name="quota_reported_balance_title">Available balance</string>
+    <string name="quota_reported_balance_note">Reported by %1$s for this key; account wallet not verified.</string>
+    <string name="quota_wallet_not_reported">Account balance not reported</string>
     <string name="quota_no_limit">No limit</string>
     <string name="quota_pool_no_key_balance">This key has no balance of its own</string>
     <string name="quota_of_used">%1$s of %2$s used</string>

@@ -25,7 +25,7 @@ fun QuotaAmounts.computedUtilization(kind: QuotaPool.Kind, unlimited: Boolean): 
         QuotaPool.Kind.spendCap, QuotaPool.Kind.allowance, QuotaPool.Kind.usageWindow -> Unit
         // Prepaid balances can be topped up without limit, and rate limits are
         // not consumable quota: neither gets a percent.
-        QuotaPool.Kind.prepaidBalance, QuotaPool.Kind.rateLimit -> return null
+        QuotaPool.Kind.prepaidBalance, QuotaPool.Kind.reportedBalance, QuotaPool.Kind.rateLimit -> return null
     }
     val total = total ?: return null
     if (total.signum() <= 0) return null
@@ -35,7 +35,7 @@ fun QuotaAmounts.computedUtilization(kind: QuotaPool.Kind, unlimited: Boolean): 
 
 fun QuotaWindow.utilization(poolKind: QuotaPool.Kind, unlimited: Boolean): QuotaUtilization? {
     if (unlimited) return null
-    if (poolKind == QuotaPool.Kind.prepaidBalance) return null
+    if (poolKind == QuotaPool.Kind.prepaidBalance || poolKind == QuotaPool.Kind.reportedBalance) return null
     reportedUsedFraction?.let { return QuotaUtilization(it.multiply(HUNDRED), QuotaUtilization.Basis.reported) }
     reportedRemainingFraction?.let {
         return QuotaUtilization(BigDecimal.ONE.subtract(it).multiply(HUNDRED), QuotaUtilization.Basis.reportedComplement)
@@ -165,6 +165,10 @@ object QuotaStatusRules {
                         remaining != null ->
                             amountStatus = if (remaining.signum() <= 0) QuotaStatus.exhausted else QuotaStatus.available
                     }
+                }
+                QuotaPool.Kind.reportedBalance -> {
+                    // Informational only: even an observed zero is not proof the wallet is empty.
+                    if (amounts.remaining != null) amountStatus = QuotaStatus.available
                 }
                 QuotaPool.Kind.rateLimit -> Unit
             }
@@ -551,7 +555,8 @@ object QuotaHeadline {
     /**
      * The pool that best represents a subject in one short line: the worst
      * status first; when everything is fine, the busiest window, then a prepaid
-     * balance, then a sized allowance. Rate limits never headline.
+     * balance, then a sized allowance. On a relay, show a known wallet or a
+     * verified site-reported field first. Rate limits never headline.
      *
      * [ISS-035] One exception to "worst first": an emptied money balance does
      * not headline while the same account still holds money in another
@@ -566,11 +571,15 @@ object QuotaHeadline {
         val all = pools.filter { it.kind != QuotaPool.Kind.rateLimit }
             .map { it to QuotaStatusRules.poolStatus(it, now, freshness, thresholds) }
             .filter { it.second.status != QuotaStatus.unknown }
-        val rated = withoutSpentCurrencyBalances(all, pool = { it.first }, status = { it.second.status })
+        val relay = all.filter { it.first.subjectId.vendor == QuotaVendor.customRelay }
+        // A wallet is the relay headline even if a separate Key or subscription is capped.
+        val balance = relay.filter { (p, _) -> p.kind == QuotaPool.Kind.prepaidBalance && p.amounts?.remaining != null }
+            .ifEmpty { relay.filter { (p, _) -> p.kind == QuotaPool.Kind.reportedBalance && p.amounts?.remaining != null } }
+        val rated = withoutSpentCurrencyBalances(balance.ifEmpty { all }, pool = { it.first }, status = { it.second.status })
         if (rated.isEmpty()) return null
         fun rank(p: QuotaPool): Int = when (p.kind) {
             QuotaPool.Kind.usageWindow -> 3
-            QuotaPool.Kind.prepaidBalance -> 2
+            QuotaPool.Kind.prepaidBalance, QuotaPool.Kind.reportedBalance -> 2
             QuotaPool.Kind.spendCap, QuotaPool.Kind.allowance -> 1
             QuotaPool.Kind.rateLimit -> 0
         }

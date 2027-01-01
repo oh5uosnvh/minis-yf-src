@@ -68,19 +68,71 @@ class QuotaRelayTest {
         assertEquals(0.25, QuotaBarRules.poolFraction(p)!!, 1e-9)
     }
 
-    @Test fun `Infistar live schema stays uncapped without a fabricated wallet in either original view`() {
-        val t = RouteTransport(mapOf(
-            "/api/usage/token/" to (200 to """{"code":true,"data":{"object":"token_usage","total_granted":500000,"total_available":500000,"total_used":0,"unlimited_quota":true}}"""),
-            "/api/status" to (200 to """{"success":true,"data":{"quota_display_type":"CNY","quota_per_unit":500000,"usd_exchange_rate":6.676298}}"""),
-        ))
-        val o = run(t, base = "https://infistar.ai/v1", hint = RelayKind.newAPI).getOrThrow()
+    private val infistarStatus = """{"success":true,"data":{"quota_display_type":"CNY","quota_per_unit":500000,"usd_exchange_rate":6.676298}}"""
+    private fun infistarToken(available: Int = 410991, used: Int = 89009, extra: String = "") =
+        """{"code":true,"data":{"object":"token_usage","total_granted":500000,"total_available":$available,"total_used":$used,"unlimited_quota":true$extra}}"""
+
+    @Test fun `Infistar live response shows native available balance without claiming wallet`() {
+        val t = RouteTransport(mapOf("/api/usage/token/" to (200 to infistarToken()), "/api/status" to (200 to infistarStatus)))
+        val o = run(t, base = "https://infistar.ai/v1", hint = RelayKind.openAIBilling).getOrThrow()
         val pool = o.snapshot.pools.single()
         assertEquals(listOf("https://infistar.ai/api/usage/token/", "https://infistar.ai/api/status"), t.hits)
         assertEquals(listOf("sk-relay", ""), t.bearers)
-        assertTrue(pool.unlimited && pool.amounts?.remaining == null && same(pool.amounts?.used, "0"))
+        assertEquals(QuotaPool.Kind.reportedBalance, pool.kind)
         assertEquals(QuotaUnit.Currency("CNY"), pool.unit)
-        val headline = QuotaHeadline.pick(o.snapshot.pools, now)!!
-        assertEquals("No key limit", QuotaPickerHintRules.headerText(headline.first, headline.second))
+        assertTrue(same(pool.amounts?.remaining, "5.487796782636"))
+        assertTrue(same(pool.amounts?.used, "1.188501217364"))
+        assertEquals(null, QuotaBarRules.poolFraction(pool))
+        val state = QuotaState(pools = mapOf(pool.id to pool), bindings = o.snapshot.bindings,
+            instanceSubjects = mapOf("i" to rsub))
+        val headline = state.headline("i", now)!!
+        assertEquals(state.poolsOf(rsub).first(), headline.first)
+        val locale = java.util.Locale.CHINA
+        val formatted = QuotaFormat.amount(BigDecimal("5.49"), pool.unit, locale, QuotaStrings.English)
+        assertEquals("Available $formatted", QuotaPickerHintRules.headerText(headline.first, headline.second, locale))
+    }
+
+    @Test fun `reported zero stays visible and never means payment is blocked`() {
+        val t = RouteTransport(mapOf("/api/usage/token/" to (200 to infistarToken(0, 500000)), "/api/status" to (200 to infistarStatus)))
+        val p = run(t, base = "https://infistar.ai/v1").getOrThrow().snapshot.pools.single()
+        assertTrue(same(p.amounts?.remaining, "0"))
+        val h = QuotaHeadline.pick(listOf(p), now)!!
+        assertTrue(QuotaPickerHintRules.headerText(h.first, h.second)!!.startsWith("Available "))
+        assertEquals(QuotaLevel.normal, QuotaLevelRules.level(listOf(h.second to p)))
+    }
+
+    @Test fun `unlimited token fields alone cannot invent an account balance`() {
+        val standard = mapOf("/api/usage/token/" to (200 to infistarToken()), "/api/status" to (200 to infistarStatus))
+        val other = run(RouteTransport(standard), base = "https://infistar.ai.example.org/v1").getOrThrow().snapshot.pools.single()
+        val noStatus = run(RouteTransport(standard - "/api/status"), base = "https://infistar.ai/v1").getOrThrow().snapshot.pools.single()
+        for (p in listOf(other, noStatus)) {
+            assertTrue(p.unlimited && p.amounts?.remaining == null)
+            assertEquals(null, QuotaPickerHintRules.headerText(p, QuotaStatusRules.poolStatus(p, now)))
+        }
+    }
+
+    @Test fun `prefer explicit wallet even with unlimited Infistar key and a separate usage allowance`() {
+        val token = infistarToken(extra = """, "user_quota":{"total_available":250000,"subscription_available":1}""")
+        val t = RouteTransport(mapOf("/api/usage/token/" to (200 to token), "/api/status" to (200 to infistarStatus)))
+        val pools = run(t, base = "https://infistar.ai/v1").getOrThrow().snapshot.pools
+        assertTrue(pools.none { it.kind == QuotaPool.Kind.reportedBalance })
+        val h = QuotaHeadline.pick(pools, now)!!
+        assertEquals(QuotaPool.Kind.prepaidBalance, h.first.kind)
+        assertTrue(same(h.first.amounts?.remaining, "3.338149"))
+        assertTrue(QuotaPickerHintRules.headerText(h.first, h.second)!!.startsWith("Balance "))
+    }
+
+    @Test fun `upgrade invalidates only old Infistar uncapped cache`() {
+        val body = infistarToken().toByteArray()
+        val old = RelayQuotaAdapter.parseNewAPI(body, rsub, "infistar.ai", now).pools.single()
+        val other = RelayQuotaAdapter.parseNewAPI(body, rsub.copy(accountKey = "other"), "other.example", now).pools.single()
+        val legacy = QuotaStoreFile(version = 1, pools = listOf(old, other),
+            instanceSubjects = mapOf("i" to rsub, "x" to other.subjectId))
+        val migrated = QuotaStoreFile.decode(QuotaStoreFile.encode(legacy))!!.refreshLegacyInfistar()
+        assertEquals(listOf(other), migrated.pools)
+        assertEquals(mapOf("x" to other.subjectId), migrated.instanceSubjects)
+        val current = legacy.copy(version = QuotaStoreFile.CURRENT_VERSION)
+        assertEquals(current, current.refreshLegacyInfistar())
     }
 
     @Test fun `New API keeps wallet zero and subscription separate and converts exactly`() {

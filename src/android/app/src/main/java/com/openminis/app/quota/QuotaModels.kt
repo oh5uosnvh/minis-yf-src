@@ -254,6 +254,9 @@ data class QuotaPool(
         /** Money/credits held, can be topped up -> never a percent. */
         prepaidBalance,
 
+        /** Relay-reported available amount; not independently verified as an account wallet. */
+        reportedBalance,
+
         /** Cap on spend (OpenRouter key limit, relay hard limit). */
         spendCap,
 

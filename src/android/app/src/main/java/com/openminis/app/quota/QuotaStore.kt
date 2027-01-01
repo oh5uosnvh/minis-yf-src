@@ -180,7 +180,7 @@ data class QuotaState(
 
     companion object {
         fun kindOrder(k: QuotaPool.Kind): Int = when (k) {
-            QuotaPool.Kind.prepaidBalance -> 0
+            QuotaPool.Kind.prepaidBalance, QuotaPool.Kind.reportedBalance -> 0
             QuotaPool.Kind.spendCap -> 1
             QuotaPool.Kind.usageWindow -> 2
             QuotaPool.Kind.allowance -> 3
@@ -828,7 +828,7 @@ object QuotaStore {
             loaded = true
             if (!file.exists()) return
             val text = runCatching { file.readText() }.getOrNull() ?: return
-            val decoded = QuotaStoreFile.decode(text)
+            val decoded = QuotaStoreFile.decode(text)?.refreshLegacyInfistar()
             if (decoded == null) {
                 AppLogger.warning(TAG, "[Quota] store.json unreadable (${text.length} bytes) - starting empty")
                 return
