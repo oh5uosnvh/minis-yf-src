@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_skills_title">Agent Skills</string>
+    <string name="agent_skills_note">Review and reuse isolated Agent skills</string>
+    <string name="agent_skills_pause_switch">Pause new proposals</string>
+    <string name="agent_skills_paused">Skill proposals are paused. Approved skills are still usable.</string>
+    <string name="agent_skills_commands">In chat: /agent-skills [keyword] to search, /agent-skill-draft [notes] to draft, /agent-skill name | task to use. Skill runs have no tools.</string>
+    <string name="agent_skills_pending">Pending review</string>
+    <string name="agent_skills_revision">Revision proposal</string>
+    <string name="agent_skills_library">Approved skills</string>
+    <string name="agent_skills_archived">Archived</string>
+    <string name="agent_skills_active">Active</string>
+    <string name="agent_skills_card">v%1$d · %2$s · %3$d uses</string>
+    <string name="agent_skills_source">Source chat: %1$s</string>
+    <string name="agent_skills_approved">Approved by the user</string>
+    <string name="agent_skills_approve">Approve</string>
+    <string name="agent_skills_discard">Discard proposal</string>
+    <string name="agent_skills_archive">Archive</string>
+    <string name="agent_skills_restore">Restore</string>
+    <string name="agent_skills_rollback">Roll back</string>
+    <string name="agent_skills_rollback_confirm">Restore the body of version %1$d as a new revision?</string>
+    <string name="agent_skills_write_error">Could not save the change.</string>
+    <string name="agent_skills_no_matches">No matching active Agent skill. Ordinary skills with the same name take precedence.</string>
+    <string name="agent_skills_draft_saved">Proposal saved: %1$s. Approve it in Settings → Agent Skills before use.</string>
+    <string name="agent_skills_draft_failed">No valid new proposal was saved. Check the source notes, existing names and proposals.</string>
+    <string name="agent_skills_empty">No Agent skills or proposals yet.</string>
+</resources>

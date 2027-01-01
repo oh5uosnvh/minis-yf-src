@@ -155,6 +155,7 @@ object Routes {
     const val NETWORK_PROXIES = "network_proxies"
     const val CONTAINER_DNS = "container_dns"
     const val SKILLS = "skills"
+    const val AGENT_SKILLS = "agent_skills"
     const val SKILL_DETAIL = "skill/{skillId}"
     const val SKILL_FILE = "skill_file/{skillId}/{relativePath}"
     const val MINIS_SKILLS_BROWSER = "minis_skills_browser"
@@ -1398,6 +1399,9 @@ fun AppNavigation(
             }
         }
 
+        composable(Routes.AGENT_SKILLS) {
+            com.openminis.app.ui.settings.AgentSkillsScreen(onBack = { navController.popBackStack() })
+        }
         composable(Routes.SKILLS) {
             if (skillRepository != null) {
                 SkillsManagementScreen(

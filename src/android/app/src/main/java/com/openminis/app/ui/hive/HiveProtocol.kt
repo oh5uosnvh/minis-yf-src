@@ -11,7 +11,7 @@ import kotlinx.serialization.encoding.Encoder
 import java.util.UUID
 
 @Serializable(with = HiveModeSerializer::class)
-internal enum class HiveMode { COLLABORATE, INDEPENDENT }
+internal enum class HiveMode { COLLABORATE, INDEPENDENT, ROUNDTABLE }
 
 /** Maps the removed mode at the wire boundary for both session settings and room history. */
 internal object HiveModeSerializer : KSerializer<HiveMode> {
@@ -21,6 +21,7 @@ internal object HiveModeSerializer : KSerializer<HiveMode> {
     override fun deserialize(decoder: Decoder): HiveMode = when (val value = decoder.decodeString()) {
         "COLLABORATE", "COMMANDER" -> HiveMode.COLLABORATE
         "INDEPENDENT" -> HiveMode.INDEPENDENT
+        "ROUNDTABLE" -> HiveMode.ROUNDTABLE
         else -> throw SerializationException("Unknown hive mode: $value")
     }
 

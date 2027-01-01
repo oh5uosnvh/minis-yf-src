@@ -21,6 +21,10 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
         progress: (HiveMember, HiveMemberPhase) -> Unit,
         publish: suspend (HiveMember, HiveMemberPhase, String) -> Unit,
     ) {
+        if (config.mode == HiveMode.ROUNDTABLE) {
+            runRoundtable(config.members, history, progress, publish)
+            return
+        }
         config.members.forEach { progress(it, HiveMemberPhase.WAITING) }
         val personas = PersonaStore.load(context)
         val inputs = normalize(history)
@@ -62,6 +66,53 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
         check(config.members.size == 1 || result.reviewed) {
             context.getString(com.openminis.app.R.string.yf_hive_review_failed)
         }
+    }
+
+    private suspend fun runRoundtable(
+        members: List<HiveMember>,
+        history: List<LLMMessage>,
+        progress: (HiveMember, HiveMemberPhase) -> Unit,
+        publish: suspend (HiveMember, HiveMemberPhase, String) -> Unit,
+    ) {
+        val supplied = HiveRoundtableInput(history)
+        val entries = repo.allVisibleEntries().associateBy { it.id }
+        val identities = members.flatMap { member ->
+            val entry = entries[member.entryId]
+            val instance = entry?.let { repo.instance(it.providerInstanceId) }
+            listOfNotNull(member.label, member.entryId, member.seatId, entry?.model?.id, entry?.model?.displayName,
+                entry?.model?.provider, instance?.label, instance?.providerType?.name)
+        }
+        val presentation = HiveRoundtablePresentation(context)
+        members.forEach { progress(it, HiveMemberPhase.WAITING) }
+        val result = HiveRoundtableRunner.run(members, supplied.ids, HiveRoundtableProtocol.redactor(identities),
+            ask = { member, request ->
+                progress(member, request.phase)
+                try {
+                    val entry = requireNotNull(entries[member.entryId]?.takeIf { it.model.isTextOutput })
+                    val instance = requireNotNull(repo.instance(entry.providerInstanceId)?.takeIf { it.isEnabled })
+                    val credential = requireNotNull(repo.requestCredential(instance))
+                    // No persona, provider session ID or arbitrary body overrides in anonymous requests.
+                    val provider = ProviderFactory.create(instance, credential, entry.model, context, sessionId = null)
+                    val prefix = if ((provider as? AnthropicProvider)?.isOAuth == true)
+                        ClaudeOAuthManager.ANTHROPIC_OAUTH_IDENTIFIER_PROMPT + "\n\n" else ""
+                    val cap = if (request.phase == HiveMemberPhase.REVIEWING) HiveRoundtableRunner.FINAL_TOKENS else HiveRoundtableRunner.TURN_TOKENS
+                    provider.sendMessage(listOf(supplied.message(request)), prefix + request.instruction,
+                        minOf(cap, entry.model.maxOutputTokens ?: cap), tools = emptyList()).text
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
+            },
+            publishOpening = { member, proposal ->
+                publish(member, HiveMemberPhase.ANSWERING, presentation.opening(proposal))
+                progress(member, HiveMemberPhase.COMPLETED)
+            },
+            onInvalid = { progress(it, HiveMemberPhase.FAILED) },
+        )
+        checkNotNull(result) { context.getString(com.openminis.app.R.string.yf_hive_roundtable_no_openings) }
+        publish(result.synthesizer, HiveMemberPhase.REVIEWING, presentation.final(result))
+        if (result.deliverable != null) progress(result.synthesizer, HiveMemberPhase.COMPLETED)
     }
 
     companion object {

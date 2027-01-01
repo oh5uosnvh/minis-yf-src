@@ -93,6 +93,7 @@ fun SettingsScreen(
     onProxiesClick: () -> Unit = {},
     onContainerDnsClick: () -> Unit = {},
     onSkillsClick: () -> Unit = {},
+    onAgentSkillsClick: () -> Unit = {},
     onTerminalClick: () -> Unit = {},
     onMemoryClick: () -> Unit = {},
     /** [T-p2-agent-settings] Settings › Agents (delegation on/off), below Memory. */
@@ -252,6 +253,14 @@ fun SettingsScreen(
                     subtitle = stringResource(R.string.settings_skills_subtitle),
                     onClick = onSkillsClick,
                     selected = selectedRow == "Skills",
+                )
+                SettingsItem(
+                    icon = Icons.Outlined.Extension,
+                    iconColor = Color(0xFF6366F1),
+                    title = stringResource(R.string.agent_skills_title),
+                    subtitle = stringResource(R.string.agent_skills_note),
+                    onClick = onAgentSkillsClick,
+                    selected = selectedRow == "AgentSkills",
                 )
                 // [T-soul-md] Between Skills and Memory, as on iOS.
                 SettingsItem(

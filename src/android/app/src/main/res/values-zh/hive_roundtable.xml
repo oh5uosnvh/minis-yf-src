@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yf_hive_roundtable">合议</string>
+    <string name="yf_hive_roundtable_note">各模型先独立作答，再根据会话中已提供的文字互相质疑和答辩。</string>
+    <string name="yf_hive_roundtable_opening">首轮提案 · %1$s</string>
+    <string name="yf_hive_roundtable_reviewed">终轮多席未提出实质异议；这不等于独立验证。</string>
+    <string name="yf_hive_roundtable_stagnant">连续两轮未出现新证据或异议，已结束讨论。</string>
+    <string name="yf_hive_roundtable_budget">已达到讨论时长或轮次上限。</string>
+    <string name="yf_hive_roundtable_too_few">只有一份可用首答，未进行交叉质询。</string>
+    <string name="yf_hive_roundtable_unavailable">缺失或无效首答：%1$d 份。</string>
+    <string name="yf_hive_roundtable_no_openings">没有模型返回可用的首轮提案。</string>
+    <string name="yf_hive_roundtable_no_summary">没有可用的综合结论，下方保留已记录的证据和异议。</string>
+    <string name="yf_hive_roundtable_dissent">异议与答辩</string>
+    <string name="yf_hive_roundtable_invalidate">推翻条件：%1$s</string>
+    <string name="yf_hive_roundtable_no_response">没有可用答辩，异议仍未解决。</string>
+    <string name="yf_hive_roundtable_response">答辩：%1$s</string>
+    <string name="yf_hive_roundtable_checks">模型只读核查</string>
+    <string name="yf_hive_roundtable_supports">支持提案</string>
+    <string name="yf_hive_roundtable_challenges">质疑提案</string>
+    <string name="yf_hive_roundtable_inconclusive">无法确定</string>
+    <string name="yf_hive_roundtable_draft">草稿，不作证据</string>
+    <string name="yf_hive_roundtable_pending">本轮未完成核查。</string>
+    <string name="yf_hive_roundtable_no_report">没有可用的模型核查结果。</string>
+    <string name="yf_hive_roundtable_reasoning">无材料来源的推理：%1$s</string>
+    <string name="yf_hive_roundtable_evidence">依据（%1$s）：%2$s</string>
+</resources>

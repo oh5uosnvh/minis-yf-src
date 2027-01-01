@@ -105,12 +105,16 @@ internal fun HiveSheet(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.yf_hive_mode), style = MaterialTheme.typography.titleSmall)
-                    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         HiveMode.entries.forEach { mode ->
                             HiveModeOption(mode, selected = draft.mode == mode, modifier = Modifier.weight(1f)) {
                                 draft = draft.copy(mode = mode)
                             }
                         }
+                    }
+                    if (draft.mode == HiveMode.ROUNDTABLE) {
+                        Text(stringResource(R.string.yf_hive_roundtable_note), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -182,6 +186,7 @@ internal fun HiveSheet(
 private fun HiveMode.labelResource(): Int = when (this) {
     HiveMode.COLLABORATE -> R.string.yf_hive_collab
     HiveMode.INDEPENDENT -> R.string.yf_hive_independent
+    HiveMode.ROUNDTABLE -> R.string.yf_hive_roundtable
 }
 
 @Composable
@@ -189,8 +194,8 @@ private fun HiveModeOption(mode: HiveMode, selected: Boolean, modifier: Modifier
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
     Surface(
-        modifier = modifier.heightIn(min = 44.dp), shape = shape,
-        color = if (selected) colors.secondaryContainer else colors.surface,
+        modifier = modifier.heightIn(min = 48.dp).fillMaxHeight(), shape = shape,
+        color = if (selected) colors.secondaryContainer else colors.surfaceContainerHigh,
         contentColor = if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
         border = if (selected) null else BorderStroke(1.dp, colors.outlineVariant),
     ) {

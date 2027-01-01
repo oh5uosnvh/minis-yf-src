@@ -181,6 +181,7 @@ object DeepLinkHandler {
             "usage", "usage-stats", "usage_stats" ->
                 DeepLinkAction.OpenSettingsScreen(Routes.USAGE_STATS)
             "skills" -> DeepLinkAction.OpenSettingsScreen(Routes.SKILLS)
+            "agent-skills" -> DeepLinkAction.OpenSettingsScreen(Routes.AGENT_SKILLS)
             // [FEAT-261129-01] (OpenMinis#629) Settings > MCP Integrations, the
             // path the system prompt names. `mcp-servers/<name>` lands on the
             // same list: the screen has no per-server route yet.

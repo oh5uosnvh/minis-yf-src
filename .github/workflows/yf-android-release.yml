@@ -132,7 +132,7 @@ jobs:
             -Dorg.gradle.jvmargs="-Xmx4g -Dfile.encoding=UTF-8" \
             -Dkotlin.daemon.jvm.options=-Xmx4g \
             -Pandroid.suppressUnsupportedCompileSdk=36 \
-            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.ui.hive.*' --tests 'com.openminis.app.data.SubAgentToolSchemaTest' --tests 'com.openminis.app.ui.chat.HiveReplyAttributionTest' --tests 'com.openminis.app.quota.MagpieQuotaTest' --tests 'com.openminis.app.quota.QuotaRelayTest'
+            :app:testDebugUnitTest --tests 'com.openminis.app.yf.*' --tests 'com.openminis.app.ui.hive.*' --tests 'com.openminis.app.skills.AgentSkillLibraryTest' --tests 'com.openminis.app.data.SubAgentToolSchemaTest' --tests 'com.openminis.app.ui.chat.HiveReplyAttributionTest' --tests 'com.openminis.app.quota.MagpieQuotaTest' --tests 'com.openminis.app.quota.QuotaRelayTest'
           echo "--- test reports ---"
           find app/build/test-results -name '*.xml' -exec grep -H -m1 '<testsuite ' {} \; | sed 's/^.*test-results/test-results/'
 

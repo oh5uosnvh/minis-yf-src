@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="agent_skills_title">Agent 提升技能</string>
+    <string name="agent_skills_note">审批与复用独立存放的 Agent 技能</string>
+    <string name="agent_skills_pause_switch">暂停生成新提议</string>
+    <string name="agent_skills_paused">已暂停生成提议，仍可使用已批准技能。</string>
+    <string name="agent_skills_commands">会话内：/agent-skills [关键词] 检索；/agent-skill-draft [笔记] 提炼草案；/agent-skill 技能名 | 任务 调用。技能回合不开放工具。</string>
+    <string name="agent_skills_pending">待审核</string>
+    <string name="agent_skills_revision">修订提议</string>
+    <string name="agent_skills_library">已批准技能</string>
+    <string name="agent_skills_archived">已归档</string>
+    <string name="agent_skills_active">活跃</string>
+    <string name="agent_skills_card">v%1$d · %2$s · 调用 %3$d 次</string>
+    <string name="agent_skills_source">来源会话：%1$s</string>
+    <string name="agent_skills_approved">用户批准</string>
+    <string name="agent_skills_approve">批准</string>
+    <string name="agent_skills_discard">丢弃提议</string>
+    <string name="agent_skills_archive">归档</string>
+    <string name="agent_skills_restore">恢复</string>
+    <string name="agent_skills_rollback">回滚</string>
+    <string name="agent_skills_rollback_confirm">将第 %1$d 版正文保存为新版本？</string>
+    <string name="agent_skills_write_error">未能保存改动。</string>
+    <string name="agent_skills_no_matches">没有可用的匹配技能。普通技能同名时优先。</string>
+    <string name="agent_skills_draft_saved">已保存提议：%1$s。请在「设置 → Agent 提升技能」批准后使用。</string>
+    <string name="agent_skills_draft_failed">没有保存有效的新提议。请检查笔记、现有技能名和待审提议。</string>
+    <string name="agent_skills_empty">还没有 Agent 技能或提议。</string>
+</resources>
