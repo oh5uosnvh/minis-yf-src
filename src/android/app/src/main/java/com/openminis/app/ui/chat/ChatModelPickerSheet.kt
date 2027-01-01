@@ -284,7 +284,7 @@ import com.openminis.app.ui.components.MinisTextButton
 import com.openminis.app.ui.components.MenuSymbols
 import com.openminis.app.ui.components.MenuItemIcon
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun ModelPickerSheet(
     groups: List<ModelGroup>,
@@ -516,7 +516,14 @@ internal fun ModelPickerSheet(
                 for ((instance, entries) in allInstancesWithEntries) {
                     val collapsed = collapsedInstanceIds.contains(instance.id)
                     val at = entries.indexOfFirst { it.id == activeEntryId }
-                    if (at >= 0) return@run (if (collapsed) index else index + 1 + at) to 0
+                    if (at >= 0) {
+                        // Expanded model rows follow their provider sticky header.
+                        // A negative scroll offset leaves that header-height of room
+                        // above the selected row instead of placing it underneath.
+                        val headerHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.roundToPx() }
+                        return@run (if (collapsed) index else index + 1 + at) to
+                            (if (collapsed) 0 else -headerHeight)
+                    }
                     index += 1 + if (collapsed) 0 else entries.size
                 }
                 null
@@ -528,7 +535,15 @@ internal fun ModelPickerSheet(
                     val info = pickerListState.layoutInfo
                     val item = info.visibleItemsInfo.firstOrNull { it.index == target.first } ?: return@derivedStateOf true
                     if (selectedGroupId != null) return@derivedStateOf !selectedGroupRowOnScreen
-                    item.offset < info.viewportStartOffset || item.offset + item.size > info.viewportEndOffset
+                    val pinnedHeader = info.visibleItemsInfo.firstOrNull { visible ->
+                        visible.key.toString().startsWith("section_") &&
+                            visible.offset <= info.viewportStartOffset
+                    }
+                    val pinnedHeaderBottom = pinnedHeader?.let { it.offset + it.size }
+                        ?: info.viewportStartOffset
+                    val targetIsPinnedHeader = item.key.toString().startsWith("section_")
+                    (if (targetIsPinnedHeader) item.offset < info.viewportStartOffset
+                    else item.offset < pinnedHeaderBottom) || item.offset + item.size > info.viewportEndOffset
                 }
             }
 
@@ -1043,7 +1058,16 @@ internal fun ModelPickerSheet(
                         // aggregator composes only what is on screen. This
                         // item is the card's top: header, hairline and — when
                         // collapsed — the summary rows, closing the card.
-                        item(key = "section_${instance.id}") {
+                        // The provider chrome is a dedicated lazy sticky item,
+                        // not part of a single giant provider card. It stays
+                        // immediately below the search field while this
+                        // provider's model rows scroll, and LazyColumn's
+                        // sticky-header collision handling pushes it away as
+                        // the next provider header reaches the same edge (also
+                        // for the final section, where it remains pinned to the
+                        // end of the list). Stable keys keep the current model
+                        // selection and scroll target attached to their rows.
+                        stickyHeader(key = "section_${instance.id}") {
                             Column(
                                 modifier = Modifier
                                     .padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = if (isCollapsed) 6.dp else 0.dp)
@@ -1132,6 +1156,16 @@ internal fun ModelPickerSheet(
                                             )
                                             .clip(CircleShape)
                                             .clickable {
+                                                if (!isCollapsed) {
+                                                    val info = pickerListState.layoutInfo
+                                                    val firstVisible = info.visibleItemsInfo.firstOrNull { it.index == pickerListState.firstVisibleItemIndex }
+                                                    val header = info.visibleItemsInfo.firstOrNull { it.key == "section_${instance.id}" }
+                                                    if (firstVisible?.key?.toString()?.startsWith("entry_${instance.id}_") == true && header != null) {
+                                                        // Collapsing removes the current scroll anchor row; pin the
+                                                        // provider header at the top instead of falling forward.
+                                                        pickerListState.requestScrollToItem(header.index)
+                                                    }
+                                                }
                                                 collapsedInstanceIds = if (isCollapsed) {
                                                     collapsedInstanceIds - instance.id
                                                 } else {
@@ -1343,6 +1377,13 @@ internal fun ModelPickerSheet(
                                 }
                             }
                         }
+                    }
+                    // A terminal sticky marker releases the final provider
+                    // header when its section has fully scrolled away. Without
+                    // this boundary Compose correctly pins the last header but
+                    // has no following header to push it off at list end.
+                    stickyHeader(key = "__provider_sticky_end__") {
+                        Spacer(Modifier.height(1.dp))
                     }
                 }
 

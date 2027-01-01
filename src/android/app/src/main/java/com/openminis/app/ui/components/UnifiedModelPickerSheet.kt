@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -52,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -113,6 +116,8 @@ fun UnifiedModelPickerSheet(
      * no detail page and never gets the button. Null hides it.
      */
     onEditProvider: ((instanceId: String) -> Unit)? = null,
+    /** Entries already assigned elsewhere (for example, another Hive seat). */
+    excludedEntryIds: Set<String> = emptySet(),
 ) {
     val config by providerRepository.config.collectAsState()
     var quickTestEntry by remember { mutableStateOf<ModelEntry?>(null) }
@@ -146,6 +151,13 @@ fun UnifiedModelPickerSheet(
         onSelect(id)
         currentId = id
     }
+
+    val eligibleModelEntries = remember(config, excludedEntryIds) {
+        config.modelEntries.filterNot { it.id in excludedEntryIds }
+    }
+    fun resolveEligibleEntry(id: String): ModelEntry? =
+        eligibleModelEntries.find { it.id == id }
+            ?: SystemVoiceEntries.resolve(id)?.takeUnless { it.id in excludedEntryIds }
 
     // [T-picker-search-debounce] [T-picker-search-relevance] Same search as
     // the chat picker: debounced, and scored (exact > prefix > word prefix >
@@ -245,8 +257,10 @@ fun UnifiedModelPickerSheet(
             // [T-android-picker-scroll-guard] See rememberSheetScrollGuard: fling
             // momentum is absorbed, a deliberate drag still dismisses.
             val unifiedPickerScrollGuard = rememberSheetScrollGuard()
+            val listState = rememberLazyListState()
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = false)
@@ -355,10 +369,7 @@ fun UnifiedModelPickerSheet(
                                     Text(
                                         stringResource(
                                             R.string.voice_input_picker_group_models,
-                                            boundGroup.memberEntryIds.count { id ->
-                                                config.modelEntries.any { it.id == id } ||
-                                                    SystemVoiceEntries.resolve(id) != null
-                                            },
+                                            boundGroup.memberEntryIds.count { resolveEligibleEntry(it) != null },
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
@@ -395,8 +406,7 @@ fun UnifiedModelPickerSheet(
                                 // empty list. Same fallback ModelGroupDetail
                                 // already uses.
                                 val members = boundGroup.memberEntryIds.mapNotNull { id ->
-                                    config.modelEntries.find { it.id == id }
-                                        ?: SystemVoiceEntries.resolve(id)
+                                    resolveEligibleEntry(id)
                                 }
                                 members.forEach { entry ->
                                     HorizontalDivider(
@@ -488,7 +498,7 @@ fun UnifiedModelPickerSheet(
 
                 // ── System card ──
                 val systemEntries = modalityFilter.systemEntries()
-                    .filter { matches(it.model.displayName) }
+                    .filter { it.id !in excludedEntryIds && matches(it.model.displayName) }
                 if (systemEntries.isNotEmpty()) {
                     item("system_card") {
                         Column(
@@ -617,7 +627,7 @@ fun UnifiedModelPickerSheet(
                         // UnifiedModelPicker.swift.
                         val sectionEntries = com.openminis.app.data.repository.ModelEntryRanking
                             .sortedByReleaseRank(
-                                config.modelEntries.filter { e ->
+                                eligibleModelEntries.filter { e ->
                                     e.providerInstanceId == inst.id && !e.isHidden &&
                                         modalityFilter.matches(e.model)
                                 },
@@ -629,14 +639,24 @@ fun UnifiedModelPickerSheet(
                             else ModelSearch.rank(sectionEntries, query)
                         if (entries.isEmpty()) null else inst to entries
                     }
+                val cardTopShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
+                val cardBottomShape = RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp)
                 entriesByInstance.forEach { (inst, entries) ->
-                    item("p_${inst.id}") {
-                        val collapsed = collapsedInstanceIds.contains(inst.id)
+                    val collapsed = inst.id in collapsedInstanceIds
+                    stickyHeader(key = "p_${inst.id}") { headerIndex ->
+                        val shape = if (collapsed) cardShape else cardTopShape
                         Column(
                             modifier = Modifier
-                                .padding(horizontal = 16.dp, vertical = 6.dp)
-                                .background(cardColor, cardShape)
-                                .clip(cardShape),
+                                // Cover scrolling rows even in the margins of the pinned card.
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(
+                                    start = 16.dp,
+                                    end = 16.dp,
+                                    top = 6.dp,
+                                    bottom = if (collapsed) 6.dp else 0.dp,
+                                )
+                                .background(cardColor, shape)
+                                .clip(shape),
                         ) {
                             // Provider header — main picker's embedded header:
                             // start16/end8 top10/bottom8, 24dp circled chevron,
@@ -687,9 +707,18 @@ fun UnifiedModelPickerSheet(
                                         )
                                         .clip(CircleShape)
                                         .clickable {
-                                            collapsedInstanceIds =
-                                                if (collapsed) collapsedInstanceIds - inst.id
-                                                else collapsedInstanceIds + inst.id
+                                            if (collapsed) {
+                                                collapsedInstanceIds = collapsedInstanceIds - inst.id
+                                            } else {
+                                                // The current scroll anchor may be a row we're removing.
+                                                // Anchor the next layout on this header, not the next provider.
+                                                val firstModelIndex = headerIndex + 1
+                                                val lastModelIndex = headerIndex + entries.size
+                                                if (listState.firstVisibleItemIndex in firstModelIndex..lastModelIndex) {
+                                                    listState.requestScrollToItem(headerIndex)
+                                                }
+                                                collapsedInstanceIds = collapsedInstanceIds + inst.id
+                                            }
                                         },
                                     contentAlignment = Alignment.Center,
                                 ) {
@@ -707,8 +736,18 @@ fun UnifiedModelPickerSheet(
                                 thickness = 0.5.dp,
                                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                             )
-                            if (!collapsed) {
-                                entries.forEachIndexed { i, entry ->
+                        }
+                    }
+                    if (!collapsed) {
+                        itemsIndexed(entries, key = { _, entry -> "p_entry_${entry.id}" }) { i, entry ->
+                            val isLast = i == entries.lastIndex
+                            val shape = if (isLast) cardBottomShape else RectangleShape
+                            Column(
+                                modifier = Modifier
+                                    .padding(start = 16.dp, end = 16.dp, bottom = if (isLast) 6.dp else 0.dp)
+                                    .background(cardColor, shape)
+                                    .clip(shape),
+                            ) {
                                     if (i > 0) {
                                         HorizontalDivider(
                                             modifier = Modifier.padding(start = 52.dp, end = 16.dp),
@@ -779,8 +818,7 @@ fun UnifiedModelPickerSheet(
                                             )
                                         }
                                     }
-                                }
-                                Spacer(Modifier.height(4.dp))
+                                if (isLast) Spacer(Modifier.height(4.dp))
                             }
                         }
                     }

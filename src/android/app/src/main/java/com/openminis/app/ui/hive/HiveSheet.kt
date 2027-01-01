@@ -13,8 +13,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -246,71 +247,148 @@ private fun HiveMemberRow(
     }
 }
 
-/** Read-only: opening the composer icon does not edit the running roster. */
+/** Member replies and the chronological, read-only discussion are separate from roster edits. */
 @Composable
 internal fun HiveMembersSheet(
     config: HiveSessionConfig,
     phases: Map<String, HiveMemberPhase>,
-    replies: Map<String, List<ChatMessage>>,
+    transcript: List<ChatMessage>,
+    repo: ProviderRepository,
+    onEdit: (seatId: String, replacementEntryId: String?) -> Unit,
+    onOpenSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     var selectedId by remember { mutableStateOf<String?>(null) }
+    var replacingId by remember { mutableStateOf<String?>(null) }
+    var group by remember { mutableStateOf(false) }
     val selected = config.members.firstOrNull { it.seatId == selectedId }
+    val models = remember(transcript) { transcript.filter { it.isHiveReply } }
+    val bySeat = remember(models) { models.groupBy { it.hiveMemberId } }
     val colors = MaterialTheme.colorScheme
     LiftSheet(onDismiss = onDismiss) { close ->
         ModelPickerHeader(
-            title = stringResource(if (selected == null) R.string.yf_hive_view_members else R.string.yf_hive_member_detail),
+            title = stringResource(if (group) R.string.yf_hive_group_chat else R.string.yf_hive_view_members),
             close = close, onDismiss = onDismiss,
-            leading = if (selected == null) null else {
-                {
-                    IconButton(onClick = { selectedId = null }) {
+            leading = {
+                if (group || selected != null) {
+                    IconButton(onClick = { group = false; selectedId = null }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.common_back))
+                    }
+                } else {
+                    TextButton(onClick = { group = true }, contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Icon(Icons.Default.Groups, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text(stringResource(R.string.yf_hive_group_chat_button), maxLines = 1)
                     }
                 }
             },
         )
-        key(selected?.seatId) {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (selected == null) {
-                    item { Text(stringResource(config.mode.labelResource()), color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge) }
-                    items(config.members, key = { it.seatId }) { member ->
-                        Surface(onClick = { selectedId = member.seatId }, shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
-                            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    HiveMemberStatus(member, phases[member.seatId], replies[member.seatId].orEmpty().isNotEmpty())
+        key(group, selected?.seatId) {
+            val state = androidx.compose.foundation.lazy.rememberLazyListState()
+            // Follow new posts only when the group was already at the bottom.
+            var seen by remember { mutableStateOf(0) }
+            LaunchedEffect(group, models.size) {
+                if (group && models.isNotEmpty() && (seen == 0 || !state.canScrollForward ||
+                    state.layoutInfo.visibleItemsInfo.lastOrNull()?.index == seen)) {
+                    state.scrollToItem(models.size)
+                }
+                seen = models.size
+            }
+            LazyColumn(Modifier.fillMaxWidth().weight(1f), state = state, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                when {
+                    group -> {
+                        item("group-roster") {
+                            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text(stringResource(R.string.yf_hive_group_roster), style = MaterialTheme.typography.titleSmall)
+                                Text(config.members.joinToString(" · ") { it.label }.ifBlank { stringResource(R.string.yf_hive_no_members) },
+                                    style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                                if (models.isEmpty()) Text(stringResource(R.string.yf_hive_no_reply), style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        items(models, key = { it.id }) { reply -> HivePost(reply) }
+                    }
+                    selected == null -> {
+                        item { Text(stringResource(config.mode.labelResource()), color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelLarge) }
+                        items(config.members, key = { it.seatId }) { member ->
+                            var edit by remember { mutableStateOf(false) }
+                            Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
+                                Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f).clickable { selectedId = member.seatId }
+                                        .padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        HiveMemberStatus(member, phases[member.seatId], bySeat[member.seatId].orEmpty().isNotEmpty())
+                                    }
+                                    Box {
+                                        IconButton(onClick = { edit = true }) {
+                                            Icon(Icons.Default.Edit, stringResource(R.string.yf_hive_edit_member, member.label))
+                                        }
+                                        MinisMenu(expanded = edit, onDismissRequest = { edit = false }) {
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.yf_hive_replace_model)) }, onClick = {
+                                                edit = false
+                                                replacingId = member.seatId
+                                            })
+                                            DropdownMenuItem(text = { Text(stringResource(R.string.yf_hive_kick_model), color = colors.error) }, onClick = {
+                                                edit = false
+                                                onEdit(member.seatId, null)
+                                            })
+                                        }
+                                    }
                                 }
-                                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
                             }
                         }
-                    }
-                } else {
-                    val posts = replies[selected.seatId].orEmpty().asReversed()
-                    item {
-                        Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
-                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                HiveMemberStatus(selected, phases[selected.seatId], posts.isNotEmpty())
-                            }
+                        if (config.members.isEmpty()) item {
+                            Text(stringResource(R.string.yf_hive_no_members), color = colors.onSurfaceVariant)
+                            OutlinedButton(onClick = { close(onOpenSettings) }) { Text(stringResource(R.string.yf_hive_add_model)) }
                         }
                     }
-                    item { Text(stringResource(R.string.yf_hive_member_replies), style = MaterialTheme.typography.titleSmall) }
-                    if (posts.isEmpty()) item {
-                        Text(stringResource(R.string.yf_hive_no_reply), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
-                    }
-                    items(posts, key = { it.id }) { reply ->
-                        Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
-                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
-                                    reply.hiveModelLabel ?: selected.label,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = colors.primary,
-                                )
-                                if (reply.hiveReview) Text(stringResource(R.string.agent_detail_summary), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                                SelectionContainer { MarkdownText(reply.content) }
+                    else -> {
+                        val posts = bySeat[selected.seatId].orEmpty().asReversed()
+                        item {
+                            Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
+                                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    HiveMemberStatus(selected, phases[selected.seatId], posts.isNotEmpty())
+                                }
                             }
                         }
+                        item { Text(stringResource(R.string.yf_hive_member_replies), style = MaterialTheme.typography.titleSmall) }
+                        if (posts.isEmpty()) item {
+                            Text(stringResource(R.string.yf_hive_no_reply), color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        }
+                        items(posts, key = { it.id }) { reply -> HivePost(reply, selected.label) }
                     }
                 }
             }
+        }
+    }
+    val replacing = config.members.firstOrNull { it.seatId == replacingId }
+    if (replacing != null) UnifiedModelPickerSheet(
+        providerRepository = repo,
+        title = stringResource(R.string.yf_hive_replace_model),
+        modalityFilter = PickerModalityFilter.CHAT,
+        boundGroup = null,
+        boundGroupName = null,
+        selectedId = replacing.entryId,
+        onSelect = { id -> if (id != null && id != replacing.entryId) onEdit(replacing.seatId, id) },
+        onDismiss = { replacingId = null },
+        excludedEntryIds = config.members.filterNot { it.seatId == replacing.seatId }.mapTo(mutableSetOf()) { it.entryId },
+    )
+}
+
+@Composable
+private fun HivePost(reply: ChatMessage, fallbackLabel: String? = null) {
+    val colors = MaterialTheme.colorScheme
+    Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(reply.hiveModelLabel ?: fallbackLabel ?: stringResource(R.string.yf_hive_models),
+                style = MaterialTheme.typography.titleSmall, color = colors.primary)
+            val stage = when (reply.hiveDiscussion) {
+                "plan" -> R.string.yf_hive_group_plan
+                "challenge" -> R.string.yf_hive_group_challenge
+                "defense" -> R.string.yf_hive_group_defense
+                "check" -> R.string.yf_hive_roundtable_checks
+                else -> if (reply.hiveReview) R.string.agent_detail_summary else null
+            }
+            if (stage != null) Text(stringResource(stage), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+            SelectionContainer { MarkdownText(reply.content) }
         }
     }
 }

@@ -34,6 +34,11 @@ internal object HiveRoundtableRunner {
     data class Proposal(val id: String, val opening: Opening)
     data class Objection(val id: String, val critic: String, val challenge: Critique.Challenge, var response: Response? = null)
     data class Review(val id: String, val proposal: String, val request: CheckRequest, var reviewer: String? = null, var report: Report? = null)
+    sealed interface Discussion {
+        data class Challenge(val item: Objection) : Discussion
+        data class Reply(val id: String, val body: Response) : Discussion
+        data class Check(val item: Review, val body: Report) : Discussion
+    }
     data class Result(val board: Board, val stop: Stop, val unavailable: Int, val synthesizer: HiveMember, val deliverable: String?)
 
     /** Fixed-size ledger, not a transcript. IDs are generated here and never resolved from model labels. */
@@ -72,11 +77,14 @@ internal object HiveRoundtableRunner {
         ask: suspend (HiveMember, Request) -> String?,
         publishOpening: suspend (HiveMember, Proposal) -> Unit,
         onInvalid: (HiveMember) -> Unit = {},
+        eligible: (HiveMember) -> Boolean = { true },
+        discuss: suspend (HiveMember, Discussion) -> Unit = { _, _ -> },
     ): Result? {
         require(members.size in 1..HiveProtocol.MAX_MEMBERS)
         suspend fun call(member: HiveMember, request: Request): String? {
             currentCoroutineContext().ensureActive()
-            return withTimeoutOrNull(CALL_TIMEOUT_MS) { ask(member, request) }.also {
+            if (!eligible(member)) return null
+            return withTimeoutOrNull(CALL_TIMEOUT_MS) { ask(member, request) }.takeIf { eligible(member) }.also {
                 currentCoroutineContext().ensureActive()
             }
         }
@@ -86,7 +94,7 @@ internal object HiveRoundtableRunner {
                 if (opening == null) onInvalid(member)
                 opening?.let { member to it }
             } }.awaitAll().filterNotNull()
-        }
+        }.filter { eligible(it.first) }
         if (openings.isEmpty()) return null
         // Shuffle after independent responses complete; no prompt ever contains the mapping.
         val seats = openings.shuffled().mapIndexed { i, (member, opening) -> Proposal("P${i + 1}", opening) to member }
@@ -103,8 +111,10 @@ internal object HiveRoundtableRunner {
         val seenIssues = mutableSetOf<Pair<String, String>>()
         if (seats.size >= 2) withTimeoutOrNull(DEBATE_TIMEOUT_MS) {
             for (round in 0 until MAX_ROUNDS) {
-                val (proposal, skeptic) = seats[round % seats.size]
-                val targets = membersById.keys - proposal.id
+                val active = seats.filter { eligible(it.second) }
+                if (active.size < 2) { stop = Stop.TOO_FEW; break }
+                val (proposal, skeptic) = active[round % active.size]
+                val targets = active.mapTo(linkedSetOf()) { it.first.id } - proposal.id
                 val events = mutableListOf<String>()
                 var advanced = false
                 // At most one read-only model review per round; pending or failed checks remain visible.
@@ -122,6 +132,7 @@ internal object HiveRoundtableRunner {
                     if (check.report == null) onInvalid(reviewer)
                     advanced = check.report != null
                     if (advanced) clear.clear()
+                    check.report?.let { discuss(reviewer, Discussion.Check(check, it)) }
                     events += "${check.id}: ${check.report?.finding?.name ?: "NO_VALID_REPORT"}"
                 }
                 val raw = call(skeptic, Request(HiveMemberPhase.ANSWERING, CRITIQUE + "\nAllowed target IDs: ${targets.joinToString()}.", board.snapshot()))
@@ -132,6 +143,7 @@ internal object HiveRoundtableRunner {
                     is Critique.Challenge -> if (seenIssues.add(critique.target to canonical(critique.issue))) {
                         val objection = Objection("D${board.objections.size + 1}", proposal.id, critique)
                         board.objections += objection
+                        discuss(skeptic, Discussion.Challenge(objection))
                         clear.clear()
                         advanced = true
                         val author = membersById.getValue(critique.target)
@@ -139,6 +151,7 @@ internal object HiveRoundtableRunner {
                             RESPONSE + "\nRespond specifically to ${objection.id}.", board.snapshot()))
                         objection.response = HiveRoundtableProtocol.response(response, objection.id, sources, redact)
                         if (objection.response == null) onInvalid(author)
+                        objection.response?.let { discuss(author, Discussion.Reply(objection.id, it)) }
                         events += "${objection.id}: ${objection.response?.stance ?: "NO_VALID_RESPONSE"}"
                     } else events += "${proposal.id}: REPEATED_CHALLENGE"
                 }
@@ -157,15 +170,17 @@ internal object HiveRoundtableRunner {
         val summaryData = buildJsonObject {
             put("stop", stop.name); put("unavailableOpenings", members.size - seats.size); put("board", board.snapshot())
         }
-        var synthesizer = seats.first().second
+        val finalists = seats.filter { eligible(it.second) }
+        var synthesizer = finalists.firstOrNull()?.second ?: return null
         var deliverable: String? = null
-        for ((_, member) in seats.take(2)) {
+        for ((_, member) in finalists.take(2)) {
             deliverable = HiveRoundtableProtocol.summary(call(member, Request(HiveMemberPhase.REVIEWING, FINAL, summaryData)), redact)
             if (deliverable != null) { synthesizer = member; break }
             onInvalid(member)
         }
         currentCoroutineContext().ensureActive()
-        return Result(board, stop, members.size - seats.size, synthesizer, deliverable)
+        val finalMember = synthesizer.takeIf(eligible) ?: finalists.firstOrNull { eligible(it.second) }?.second ?: return null
+        return Result(board, stop, members.size - seats.size, finalMember, deliverable.takeIf { finalMember == synthesizer })
     }
 
     private fun canonical(text: String) = text.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()

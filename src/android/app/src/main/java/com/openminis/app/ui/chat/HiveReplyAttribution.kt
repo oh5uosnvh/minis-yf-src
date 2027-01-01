@@ -7,14 +7,29 @@ internal data class HiveReplyAttribution(
     val memberId: String?,
     val modelLabel: String?,
     val review: Boolean,
+    val discussion: String? = null,
+    val turnId: String? = null,
 ) {
     fun writeTo(part: JSONObject) {
         part.put("hiveMemberId", memberId)
         part.put("hiveModelLabel", modelLabel)
         if (review) part.put("hiveReview", true)
+        discussion?.let { part.put("hiveDiscussion", it) }
+        turnId?.let { part.put("hiveTurnId", it) }
     }
 
     companion object {
+        fun isDiscussionOnly(role: String, partsJson: String): Boolean {
+            if (role != "assistant" || !partsJson.contains("\"hiveDiscussion\"")) return false
+            return runCatching {
+                val parts = org.json.JSONArray(partsJson)
+                parts.length() == 1 && parts.getJSONObject(0).let { part ->
+                    part.optString("type") == "text" && part.optString("hiveMemberId").isNotBlank() &&
+                        part.optString("hiveDiscussion") in setOf("plan", "challenge", "defense", "check")
+                }
+            }.getOrDefault(false)
+        }
+
         fun restore(part: JSONObject, raw: String, historicalLabel: String?): Pair<HiveReplyAttribution, String>? {
             fun field(key: String): String? = (part.opt(key) as? String)?.takeIf { it.isNotBlank() }
             val memberId = field("hiveMemberId")
@@ -31,7 +46,7 @@ internal data class HiveReplyAttribution(
             val knownLabel = labelSnapshot ?: historicalLabel?.takeIf { it.isNotBlank() }
             val label = knownLabel ?: legacyLabel
             val body = if (label != null && raw.startsWith("$label:\n\n")) raw.drop(label.length + 3) else raw
-            return HiveReplyAttribution(memberId, label, review) to body
+            return HiveReplyAttribution(memberId, label, review, field("hiveDiscussion"), field("hiveTurnId")) to body
         }
     }
 }

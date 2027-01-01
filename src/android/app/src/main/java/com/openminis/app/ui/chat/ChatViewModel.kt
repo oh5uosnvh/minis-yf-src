@@ -842,7 +842,8 @@ class ChatViewModel(
             // so this is defensive; it guards against a future refactor routing
             // the bridge into _messages. Only allocate a new list when a bridge
             // is actually present, keeping the identity-equal fast path intact.
-            val full = if (raw.any { it.isInternalBridge }) raw.filterNot { it.isInternalBridge } else raw
+            val full = if (raw.any { it.isInternalBridge || it.hiveDiscussion != null })
+                raw.filterNot { it.isInternalBridge || it.hiveDiscussion != null } else raw
             if (full.size <= LONG_SESSION_THRESHOLD || full.size <= cap) full
             // [T-android-uimessages-sublist-cme] `.toList()` is defensive
             // hardening, NOT a proven fix for the reported crash. Read the
@@ -895,7 +896,8 @@ class ChatViewModel(
      */
     val hasOlderMessages: StateFlow<Boolean> =
         kotlinx.coroutines.flow.combine(_messages, _visibleMessageCap) { full, cap ->
-            full.size > LONG_SESSION_THRESHOLD && full.size > cap
+            val count = full.count { it.hiveDiscussion == null && !it.isInternalBridge }
+            count > LONG_SESSION_THRESHOLD && count > cap
         }.stateIn(
             viewModelScope,
             kotlinx.coroutines.flow.SharingStarted.Eagerly,
@@ -6630,10 +6632,33 @@ class ChatViewModel(
     private val _hiveSettingsLoaded = MutableStateFlow(false)
     internal val hiveSettingsLoaded = _hiveSettingsLoaded.asStateFlow()
     private var hiveSave: Job? = null
+    private var activeHiveRoster: com.openminis.app.ui.hive.HiveTurnRoster? = null
+
+    internal fun editHiveMember(seatId: String, replacementEntryId: String?) {
+        val config = _hiveConfig.value
+        if (!config.enabled || config.members.none { it.seatId == seatId }) return
+        val members = if (replacementEntryId == null) config.members.filterNot { it.seatId == seatId }
+        else {
+            val entry = providerRepository.allVisibleEntries().firstOrNull {
+                it.id == replacementEntryId && it.model.isTextOutput &&
+                    providerRepository.instance(it.providerInstanceId)?.isEnabled == true
+            } ?: return
+            com.openminis.app.ui.hive.replaceHiveModel(config.members, seatId, entry.id, entry.model.displayName)
+        }
+        if (members != config.members) saveHiveConfig(config.copy(members = members))
+    }
 
     internal fun saveHiveConfig(config: com.openminis.app.ui.hive.HiveSessionConfig) {
         val previous = _hiveConfig.value
         _hiveConfig.value = config
+        val retired = activeHiveRoster?.update(config.members.takeIf { config.enabled }.orEmpty()).orEmpty()
+        val retained = previous.members.filter { old -> config.members.any { it.seatId == old.seatId && it.entryId == old.entryId } }
+            .mapTo(mutableSetOf()) { it.seatId }
+        _hiveMemberPhases.update { current ->
+            current.filterKeys { it in retained }.mapValues { (id, phase) ->
+                if (id in retired) com.openminis.app.ui.hive.HiveMemberPhase.STOPPED else phase
+            }
+        }
         val pending = hiveSave
         hiveSave = viewModelScope.launch {
             pending?.join()
@@ -7365,7 +7390,7 @@ class ChatViewModel(
                     totalPartsChars += entity.partsJson.length
                     // [T-android-error-persist-current-turn] An error carrier is
                     // UI-only; an empty assistant message must not reach the model.
-                    if (ChatRepository.isEmptyAssistantCarrier(entity.role, entity.partsJson)) continue
+                    if (isHiveDiscussionOrEmptyAssistant(entity)) continue
                     llm.add(entity.toLLMMessage())
                 }
                 com.openminis.app.diagnostics.PerfLongCtx.step(
@@ -9062,7 +9087,7 @@ class ChatViewModel(
                 toolLoopDetector.reset()
                 for (entity in chatRepository.loadMessages(sid)) {
                     // [T-android-error-persist-current-turn] Carriers never reach the model.
-                    if (ChatRepository.isEmptyAssistantCarrier(entity.role, entity.partsJson)) continue
+                    if (isHiveDiscussionOrEmptyAssistant(entity)) continue
                     agentHistory.add(entity.toLLMMessage())
                 }
 
@@ -9183,7 +9208,7 @@ class ChatViewModel(
             val remaining = chatRepository.loadMessages(sid)
             for (entity in remaining) {
                 // [T-android-error-persist-current-turn] Carriers never reach the model.
-                if (ChatRepository.isEmptyAssistantCarrier(entity.role, entity.partsJson)) continue
+                if (isHiveDiscussionOrEmptyAssistant(entity)) continue
                 agentHistory.add(entity.toLLMMessage())
             }
 
@@ -9273,14 +9298,16 @@ class ChatViewModel(
             val remaining = chatRepository.loadMessages(sid)
             for (entity in remaining) {
                 // [T-android-error-persist-current-turn] Carriers never reach the model.
-                if (ChatRepository.isEmptyAssistantCarrier(entity.role, entity.partsJson)) continue
+                if (isHiveDiscussionOrEmptyAssistant(entity)) continue
                 agentHistory.add(entity.toLLMMessage())
             }
             // Refresh the session's last-message preview; otherwise the
             // session list keeps quoting a message that no longer exists.
             // An empty remainder clears it rather than leaving the stale text.
             runCatching {
-                chatRepository.updateSessionPreview(sid, remaining.lastOrNull()?.partsJson ?: "[]")
+                chatRepository.updateSessionPreview(sid, remaining.lastOrNull {
+                    !HiveReplyAttribution.isDiscussionOnly(it.role, it.partsJson)
+                }?.partsJson ?: "[]")
             }
             AppLogger.info(
                 TAG,
@@ -9704,7 +9731,7 @@ class ChatViewModel(
         val remaining = chatRepository.loadMessages(sid)
         for (entity in remaining) {
             // [T-android-error-persist-current-turn] Carriers never reach the model.
-            if (ChatRepository.isEmptyAssistantCarrier(entity.role, entity.partsJson)) continue
+            if (isHiveDiscussionOrEmptyAssistant(entity)) continue
             agentHistory.add(entity.toLLMMessage())
         }
         AppLogger.info(
@@ -11942,23 +11969,27 @@ class ChatViewModel(
         val sid = activeSessionId
         val progressGeneration = hiveProgressGeneration.incrementAndGet()
         _hiveMemberPhases.value = emptyMap()
-        val placeholder = "hive_wait_${java.util.UUID.randomUUID()}"
+        val roster = com.openminis.app.ui.hive.HiveTurnRoster(config.members)
+        activeHiveRoster = roster
+        val turnId = java.util.UUID.randomUUID().toString()
+        val placeholder = "hive_wait_$turnId"
         _messages.update { it + ChatMessage(placeholder, "assistant", "", isAwaitingModelResponse = true) }
         try {
             com.openminis.app.ui.hive.HiveChatRunner(context, providerRepository).run(
                 sid, config, agentHistory.toList(),
+                roster = roster,
                 progress = { member, phase ->
                     _hiveMemberPhases.update { current ->
-                        if (hiveProgressGeneration.get() == progressGeneration) current + (member.seatId to phase) else current
+                        if (hiveProgressGeneration.get() == progressGeneration && roster.allows(member)) current + (member.seatId to phase) else current
                     }
                 },
-            ) { member, phase, reply ->
+            ) { member, phase, reply, discussion ->
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
                 val entry = providerRepository.allVisibleEntries().firstOrNull { it.id == member.entryId }
                 val instance = entry?.let { providerRepository.instance(it.providerInstanceId) }
                 val label = member.label
                 val review = phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING
-                val attribution = HiveReplyAttribution(member.seatId, label, review)
+                val attribution = HiveReplyAttribution(member.seatId, label, review, discussion, turnId)
                 val text = "$label:\n\n$reply"
                 val parts = listOf(AgentContentPart.Text(text))
                 val raw = org.json.JSONArray(buildAssistantPartsJson(parts)).apply {
@@ -11966,18 +11997,18 @@ class ChatViewModel(
                 }.toString()
                 val row = chatRepository.appendMessage(sid, "assistant", raw, modelSnapshot = if (entry != null && instance != null)
                     com.openminis.app.data.model.ModelAttributionSnapshot(entry.model.id, label, instance.providerType.name, instance.id)
-                else null)
-                agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts, dbMessageId = row.id, hiveMemberId = member.seatId, hiveReview = phase == com.openminis.app.ui.hive.HiveMemberPhase.REVIEWING))
+                else null, updatePreview = discussion == null)
+                if (discussion == null) agentHistory.add(LLMMessage(LLMMessage.Role.ASSISTANT, text, contentParts = parts,
+                    dbMessageId = row.id, hiveMemberId = member.seatId, hiveReview = review))
                 _messages.update { current ->
                     val response = ChatMessage(
                         row.id, "assistant", reply,
                         toolBlocks = listOf(AssistantBlock("text_restored_${row.id}_0", "text", content = reply)),
                         sourceDbIds = listOf(row.id), hiveMemberId = member.seatId,
-                        hiveModelLabel = label, hiveReview = review,
+                        hiveModelLabel = label, hiveReview = review, hiveDiscussion = discussion, hiveTurnId = turnId,
                     )
-                    current.filterNot { it.id == placeholder } + response
+                    if (discussion == null) current.filterNot { it.id == placeholder } + response else current + response
                 }
-                chatRepository.updateSessionPreview(sid, raw)
             }
             generateSessionTitleIfNeeded()
         } catch (cancelled: CancellationException) {
@@ -11992,6 +12023,8 @@ class ChatViewModel(
             }
             throw cancelled
         } finally {
+            if (activeHiveRoster === roster) activeHiveRoster = null
+            roster.close()
             _messages.update { it.filterNot { msg -> msg.id == placeholder } }
         }
     }
@@ -20859,6 +20892,8 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
                 hiveMemberId = hiveAttribution?.memberId,
                 hiveModelLabel = hiveAttribution?.modelLabel,
                 hiveReview = hiveAttribution?.review == true,
+                hiveDiscussion = hiveAttribution?.discussion,
+                hiveTurnId = hiveAttribution?.turnId,
                 // [T-error-persist-android] Restore the persisted terminal error
                 // so the inline error banner + Retry button survive a reload.
                 // Coalesce a blank value to null: the UI gate is `error?.let`, so
@@ -20922,6 +20957,10 @@ Scheduled tasks: crontab / at / nohup loops will stop when the app is suspended,
     }
 
     private data class ToolResultData(val output: String, val success: Boolean, val durationMs: Long = 0L)
+
+    private fun isHiveDiscussionOrEmptyAssistant(entity: MessageEntity): Boolean =
+        ChatRepository.isEmptyAssistantCarrier(entity.role, entity.partsJson) ||
+            HiveReplyAttribution.isDiscussionOnly(entity.role, entity.partsJson)
 
     private fun MessageEntity.toLLMMessage(): LLMMessage =
         ChatHistoryRebuild.toLLMMessage(this, mediaStore.mediaBaseDir, ::visionPlaceholderFor)

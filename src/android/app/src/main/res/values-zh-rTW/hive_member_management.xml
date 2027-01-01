@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yf_hive_group_chat">蜂巢群聊</string>
+    <string name="yf_hive_group_chat_button">群聊</string>
+    <string name="yf_hive_group_roster">目前成員</string>
+    <string name="yf_hive_edit_member">編輯 %1$s</string>
+    <string name="yf_hive_kick_model">踢出蜂巢</string>
+    <string name="yf_hive_no_members">蜂巢目前沒有成員。新增模型後即可繼續蜂巢對話。</string>
+    <string name="yf_hive_group_plan">任務分工</string>
+    <string name="yf_hive_group_challenge">質疑</string>
+    <string name="yf_hive_group_defense">答辯</string>
+</resources>

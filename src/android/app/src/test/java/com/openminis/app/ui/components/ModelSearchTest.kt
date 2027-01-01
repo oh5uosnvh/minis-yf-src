@@ -133,6 +133,49 @@ class ModelSearchTest {
     }
 
     @Test
+    fun `chat provider headers stick beneath search and keep collapse actions`() {
+        val src = ProductionSources.read("ui/chat/ChatModelPickerSheet.kt")
+        assertTrue("provider header is a keyed sticky lazy item", src.contains("stickyHeader(key = \"section_\${instance.id}\")"))
+        assertTrue("expanded model rows remain separately lazy", src.contains("itemsIndexed(entries, key = { _, e -> \"entry_\${instance.id}_\${e.id}\" })"))
+        assertTrue("header collapse action remains wired", src.contains("collapsedInstanceIds = if (isCollapsed)"))
+        assertTrue("header balance badge remains in the pinned header", src.contains("QuotaSectionHeaderBadge(instance.id)"))
+        assertTrue("header edit action remains available", src.contains("onEditProvider(instance.id)"))
+        assertTrue("sticky header collision pushes the previous provider out", src.contains("pushes it away as the next provider header"))
+    }
+
+    @Test
+    fun `chat picker accounts for sticky header in jump visibility and collapse`() {
+        val src = ProductionSources.read("ui/chat/ChatModelPickerSheet.kt")
+        assertTrue(src.contains("to (if (collapsed) 0 else -headerHeight)"))
+        assertTrue(src.contains("val pinnedHeaderBottom = pinnedHeader?.let { it.offset + it.size }"))
+        assertTrue(src.contains("item.offset < pinnedHeaderBottom"))
+        assertTrue(src.contains("pickerListState.requestScrollToItem(header.index)"))
+        assertTrue(src.contains("firstVisible?.key?.toString()?.startsWith(\"entry_\${instance.id}_\") == true"))
+    }
+
+    @Test
+    fun `unified picker excludes assigned entries before search and row building`() {
+        val src = ProductionSources.read("ui/components/UnifiedModelPickerSheet.kt")
+        assertTrue(src.contains("excludedEntryIds: Set<String> = emptySet()"))
+        assertTrue(src.contains("config.modelEntries.filterNot { it.id in excludedEntryIds }"))
+        assertTrue(src.contains("eligibleModelEntries.filter { e ->"))
+        assertTrue(src.contains("ModelSearch.rank(sectionEntries, query)"))
+        assertTrue(src.contains("resolveEligibleEntry(id)"))
+    }
+
+    @Test
+    fun `unified picker keeps provider headers sticky and renders model rows separately`() {
+        val src = ProductionSources.read("ui/components/UnifiedModelPickerSheet.kt")
+        val providerSection = src.substringAfter("entriesByInstance.forEach").substringBefore("item(\"bottom_pad\")")
+        val header = providerSection.substringBefore("itemsIndexed(")
+        assertTrue(header.contains("stickyHeader(key = \"p_\${inst.id}\")"))
+        assertTrue(header.contains("listState.requestScrollToItem(headerIndex)"))
+        assertTrue(header.contains("onEditProvider(inst.id)"))
+        assertTrue(providerSection.contains("itemsIndexed(entries, key = { _, entry -> \"p_entry_\${entry.id}\" })"))
+        assertTrue(providerSection.contains("clickable { select(entry.id) }"))
+    }
+
+    @Test
     fun `the entry picker takes a remembered result and renders rows lazily`() {
         val picker = ProductionSources.read("ui/components/ModelEntryPicker.kt")
         assertTrue(picker.contains("val result = sections ?: modelEntryPickerSearch("))

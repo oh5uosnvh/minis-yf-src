@@ -7876,7 +7876,7 @@ fun ChatScreen(
                             )
                         }
 
-                        if (hiveConfig.active) {
+                        if (hiveConfig.enabled) {
                             Spacer(modifier = Modifier.width(composerActionGap))
                             InputCircleButton(onClick = { showHiveMembers = true }) {
                                 CompositionLocalProvider(
@@ -8563,16 +8563,16 @@ fun ChatScreen(
             onDismiss = { showHiveSettings = false },
         )
     }
-    if (showHiveMembers && hiveConfig.active) {
+    if (showHiveMembers && hiveConfig.enabled) {
         val phases by viewModel.hiveMemberPhases.collectAsState()
         val transcript by viewModel.messages.collectAsState()
         com.openminis.app.ui.hive.HiveMembersSheet(
             config = hiveConfig,
             phases = phases,
-            replies = remember(transcript, hiveConfig.members) {
-                val seats = hiveConfig.members.map { it.seatId }.toSet()
-                transcript.filter { it.hiveMemberId in seats }.groupBy { it.hiveMemberId.orEmpty() }
-            },
+            transcript = transcript,
+            repo = providerRepository,
+            onEdit = viewModel::editHiveMember,
+            onOpenSettings = { showHiveMembers = false; showHiveSettings = true },
             onDismiss = { showHiveMembers = false },
         )
     }

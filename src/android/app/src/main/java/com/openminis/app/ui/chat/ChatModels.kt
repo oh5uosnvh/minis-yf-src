@@ -207,6 +207,8 @@ data class ChatMessage(
     val hiveMemberId: String? = null,
     val hiveModelLabel: String? = null,
     val hiveReview: Boolean = false,
+    val hiveDiscussion: String? = null,
+    val hiveTurnId: String? = null,
 ) {
     internal val isHiveReply: Boolean
         get() = role == "assistant" && (hiveMemberId != null || hiveModelLabel != null || hiveReview)

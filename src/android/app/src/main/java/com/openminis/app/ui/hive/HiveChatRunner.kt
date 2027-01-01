@@ -9,8 +9,7 @@ import com.openminis.app.data.repository.ProviderRepository
 import com.openminis.app.provider.ProviderFactory
 import com.openminis.app.provider.anthropic.AnthropicProvider
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** A bounded, local discussion turn. It does not claim DSH Go protocol compatibility. */
 internal class HiveChatRunner(private val context: Context, private val repo: ProviderRepository) {
@@ -19,19 +18,21 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
         config: HiveSessionConfig,
         history: List<LLMMessage>,
         progress: (HiveMember, HiveMemberPhase) -> Unit,
-        publish: suspend (HiveMember, HiveMemberPhase, String) -> Unit,
+        roster: HiveTurnRoster,
+        publish: suspend (HiveMember, HiveMemberPhase, String, String?) -> Unit,
     ) {
         if (config.mode == HiveMode.ROUNDTABLE) {
-            runRoundtable(config.members, history, progress, publish)
+            runRoundtable(config.members, history, progress, roster, publish)
             return
         }
         config.members.forEach { progress(it, HiveMemberPhase.WAITING) }
         val personas = PersonaStore.load(context)
         val inputs = normalize(history)
         suspend fun ask(member: HiveMember, phase: HiveMemberPhase, instruction: String): String? {
+            if (!roster.allows(member)) return null
             progress(member, phase)
-            val answer = try {
-                withTimeout(120_000) {
+            val answer = withTimeoutOrNull(120_000) { roster.request(member) {
+                try {
                     val entry = requireNotNull(repo.allVisibleEntries().firstOrNull { it.id == member.entryId && it.model.isTextOutput })
                     val instance = requireNotNull(repo.instance(entry.providerInstanceId)?.takeIf { it.isEnabled })
                     val credential = requireNotNull(repo.requestCredential(instance))
@@ -47,23 +48,28 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
                     } else inputs
                     val result = provider.sendMessage(memberHistory, prompt, minOf(4096, entry.model.maxOutputTokens ?: 4096)).text.trim()
                     result.takeIf { it.isNotEmpty() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
                 }
-            } catch (_: TimeoutCancellationException) {
-                null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                null
-            }
+            } }
             if (answer == null) progress(member, HiveMemberPhase.FAILED)
             return answer
         }
-        val result = HiveModeRunner.run(config, ::ask) { member, phase, reply ->
-            publish(member, phase, reply)
+        val result = HiveModeRunner.run(config, ::ask, publish = { member, phase, reply ->
+            roster.publish(member) { publish(member, phase, reply, null) }
             progress(member, HiveMemberPhase.COMPLETED)
-        }
+        }, eligible = roster::allows, publishPlan = { member, assignments ->
+            val text = assignments.joinToString("\n\n") { (target, work) ->
+                "${work.slot}. ${HiveRoundtablePresentation.inert(target.label)}: ${HiveRoundtablePresentation.inert(work.text)}"
+            }
+            roster.publish(member) { publish(member, HiveMemberPhase.PLANNING, text, "plan") }
+        })
+        val active = config.members.count(roster::allows)
+        if (active == 0) return
         check(result.answered > 0) { context.getString(com.openminis.app.R.string.yf_hive_run_error) }
-        check(config.members.size == 1 || result.reviewed) {
+        check(active == 1 || result.reviewed) {
             context.getString(com.openminis.app.R.string.yf_hive_review_failed)
         }
     }
@@ -72,7 +78,8 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
         members: List<HiveMember>,
         history: List<LLMMessage>,
         progress: (HiveMember, HiveMemberPhase) -> Unit,
-        publish: suspend (HiveMember, HiveMemberPhase, String) -> Unit,
+        roster: HiveTurnRoster,
+        publish: suspend (HiveMember, HiveMemberPhase, String, String?) -> Unit,
     ) {
         val supplied = HiveRoundtableInput(history)
         val entries = repo.allVisibleEntries().associateBy { it.id }
@@ -87,7 +94,8 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
         val result = HiveRoundtableRunner.run(members, supplied.ids, HiveRoundtableProtocol.redactor(identities),
             ask = { member, request ->
                 progress(member, request.phase)
-                try {
+                roster.request(member) {
+                    try {
                     val entry = requireNotNull(entries[member.entryId]?.takeIf { it.model.isTextOutput })
                     val instance = requireNotNull(repo.instance(entry.providerInstanceId)?.takeIf { it.isEnabled })
                     val credential = requireNotNull(repo.requestCredential(instance))
@@ -103,15 +111,27 @@ internal class HiveChatRunner(private val context: Context, private val repo: Pr
                 } catch (_: Exception) {
                     null
                 }
+                }
             },
             publishOpening = { member, proposal ->
-                publish(member, HiveMemberPhase.ANSWERING, presentation.opening(proposal))
+                roster.publish(member) { publish(member, HiveMemberPhase.ANSWERING, presentation.opening(proposal), null) }
                 progress(member, HiveMemberPhase.COMPLETED)
             },
             onInvalid = { progress(it, HiveMemberPhase.FAILED) },
+            eligible = roster::allows,
+            discuss = { member, event ->
+                val kind = when (event) {
+                    is HiveRoundtableRunner.Discussion.Challenge -> "challenge"
+                    is HiveRoundtableRunner.Discussion.Reply -> "defense"
+                    is HiveRoundtableRunner.Discussion.Check -> "check"
+                }
+                roster.publish(member) { publish(member, HiveMemberPhase.ANSWERING, presentation.discussion(event), kind) }
+                progress(member, HiveMemberPhase.COMPLETED)
+            },
         )
+        if (members.none(roster::allows)) return
         checkNotNull(result) { context.getString(com.openminis.app.R.string.yf_hive_roundtable_no_openings) }
-        publish(result.synthesizer, HiveMemberPhase.REVIEWING, presentation.final(result))
+        roster.publish(result.synthesizer) { publish(result.synthesizer, HiveMemberPhase.REVIEWING, presentation.final(result), null) }
         if (result.deliverable != null) progress(result.synthesizer, HiveMemberPhase.COMPLETED)
     }
 

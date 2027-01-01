@@ -15,6 +15,25 @@ internal class HiveRoundtablePresentation(private val context: Context) {
         append(evidence(proposal.opening.evidence))
     }
 
+    fun discussion(event: HiveRoundtableRunner.Discussion): String = when (event) {
+        is HiveRoundtableRunner.Discussion.Challenge -> with(event.item) {
+            "**$id · $critic → ${challenge.target}**\n\n${inert(challenge.issue)}\n\n" +
+                evidence(challenge.evidence) + "\n\n" + text(R.string.yf_hive_roundtable_invalidate, inert(challenge.wouldChange))
+        }
+        is HiveRoundtableRunner.Discussion.Reply -> with(event) {
+            "**$id · ${body.stance}**\n\n" + text(R.string.yf_hive_roundtable_response, inert(body.explanation)) + "\n\n" + evidence(body.evidence)
+        }
+        is HiveRoundtableRunner.Discussion.Check -> "**${event.item.id} · ${event.item.reviewer} → ${event.item.proposal}**\n\n" +
+            text(findingLabel(event.body.finding)) + "\n\n" + evidence(event.body.evidence)
+    }
+
+    private fun findingLabel(finding: HiveRoundtableProtocol.Finding): Int = when (finding) {
+        HiveRoundtableProtocol.Finding.SUPPORTS -> R.string.yf_hive_roundtable_supports
+        HiveRoundtableProtocol.Finding.CHALLENGES -> R.string.yf_hive_roundtable_challenges
+        HiveRoundtableProtocol.Finding.INCONCLUSIVE -> R.string.yf_hive_roundtable_inconclusive
+        HiveRoundtableProtocol.Finding.DRAFT -> R.string.yf_hive_roundtable_draft
+    }
+
     fun final(result: HiveRoundtableRunner.Result): String = buildString {
         appendLine("## " + text(R.string.yf_hive_roundtable))
         appendLine()

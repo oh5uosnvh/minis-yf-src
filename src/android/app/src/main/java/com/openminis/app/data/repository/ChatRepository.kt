@@ -629,6 +629,7 @@ class ChatRepository(internal val dao: ChatDao) {
         modelSnapshot: ModelAttributionSnapshot? = null,
         // [FIX-261029-09] A user prompt's send time (MessageEntity.sentTime).
         sentTime: String? = null,
+        updatePreview: Boolean = true,
     ): MessageEntity {
         val sortOrder = dao.nextSortOrder(sessionId)
         val now = System.currentTimeMillis()
@@ -671,11 +672,10 @@ class ChatRepository(internal val dao: ChatDao) {
         //
         // The row's own timestamp is still worth recording: it is what keeps
         // the session sorted as recently-active while a long tool chain runs.
-        val preview = extractTextPreview(capped)
-        if (preview != null) {
-            dao.updateLastMessage(sessionId, preview, now)
-        } else {
-            dao.touchSession(sessionId, now)
+        if (updatePreview) {
+            val preview = extractTextPreview(capped)
+            if (preview != null) dao.updateLastMessage(sessionId, preview, now)
+            else dao.touchSession(sessionId, now)
         }
         return message
     }
