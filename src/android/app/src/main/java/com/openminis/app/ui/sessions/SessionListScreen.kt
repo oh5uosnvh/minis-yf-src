@@ -758,15 +758,14 @@ fun SessionListScreen(
         factory = SessionListViewModel.factory(chatRepository, providerRepository, context),
     )
     val persistedSessions by viewModel.displayedSessions.collectAsState()
-    val showHiveOnly by viewModel.showHiveOnly.collectAsState()
     // [T-android-draft-placeholder-row] Prepend the synthetic draft row. Built
     // here rather than in the ViewModel precisely because it must never reach
     // the database or the repository's flows — it exists for exactly as long
     // as the detail pane holds an unsaved draft, and vanishes on its own when
     // the user switches away without sending. Mirrors iOS displaySessions.
-    val sessions = remember(persistedSessions, draftPlaceholderId, showHiveOnly) {
+    val sessions = remember(persistedSessions, draftPlaceholderId) {
         val draftId = draftPlaceholderId
-        if (showHiveOnly || draftId == null || persistedSessions.any { it.id == draftId }) {
+        if (draftId == null || persistedSessions.any { it.id == draftId }) {
             persistedSessions
         } else {
             val now = System.currentTimeMillis()
@@ -956,11 +955,11 @@ fun SessionListScreen(
     val selectExpandedFolderIds by viewModel.selectExpandedFolderIds.collectAsState()
     val revealIds = remember(selectedSessionId) { setOfNotNull(selectedSessionId) }
     val folderPartition = remember(
-        sessions, folders, showHiveOnly, expandedFolderId, showFolderBlock, freshBadgedIds, activeSessionIds, unreadIds,
+        sessions, folders, expandedFolderId, showFolderBlock, freshBadgedIds, activeSessionIds, unreadIds,
         awaitingIds, awaitingScheduleIds, folderPages, isSelecting, revealIds, searchResultsActive, searchMatchedFolderIds, searchFolderPages,
         searchCollapsedFolderIds, selectExpandedFolderIds,
     ) {
-        if (showFolderBlock && !showHiveOnly) {
+        if (showFolderBlock) {
             partitionByFolder(
                 sessions, folders, expandedFolderId, freshBadgedIds, activeSessionIds,
                 unreadIds = unreadIds,
@@ -1354,14 +1353,7 @@ fun SessionListScreen(
                             )
                         }
                     } else {
-                        IconButton(onClick = { viewModel.showHiveOnly.value = !showHiveOnly }, modifier = Modifier.semantics { selected = showHiveOnly }) {
-                            androidx.compose.runtime.CompositionLocalProvider(
-                                androidx.compose.material3.LocalContentColor provides if (showHiveOnly)
-                                    MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                            ) {
-                                com.openminis.app.ui.hive.HiveGlyph(stringResource(R.string.yf_hive_filter))
-                            }
-                        }
+
                         // [T-android-scheduled-tasks-design] Scheduled-tasks entry,
                         // sits to the left of the Shell button on the home toolbar.
                         // [T-android-scheduled-tasks-full] Badge shows the count of
@@ -1487,10 +1479,6 @@ fun SessionListScreen(
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                        }
-                    } else if (showHiveOnly) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text(stringResource(R.string.yf_hive_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else if (configLoaded) {
                         // Show the 3-step onboarding whenever there are no sessions —

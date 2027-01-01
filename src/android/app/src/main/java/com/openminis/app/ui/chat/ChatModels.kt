@@ -204,17 +204,9 @@ data class ChatMessage(
     // only when usage is present.
     val tokenUsage: ChatTokenUsage? = null,
     val completedAt: Long? = null,
-    val hiveMemberId: String? = null,
-    val hiveModelLabel: String? = null,
-    val hiveReview: Boolean = false,
-    val hiveDiscussion: String? = null,
-    val hiveTurnId: String? = null,
 ) {
-    internal val isHiveReply: Boolean
-        get() = role == "assistant" && (hiveMemberId != null || hiveModelLabel != null || hiveReview)
-
     internal fun canMergeAssistantWith(next: ChatMessage): Boolean =
-        role == "assistant" && next.role == "assistant" && !isHiveReply && !next.isHiveReply
+        role == "assistant" && next.role == "assistant"
     /**
      * [T-bridge-message-ui-leak-android] True when this UI message is the
      * internal role-alternation bridge that `injectQueuedPromptsAsNewTurn`

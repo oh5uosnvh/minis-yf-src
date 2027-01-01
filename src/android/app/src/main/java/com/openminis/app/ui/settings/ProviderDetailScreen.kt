@@ -178,6 +178,16 @@ fun ProviderDetailScreen(
     val (visibleEntries, hiddenEntries) = entries.partition { !it.isHidden }
     var hiddenExpanded by remember(instanceId) { mutableStateOf(false) }
     var showModelChoices by remember(instanceId) { mutableStateOf(false) }
+    var showApiKeyPool by remember(instanceId) { mutableStateOf(false) }
+    if (showApiKeyPool) {
+        ApiKeyPoolSheet(
+            repository = providerRepository,
+            instanceId = instanceId,
+            initial = providerRepository.loadApiKeyPool(instanceId),
+            onSave = { providerRepository.saveApiKeyPool(instanceId, it) },
+            onDismiss = { showApiKeyPool = false },
+        )
+    }
     if (showModelChoices) {
         ProviderModelSheet(instance, providerRepository) { showModelChoices = false }
     }
@@ -276,6 +286,14 @@ fun ProviderDetailScreen(
                     )
                 }
             }
+        }
+
+        if (!isOAuthProvider) {
+            ApiKeyPoolRow(
+                repository = providerRepository,
+                instanceId = instanceId,
+                onClick = { showApiKeyPool = true },
+            )
         }
 
         // Manual Bearer Token (OAuth providers only — proxy override)

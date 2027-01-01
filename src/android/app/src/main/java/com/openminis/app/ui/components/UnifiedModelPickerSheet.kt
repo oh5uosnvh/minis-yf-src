@@ -116,7 +116,7 @@ fun UnifiedModelPickerSheet(
      * no detail page and never gets the button. Null hides it.
      */
     onEditProvider: ((instanceId: String) -> Unit)? = null,
-    /** Entries already assigned elsewhere (for example, another Hive seat). */
+    /** Entries already assigned elsewhere. */
     excludedEntryIds: Set<String> = emptySet(),
 ) {
     val config by providerRepository.config.collectAsState()

@@ -16,6 +16,9 @@ import com.openminis.app.data.db.ProviderDatabase
 import com.openminis.app.data.db.compositeEntryKey
 import com.openminis.app.data.db.toProviderConfig
 import com.openminis.app.data.db.toSnapshot
+import com.openminis.app.data.model.ApiKeyPoolConfig
+import com.openminis.app.data.model.ApiKeyPoolEntry
+import com.openminis.app.data.model.KeyRotationStrategy
 import com.openminis.app.data.model.ImageEndpointMode
 import com.openminis.app.data.model.LLMModel
 import com.openminis.app.data.model.ModelEntry
@@ -956,6 +959,7 @@ class ProviderRepository(private val context: Context) {
 
         saveConfig(config)
         deleteApiKey(instanceId)
+        deleteApiKeyPool(instanceId)
         // [T-android-thinking-rules-phase2] The instance is gone — drop its custom
         // rules from Room and the resolver cache (they can never fire again).
         runCatching {
@@ -3064,9 +3068,45 @@ class ProviderRepository(private val context: Context) {
         }
     }
 
+    private val apiKeyPoolRuntimes = java.util.concurrent.ConcurrentHashMap<String, com.openminis.app.provider.ApiKeyPoolRuntime>()
+    internal fun apiKeyPoolRuntime(instanceId: String, config: ApiKeyPoolConfig): com.openminis.app.provider.ApiKeyPoolRuntime =
+        apiKeyPoolRuntimes.computeIfAbsent(instanceId) { com.openminis.app.provider.ApiKeyPoolRuntime(config) }
+
+    // API Key management
+    private fun apiKeyPoolPref(instanceId: String) = "apikey_pool_$instanceId"
+
+    fun loadApiKeyPool(instanceId: String): ApiKeyPoolConfig? =
+        encryptedPrefs.getString(apiKeyPoolPref(instanceId), null)?.let { raw ->
+            runCatching { json.decodeFromString<ApiKeyPoolConfig>(raw) }.getOrNull()
+        } ?: loadApiKey(instanceId)?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            ApiKeyPoolConfig(entries = listOf(ApiKeyPoolEntry(it)))
+        }
+
+    fun saveApiKeyPool(instanceId: String, config: ApiKeyPoolConfig) {
+        val clean = config.copy(entries = config.entries.map { it.copy(key = it.key.trim()) }.filter { it.key.isNotEmpty() }.distinctBy { it.key })
+        encryptedPrefs.edit().putString(apiKeyPoolPref(instanceId), json.encodeToString(ApiKeyPoolConfig.serializer(), clean)).apply()
+        if (clean.entries.none { it.enabled } && loadApiKey(instanceId) == null) {
+            clean.entries.firstOrNull()?.key?.let { saveApiKey(instanceId, it) }
+        }
+        apiKeyPoolRuntimes[instanceId]?.update(clean)
+        com.openminis.app.quota.QuotaStore.credentialsChanged()
+        ProviderCredentialEdits.changed(instanceId)
+    }
+
+    fun deleteApiKeyPool(instanceId: String) {
+        encryptedPrefs.edit().remove(apiKeyPoolPref(instanceId)).apply()
+        com.openminis.app.quota.QuotaStore.credentialsChanged()
+        ProviderCredentialEdits.changed(instanceId)
+    }
+
+    fun enabledApiKeyCount(instanceId: String): Int = loadApiKeyPool(instanceId)?.entries?.count { it.enabled } ?: 0
+
     // API Key management
     fun saveApiKey(instanceId: String, key: String) {
         encryptedPrefs.edit().putString("apikey_$instanceId", key).apply()
+        if (key.isNotBlank() && loadApiKeyPool(instanceId) == null) {
+            saveApiKeyPool(instanceId, ApiKeyPoolConfig(entries = listOf(ApiKeyPoolEntry(key.trim()))))
+        }
         // [T-provider-quota] A new key is a new quota subject.
         com.openminis.app.quota.QuotaStore.credentialsChanged()
         ProviderCredentialEdits.changed(instanceId)
@@ -3086,7 +3126,11 @@ class ProviderRepository(private val context: Context) {
      * instances without a token, which must stay unauthenticated).
      */
     fun usableApiKey(instance: ProviderInstance): String? =
-        loadApiKey(instance.id) ?: if (instance.allowsEmptyAPIKey) "" else null
+        if (instance.credentialType == ProviderCredential.apiKey) {
+            loadApiKeyPool(instance.id)?.entries?.firstOrNull { it.enabled && it.key.isNotBlank() }?.key
+                ?: loadApiKey(instance.id)
+                ?: if (instance.allowsEmptyAPIKey) "" else null
+        } else loadApiKey(instance.id) ?: if (instance.allowsEmptyAPIKey) "" else null
 
     /**
      * [T-android-provider-entry-rules] The credential to build a provider with,

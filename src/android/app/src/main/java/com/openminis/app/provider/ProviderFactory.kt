@@ -11,6 +11,27 @@ import com.openminis.app.provider.gemini.GeminiProvider
 import com.openminis.app.provider.openai.OpenAIProvider
 
 object ProviderFactory {
+    /** Build a provider that rotates only configured API keys. OAuth and keyless endpoints stay unchanged. */
+    fun create(
+        instance: ProviderInstance,
+        apiKey: String,
+        model: LLMModel,
+        context: Context? = null,
+        sessionId: String?,
+        overrides: com.openminis.app.data.model.ModelOverrides? = null,
+    ): LLMProvider {
+        val single = createSingle(instance, apiKey, model, context, sessionId, overrides)
+        if (instance.credentialType != ProviderCredential.apiKey || context == null) return single
+        val app = context.applicationContext as? com.openminis.app.MinisApp ?: return single
+        val pool = app.providerRepositoryOrNull?.loadApiKeyPool(instance.id)
+            ?.takeIf { it.entries.any { entry -> entry.enabled && entry.key.isNotBlank() } } ?: return single
+        val repository = app.providerRepositoryOrNull ?: return single
+        val firstKey = pool.entries.first { it.enabled && it.key.isNotBlank() }.key
+        return ApiKeyPoolProvider(repository.apiKeyPoolRuntime(instance.id, pool), firstKey, model) { key, selectedModel ->
+            createSingle(instance, key, selectedModel, context, sessionId, overrides)
+        }
+    }
+
     /**
      * Create a provider, optionally with OAuth support.
      * [context] is needed for OpenAI OAuth to access encrypted storage for token refresh.
@@ -36,7 +57,7 @@ object ProviderFactory {
      */
     fun oneOffSessionId(): String = java.util.UUID.randomUUID().toString()
 
-    fun create(
+    private fun createSingle(
         instance: ProviderInstance,
         apiKey: String,
         model: LLMModel,
@@ -329,6 +350,13 @@ object ProviderFactory {
         // merge helpers early-return and the built body stays byte-identical to
         // before this change.
         (provider as? OpenAIProvider)?.modelOverrides = overrides?.takeIf { !it.isEmpty }
+        if (provider is ApiKeyPoolProvider) {
+            provider.sessionId = sessionId
+            provider.modelOverrides = overrides?.takeIf { !it.isEmpty }
+            provider.thinkingRuleInstanceId = instance.id
+            provider.responseIdleTimeoutSec = if (context != null) ResponseIdleTimeoutSetting.seconds(context, instance.id) else ResponseIdleTimeoutSetting.DEFAULT_SECONDS
+            provider.netTag = com.openminis.app.network.NetworkRuntime.providerTag(instance.id)
+        }
         return provider
     }
 }

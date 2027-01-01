@@ -438,14 +438,6 @@ class BackupImporter(
         val keepBothIds = mutableMapOf<String, String>()
         val keepBothPending = mutableListOf<kotlinx.serialization.json.JsonObject>()
         val keepBothMessageIds = mutableMapOf<String, String>()
-        val hiveRecords = mutableMapOf<String, com.openminis.app.ui.hive.HiveSessionConfig>()
-        fun collectHive(envelope: JsonObject, targetId: String) {
-            val codec = com.openminis.app.ui.hive.HiveSettingsRecord
-            val raw = envelope[codec.FIELD] ?: return
-            runCatching { codec.decode(raw) }
-                .onSuccess { hiveRecords[targetId] = it }
-                .onFailure { report.unreadable += 1 }
-        }
         // [T-android-restore-perf] ONE transaction for the whole loop.
         //
         // Without it every insert is its own implicit transaction, so SQLite
@@ -517,14 +509,12 @@ class BackupImporter(
                     if (d.isNew) report.imported += 1 else report.updated += 1
                     if (d.isNew) newlyInsertedSessionIds.add(id)
                     restoredSessionIds.add(id)
-                    collectHive(envelope, id)
                     d.entity
                 }
                 is BackupRecordMapper.Decoded.Stale -> {
                     report.skipped += 1
                     restoredSessionIds.add(id)
                     // A previous partial restore may have committed the chat but not its settings.
-                    collectHive(envelope, id)
                     return@readJsonl
                 }
                 BackupRecordMapper.Decoded.Unreadable -> {
@@ -575,7 +565,6 @@ class BackupImporter(
             )
             report.imported += 1
             report.keptBoth.add(KeptBoth(source, newId))
-            collectHive(envelope, newId)
             newlyInsertedSessionIds.add(newId)
             restoredSessionIds.add(newId)
         }
@@ -842,14 +831,6 @@ class BackupImporter(
             else File(sessionsRoot, (listOf(keepBothIds[parts[1]] ?: parts[1]) + parts.drop(2)).joinToString("/"))
         }
         applyFileResult(report, files)
-        try {
-            com.openminis.app.ui.hive.HiveSessionSettings.get(context).restoreMissing(hiveRecords)
-        } catch (e: kotlinx.coroutines.CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            report.unreadable += hiveRecords.size
-            AppLogger.warning(TAG, "[Restore] could not persist Hive session settings")
-        }
 
         // [T-android-restore-perf] Truncate the WAL now that the big
         // transactions have committed. Measured peak was 635 MB for a 633 MB

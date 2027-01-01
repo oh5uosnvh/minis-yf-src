@@ -475,6 +475,7 @@ private fun ConfigureProviderScreen(
         if (!labelEdited) label = defaultLabel
     }
     var apiKey by remember { mutableStateOf("") }
+    var apiKeyPool by remember { mutableStateOf("") }
     var customBaseURL by remember { mutableStateOf(voiceTemplate?.baseURL ?: "") }
 
     SettingsScaffold(
@@ -509,6 +510,8 @@ private fun ConfigureProviderScreen(
                 label = label,
                 apiKey = apiKey,
                 onApiKeyChange = { apiKey = it },
+                apiKeyPool = apiKeyPool,
+                onApiKeyPoolChange = { apiKeyPool = it },
                 customBaseURL = customBaseURL,
                 onCustomBaseURLChange = { customBaseURL = it },
                 providerRepository = providerRepository,
@@ -535,6 +538,8 @@ private fun ColumnScope.ApiKeyConfigSection(
     label: String,
     apiKey: String,
     onApiKeyChange: (String) -> Unit,
+    apiKeyPool: String,
+    onApiKeyPoolChange: (String) -> Unit,
     customBaseURL: String,
     onCustomBaseURLChange: (String) -> Unit,
     providerRepository: ProviderRepository,
@@ -554,6 +559,23 @@ private fun ColumnScope.ApiKeyConfigSection(
     }
     // OpenAI API Format: false = Chat Completions, true = Responses API
     var useResponsesAPI by remember { mutableStateOf(false) }
+    var showPoolSheet by remember { mutableStateOf(false) }
+    var poolDraft by remember(apiKeyPool) { mutableStateOf(apiKeyPool) }
+    if (showPoolSheet) {
+        com.openminis.app.ui.components.LiftSheet(onDismiss = { showPoolSheet = false }) { close ->
+            com.openminis.app.ui.components.ModelPickerHeader(
+                title = "多 Key 轮询", close = close, onDismiss = { showPoolSheet = false },
+                onDone = { onApiKeyPoolChange(poolDraft); showPoolSheet = false },
+            )
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                SectionTextField(value = poolDraft, onValueChange = { poolDraft = it }, singleLine = false,
+                    maxLines = 12, placeholder = "一行一个 Key", keyboardOptions = SecretKeyboardOptions,
+                    visualTransformation = PasswordVisualTransformation())
+                Spacer(Modifier.height(8.dp))
+                Text("已识别 ${poolDraft.lineSequence().count { it.trim().isNotEmpty() }} 个 Key")
+            }
+        }
+    }
 
     // ── Credential ──────────────────────────────────────────────────────
     val keyPlaceholder = when (providerType) {
@@ -593,6 +615,12 @@ private fun ColumnScope.ApiKeyConfigSection(
             )
         }
     }
+    SettingsRow(
+        title = "多 Key 轮询",
+        subtitle = if (apiKeyPool.isBlank()) "未导入" else "已输入 ${apiKeyPool.lineSequence().count { it.trim().isNotEmpty() }} 个 Key",
+        onClick = { poolDraft = apiKeyPool; showPoolSheet = true },
+        showDivider = false,
+    )
     if (keyGuide != null || keyApplyURL != null) {
         KeyGuideBlock(keyGuide, keyApplyURL)
     }
@@ -698,6 +726,10 @@ private fun ColumnScope.ApiKeyConfigSection(
             if (apiKey.isNotBlank()) {
                 providerRepository.saveApiKey(instance.id, apiKey.trim())
             }
+            val importedPool = apiKeyPool.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.distinct().map { com.openminis.app.data.model.ApiKeyPoolEntry(it) }.toList()
+            if (importedPool.isNotEmpty()) {
+                providerRepository.saveApiKeyPool(instance.id, com.openminis.app.data.model.ApiKeyPoolConfig(entries = importedPool))
+            }
             // Auto-refresh models (fetches from API or falls back to models.dev).
             // [T-provider-refresh-outlives-screen] (GH#265) On the repository's
             // scope: onSaved() pops this screen on the next line, which cancels
@@ -715,7 +747,7 @@ private fun ColumnScope.ApiKeyConfigSection(
         // keep requiring a credential. Mirrors iOS AddProviderView.
         // [PAR-261111-03] A hosted vendor's host (OpenCode, DeepSeek, a voice
         // template ...) always needs its key, however the URL is typed.
-        enabled = apiKey.isNotBlank() || (
+        enabled = apiKey.isNotBlank() || apiKeyPool.lineSequence().any { it.trim().isNotEmpty() } || (
             customBaseURL.isNotBlank() &&
                 (providerType == ProviderType.openAI || providerType == ProviderType.anthropic) &&
                 !com.openminis.app.data.model.ProviderEndpointTraits.requiresApiKey(customBaseURL)

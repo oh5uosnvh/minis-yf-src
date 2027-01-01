@@ -535,7 +535,7 @@ internal suspend fun performTest(
             instance, apiKey, entry.model, context,
             sessionId = ProviderFactory.oneOffSessionId(),
             overrides = entry.overrides,
-        )
+        ).let { created -> if (created is com.openminis.app.provider.ApiKeyPoolProvider) created.currentProvider() ?: created else created }
     }.getOrElse { return@withContext failure(it.message ?: "Couldn't create provider.") }
 
     when (kind) {

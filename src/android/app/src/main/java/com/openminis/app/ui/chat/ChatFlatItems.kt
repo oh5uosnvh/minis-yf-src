@@ -316,7 +316,6 @@ internal sealed class FlatChatItem {
 
     data class AssistantHeader(
         val messageId: String,
-        val hiveAttribution: HiveReplyAttribution? = null,
     ) : FlatChatItem() {
         override val key = "header:$messageId"
         override val contentType = "header"
@@ -871,10 +870,7 @@ internal fun buildFlatChatItems(
             .firstOrNull { it.role != "system" && !AssistantHeaderRule.isSystemWrittenTurn(it) }
         val isResumeContinuation = prevNonSystem?.canMergeAssistantWith(message) == true
         if (!isSystem && !isResumeContinuation) {
-            val hiveAttribution = if (message.isHiveReply) HiveReplyAttribution(
-                message.hiveMemberId, message.hiveModelLabel, message.hiveReview,
-            ) else null
-            out.add(dedupe(FlatChatItem.AssistantHeader(message.id, hiveAttribution)))
+            out.add(dedupe(FlatChatItem.AssistantHeader(message.id)))
         }
 
         val blocks = message.toolBlocks

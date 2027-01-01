@@ -220,20 +220,12 @@ class SessionListViewModel(
         searchFolderPages.update { FolderPages.afterSearchShowMore(it, folderId, pagesShown) }
     }
 
-    private val hiveSettings = com.openminis.app.ui.hive.HiveSessionSettings.get(context)
-    val showHiveOnly = MutableStateFlow(false)
-
-    init { viewModelScope.launch { hiveSettings.refresh() } }
-
     // Filter in the ViewModel so search and Select All use the same subset.
     private val matchingSessions = combine(_allSessions, searchResults, searchQuery, isSearchActive) { all, results, q, active ->
         if (active && q.isNotBlank()) results else all
     }
-    val displayedSessions: StateFlow<List<ChatSessionEntity>> = combine(
-        matchingSessions, showHiveOnly, hiveSettings.enabled,
-    ) { rows, hiveOnly, enabled ->
-        if (hiveOnly) rows.filter { it.id in enabled } else rows
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val displayedSessions: StateFlow<List<ChatSessionEntity>> = matchingSessions
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // ─── Session groups ("folders") ────────────────────────────────────────
     // [T-android-session-grouping]

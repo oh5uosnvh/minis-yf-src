@@ -1048,10 +1048,6 @@ fun ChatScreen(
     var showThinkingLevelSheet by remember { mutableStateOf(false) }
     var showAttachMenu by remember { mutableStateOf(false) }
     var showChatMenu by remember { mutableStateOf(false) }
-    var showHiveSettings by rememberSaveable(sessionId) { mutableStateOf(false) }
-    var showHiveMembers by rememberSaveable(sessionId) { mutableStateOf(false) }
-    val hiveConfig by viewModel.hiveConfig.collectAsState()
-    val hiveSettingsLoaded by viewModel.hiveSettingsLoaded.collectAsState()
     // [T-speed-tier] The "Speed ›" submenu, opened from the chat menu.
     var showSpeedMenu by remember { mutableStateOf(false) }
     var showSkillsSheet by remember { mutableStateOf(false) }
@@ -3621,15 +3617,6 @@ fun ChatScreen(
                                     MenuItemIcon(MenuSymbols.EditSquare)
                                 },
                             )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.yf_hive_title)) },
-                                enabled = hiveSettingsLoaded,
-                                leadingIcon = { com.openminis.app.ui.hive.HiveGlyph() },
-                                onClick = {
-                                    showChatMenu = false
-                                    showHiveSettings = true
-                                },
-                            )
                             // [T-multi-select-share] Share Chat… beside New Chat (iOS
                             // groups them), disabled while the chat has nothing to share.
                             DropdownMenuItem(
@@ -5312,7 +5299,7 @@ fun ChatScreen(
                                 },
                             )
                             } // close UserBubble SideEffect + UserMessageBubble block
-                            is FlatChatItem.AssistantHeader -> AssistantHeader(item.hiveAttribution)
+                            is FlatChatItem.AssistantHeader -> AssistantHeader()
                             is FlatChatItem.AssistantText -> BoundsTrackedBlock(
                                 messageId = item.messageId,
                                 slotKey = "text:${item.block.id}",
@@ -7876,17 +7863,6 @@ fun ChatScreen(
                             )
                         }
 
-                        if (hiveConfig.enabled) {
-                            Spacer(modifier = Modifier.width(composerActionGap))
-                            InputCircleButton(onClick = { showHiveMembers = true }) {
-                                CompositionLocalProvider(
-                                    androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.primary,
-                                ) {
-                                    com.openminis.app.ui.hive.HiveGlyph(stringResource(R.string.yf_hive_view_members))
-                                }
-                            }
-                        }
-
                         Spacer(modifier = Modifier.width(8.dp))
 
                         // T187: Exit Edit Mode pill, only while editingMessageId
@@ -8552,30 +8528,6 @@ fun ChatScreen(
         )
     }
 
-    if (showHiveSettings && hiveSettingsLoaded) {
-        com.openminis.app.ui.hive.HiveSheet(
-            initial = hiveConfig,
-            repo = providerRepository,
-            onSave = {
-                viewModel.saveHiveConfig(it)
-                showHiveSettings = false
-            },
-            onDismiss = { showHiveSettings = false },
-        )
-    }
-    if (showHiveMembers && hiveConfig.enabled) {
-        val phases by viewModel.hiveMemberPhases.collectAsState()
-        val transcript by viewModel.messages.collectAsState()
-        com.openminis.app.ui.hive.HiveMembersSheet(
-            config = hiveConfig,
-            phases = phases,
-            transcript = transcript,
-            repo = providerRepository,
-            onEdit = viewModel::editHiveMember,
-            onOpenSettings = { showHiveMembers = false; showHiveSettings = true },
-            onDismiss = { showHiveMembers = false },
-        )
-    }
     // Memory bottom sheet
     if (showMemorySheet && memoryRepository != null) {
         SessionMemorySheet(
