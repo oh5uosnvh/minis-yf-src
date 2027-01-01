@@ -120,6 +120,7 @@ fun UnifiedModelPickerSheet(
     excludedEntryIds: Set<String> = emptySet(),
 ) {
     val config by providerRepository.config.collectAsState()
+    var quotaSheetInstanceId by remember { mutableStateOf<String?>(null) }
     var quickTestEntry by remember { mutableStateOf<ModelEntry?>(null) }
     var searchText by remember { mutableStateOf("") }
     var groupExpanded by remember { mutableStateOf(false) }
@@ -178,6 +179,36 @@ fun UnifiedModelPickerSheet(
         }
     }
 
+    val entriesByInstance = remember(config, eligibleModelEntries, query, modalityFilter) {
+        config.instances
+            .filter { it.isEnabled }
+            .mapNotNull { inst ->
+                // [T-model-release-ranking] Provider sections follow the
+                // user's arrangement; models INSIDE a section follow
+                // release date. This list is built from the config
+                // snapshot rather than ProviderRepository.entriesFor(),
+                // so it does not inherit that accessor's sort — without
+                // this call the picker shows models in raw config order
+                // (instance cluster, then id alphabetically) while the
+                // provider-detail list right next to it shows them
+                // newest-first. iOS fixed the same divergence in
+                // UnifiedModelPicker.swift.
+                val sectionEntries = com.openminis.app.data.repository.ModelEntryRanking
+                    .sortedByReleaseRank(
+                        eligibleModelEntries.filter { e ->
+                            e.providerInstanceId == inst.id && !e.isHidden &&
+                                modalityFilter.matches(e.model)
+                        },
+                    )
+                // A provider-name hit shows the whole section (iOS
+                // T-picker-search-provider-name); otherwise matches,
+                // most relevant first — ties keep newest-first.
+                val entries = if (matches(inst.label.ifEmpty { inst.providerType.displayName })) sectionEntries
+                    else ModelSearch.rank(sectionEntries, query)
+                if (entries.isEmpty()) null else inst to entries
+            }
+    }
+
     val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val cardShape = RoundedCornerShape(14.dp)
 
@@ -192,7 +223,9 @@ fun UnifiedModelPickerSheet(
                 .fillMaxHeight()
                 .navigationBarsPadding(),
         ) {
-            ModelPickerHeader(title, close, onDismiss)
+            ModelPickerHeader(title, close, onDismiss, leading = {
+                com.openminis.app.ui.quota.PickerBalanceRefreshButton(entriesByInstance.map { it.first })
+            })
 
             // ── Search bar — the main picker's exact OutlinedTextField
             // DecorationBox recipe (ChatModelPickerSheet [T-android-search-height]):
@@ -612,33 +645,6 @@ fun UnifiedModelPickerSheet(
                 }
 
                 // ── Per-provider cards ──
-                val entriesByInstance = config.instances
-                    .filter { it.isEnabled }
-                    .mapNotNull { inst ->
-                        // [T-model-release-ranking] Provider sections follow the
-                        // user's arrangement; models INSIDE a section follow
-                        // release date. This list is built from the config
-                        // snapshot rather than ProviderRepository.entriesFor(),
-                        // so it does not inherit that accessor's sort — without
-                        // this call the picker shows models in raw config order
-                        // (instance cluster, then id alphabetically) while the
-                        // provider-detail list right next to it shows them
-                        // newest-first. iOS fixed the same divergence in
-                        // UnifiedModelPicker.swift.
-                        val sectionEntries = com.openminis.app.data.repository.ModelEntryRanking
-                            .sortedByReleaseRank(
-                                eligibleModelEntries.filter { e ->
-                                    e.providerInstanceId == inst.id && !e.isHidden &&
-                                        modalityFilter.matches(e.model)
-                                },
-                            )
-                        // A provider-name hit shows the whole section (iOS
-                        // T-picker-search-provider-name); otherwise matches,
-                        // most relevant first — ties keep newest-first.
-                        val entries = if (matches(inst.label.ifEmpty { inst.providerType.displayName })) sectionEntries
-                            else ModelSearch.rank(sectionEntries, query)
-                        if (entries.isEmpty()) null else inst to entries
-                    }
                 val cardTopShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
                 val cardBottomShape = RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp)
                 entriesByInstance.forEach { (inst, entries) ->
@@ -668,15 +674,21 @@ fun UnifiedModelPickerSheet(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 val providerName = inst.label.ifEmpty { inst.providerType.displayName }
-                                Text(
-                                    providerName,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f),
-                                )
+                                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        providerName,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                    )
+                                    com.openminis.app.ui.quota.QuotaSectionHeaderBadge(inst.id) {
+                                        quotaSheetInstanceId = inst.id
+                                    }
+                                }
                                 if (onEditProvider != null) {
                                     // [T-android-picker-provider-edit-text] A text "Edit" link,
                                     // styled like the Model Groups "Edit" (iOS a0acb1c0f replaced its
@@ -825,6 +837,12 @@ fun UnifiedModelPickerSheet(
                 }
                 item("bottom_pad") { Spacer(Modifier.padding(12.dp)) }
             }
+        }
+    }
+
+    quotaSheetInstanceId?.let { id ->
+        androidx.compose.runtime.key(id) {
+            com.openminis.app.ui.quota.QuotaDetailSheet(instanceId = id, onDismiss = { quotaSheetInstanceId = null })
         }
     }
 

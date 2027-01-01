@@ -173,6 +173,51 @@ class QuotaRelayTest {
         }
     }
 
+    @Test fun `billing figures in screenshots use the same remaining amount in card and badge`() {
+        for ((limit, billed, remaining) in listOf(Triple("100", "2083", "79.17"), Triple("3815.67", "203591", "1779.76"))) {
+            fun parse(sub: String, use: String?) = RelayQuotaAdapter.parseOpenAIBilling(sub.toByteArray(), use?.toByteArray(), rsub, "r", now).pools.single()
+            val p = parse("""{"hard_limit_usd":$limit}""", """{"total_usage":$billed}""")
+            val h = QuotaHeadline.pick(listOf(p), now)!!
+            val expected = QuotaFormat.amount(BigDecimal(remaining), p.unit, java.util.Locale.US)
+            assertTrue(same(QuotaFormat.headlineAmount(p), remaining))
+            assertEquals("Billing left $expected", QuotaPickerHintRules.headerText(h.first, h.second, java.util.Locale.US))
+            val limitOnly = parse("""{"hard_limit_usd":$limit}""", null)
+            assertEquals(null, QuotaFormat.headlineAmount(limitOnly))
+            assertEquals(null, QuotaPickerHintRules.headerText(limitOnly, QuotaStatusRules.poolStatus(limitOnly, now)))
+        }
+        val key = RelayQuotaAdapter.parseNewAPI(newAPI.toByteArray(), rsub, "r", now).pools.single()
+        assertEquals(null, QuotaPickerHintRules.headerText(key, QuotaStatusRules.poolStatus(key, now)))
+    }
+
+    @Test fun `a Sub2API wallet wins over independent exhausted Key windows`() {
+        for (amount in listOf("840.11", "0")) {
+            val schema = """{"isValid":true,"mode":"quota_limited","balance":$amount,"quota":{"remaining":0,"limit":5,"used":5},"rate_limits":[{"window":"1d","limit":1,"used":1}]}"""
+            val pools = RelayQuotaAdapter.parseSub2API(schema.toByteArray(), rsub, "r", now).pools
+            val h = QuotaHeadline.pick(pools, now)!!
+            assertEquals(QuotaPool.Kind.prepaidBalance, h.first.kind)
+            assertTrue(same(QuotaFormat.headlineAmount(h.first), amount))
+            assertTrue(QuotaPickerHintRules.headerText(h.first, h.second)!!.startsWith("Balance "))
+            assertEquals(QuotaStatus.exhausted, QuotaStatusRules.poolStatus(pools.single { it.kind == QuotaPool.Kind.spendCap }, now).status)
+        }
+        val subscription = RelayQuotaAdapter.parseSub2API("""{"isValid":true,"remaining":7}""".toByteArray(), rsub, "r", now).pools.single()
+        assertEquals(QuotaPool.Kind.usageWindow, subscription.kind)
+    }
+
+    @Test fun `both large pickers use the native balance tag and refresh affordance`() {
+        for (path in listOf("ui/chat/ChatModelPickerSheet.kt", "ui/components/UnifiedModelPickerSheet.kt")) {
+            val source = ProductionSources.read(path)
+            assertTrue(source.contains("leading = {"))
+            assertTrue(source.contains("PickerBalanceRefreshButton("))
+            assertTrue(source.contains("QuotaSectionHeaderBadge("))
+            assertTrue(source.contains("QuotaDetailSheet("))
+        }
+        val hints = ProductionSources.read("ui/quota/QuotaPickerHints.kt")
+        assertTrue(hints.contains("Icon(Icons.Filled.Refresh"))
+        assertTrue(hints.contains("QuotaStore.refreshPickerBalances(instanceIds)"))
+        val card = ProductionSources.read("ui/quota/QuotaUi.kt")
+        assertTrue(card.contains("QuotaFormat.headlineAmount(pool)"))
+    }
+
     @Test fun `SPA HTML is not mistaken for a relay, billing detected`() {
         val html = "<!doctype html><html><body>SPA</body></html>"
         val t = RouteTransport(mapOf(

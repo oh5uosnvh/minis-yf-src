@@ -2586,6 +2586,8 @@
     <string name="quota_data_expired">資料已過期，請重新整理</string>
     <string name="quota_prepaid_no_percent">預付餘額沒有總額上限，因此不顯示百分比。</string>
     <string name="quota_account_rejected">服務商表示此帳號目前無法處理請求。</string>
+    <string name="quota_billing_remaining_short">帳單剩餘 %1$s</string>
+    <string name="quota_picker_refresh_balances">重新整理餘額</string>
     <string name="quota_reported_balance_short">可用餘額 %1$s</string>
     <string name="quota_reported_balance_title">可用餘額</string>
     <string name="quota_reported_balance_note">%1$s 對目前 Key 的自報金額，未核實為帳戶錢包。</string>

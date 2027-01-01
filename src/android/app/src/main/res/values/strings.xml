@@ -2814,6 +2814,8 @@
     <string name="quota_data_expired">Data expired — refresh to update</string>
     <string name="quota_prepaid_no_percent">Prepaid balance — no total cap, so no percentage is shown.</string>
     <string name="quota_account_rejected">The provider says this account can\'t serve requests right now.</string>
+    <string name="quota_billing_remaining_short">Billing left %1$s</string>
+    <string name="quota_picker_refresh_balances">Refresh balances</string>
     <string name="quota_reported_balance_short">Available %1$s</string>
     <string name="quota_reported_balance_title">Available balance</string>
     <string name="quota_reported_balance_note">Reported by %1$s for this key; account wallet not verified.</string>

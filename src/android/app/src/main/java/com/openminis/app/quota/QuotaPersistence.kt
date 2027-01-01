@@ -126,6 +126,7 @@ interface QuotaStrings {
     fun left(figure: String): String
     fun quota(): String
     fun reportedBalance(figure: String): String = "Available $figure"
+    fun billingRemaining(figure: String): String = "Billing left $figure"
     fun role(role: QuotaAmounts.Role): String
     fun period(period: QuotaWindow.CalendarPeriod): String
     fun source(source: QuotaSource): String
@@ -250,6 +251,13 @@ object QuotaFormat {
     fun windowLabel(w: QuotaWindow, strings: QuotaStrings = QuotaStrings.English): String =
         w.calendarPeriod?.let { strings.period(it) } ?: w.id
 
+    /** Same figure in the detail card and picker. A limit alone is not a balance. */
+    fun headlineAmount(pool: QuotaPool): BigDecimal? {
+        if (pool.unlimited) return null
+        val amounts = pool.amounts ?: return null
+        return amounts.remaining ?: amounts.total?.let { total -> amounts.used?.let(total::subtract) }
+    }
+
     /**
      * Short headline for compact places (picker section header): unit-true,
      * with a meaning prefix, never a percent for a prepaid balance.
@@ -260,16 +268,18 @@ object QuotaFormat {
         locale: Locale = Locale.getDefault(),
         strings: QuotaStrings = QuotaStrings.English,
     ): String? = when (pool.kind) {
-        QuotaPool.Kind.prepaidBalance -> pool.amounts?.remaining?.let {
+        QuotaPool.Kind.prepaidBalance -> headlineAmount(pool)?.let {
             strings.balance(amount(it, pool.unit, locale, strings))
         }
-        QuotaPool.Kind.reportedBalance -> pool.amounts?.remaining?.let {
+        QuotaPool.Kind.reportedBalance -> headlineAmount(pool)?.let {
             strings.reportedBalance(amount(it, pool.unit, locale, strings))
         }
         QuotaPool.Kind.spendCap, QuotaPool.Kind.allowance, QuotaPool.Kind.usageWindow -> {
             val u = status.utilization
-            val r = pool.amounts?.remaining
+            val r = headlineAmount(pool)
             when {
+                pool.kind == QuotaPool.Kind.spendCap && pool.provenance.adapterId == RelayKind.openAIBilling.adapterId ->
+                    r?.let { strings.billingRemaining(amount(it, pool.unit, locale, strings)) }
                 pool.subjectId.vendor == QuotaVendor.customRelay &&
                     (pool.unlimited || pool.kind != QuotaPool.Kind.usageWindow) -> null
                 u != null -> {

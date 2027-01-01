@@ -417,7 +417,9 @@ internal fun ModelPickerSheet(
                 // floats too high off the home indicator".
                 .navigationBarsPadding(),
         ) {
-            ModelPickerHeader(stringResource(R.string.model_picker_title), close, onDismiss)
+            ModelPickerHeader(stringResource(R.string.model_picker_title), close, onDismiss, leading = {
+                com.openminis.app.ui.quota.PickerBalanceRefreshButton(allInstancesWithEntries.map { it.first })
+            })
 
             // ── Search bar (iOS: capsule rounded) ──
             //

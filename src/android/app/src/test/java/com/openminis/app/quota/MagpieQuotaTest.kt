@@ -420,10 +420,13 @@ class MagpieQuotaTest {
 
     @Test fun `Sub2API key rate_limits - 5h, 1d, 7d windows beside the wallet`() {
         val body = """{"isValid":true,"balance":50,"rate_limits":[{"window":"5h","limit":10,"used":2,"reset_at":"2026-12-20T00:00:00Z"},{"window":"1d","limit":20,"used":5},{"window":"7d","limit":80,"used":12.5,"reset_at":"2026-12-25T00:00:00Z"}]}"""
-        val p = RelayQuotaAdapter.parseSub2API(body.toByteArray(), rsub, "r", now).pools.single()
-        assertTrue(same(p.amounts?.remaining, "50") && p.vendorLabel == "Sub2API wallet")
-        assertTrue(p.windows.map { it.id } == listOf("5h", "day", "7d"))
-        assertTrue(same(p.windows[0].reportedUsedFraction, "0.2") && same(p.windows[1].reportedUsedFraction, "0.25") && same(p.windows[2].reportedUsedFraction, "0.15625"))
+        val pools = RelayQuotaAdapter.parseSub2API(body.toByteArray(), rsub, "r", now).pools
+        val wallet = pools.single { it.kind == QuotaPool.Kind.prepaidBalance }
+        val limits = pools.single { it.kind == QuotaPool.Kind.spendCap }
+        assertTrue(same(wallet.amounts?.remaining, "50") && wallet.vendorLabel == "Sub2API wallet")
+        assertTrue(wallet.windows.isEmpty())
+        assertTrue(limits.windows.map { it.id } == listOf("5h", "day", "7d"))
+        assertTrue(same(limits.windows[0].reportedUsedFraction, "0.2") && same(limits.windows[1].reportedUsedFraction, "0.25") && same(limits.windows[2].reportedUsedFraction, "0.15625"))
     }
 
     @Test fun `OpenAI billing credit_grants - total_available dollars`() {

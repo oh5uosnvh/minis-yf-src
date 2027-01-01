@@ -1756,6 +1756,22 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
             vendorLabel = "Sub2API", verdict = verdict, provenance = prov, observedAt = now,
         )
         when {
+            // An explicit wallet is independent of Key or rolling-window limits.
+            o.dec("balance") != null -> {
+                val wallet = pool.copy(vendorLabel = "Sub2API wallet", amounts = QuotaAmounts(remaining = o.dec("balance")))
+                val q = o.obj("quota").takeIf { o.str("mode") == "quota_limited" }
+                val total = q?.dec("limit")
+                val used = q?.dec("used")
+                val remaining = (q?.dec("remaining") ?: if (total != null && used != null) total.subtract(used) else null)
+                    ?.max(BigDecimal.ZERO)
+                val pools = if (keyLimits.isNotEmpty() || total != null || remaining != null) {
+                    listOf(wallet, pool.copy(id = QuotaPoolKey.of(subjectId, "relay-key-limits"),
+                        kind = QuotaPool.Kind.spendCap, vendorLabel = "Sub2API key quota", windows = keyLimits,
+                        amounts = if (q != null) QuotaAmounts(total = total, used = used, remaining = remaining) else null))
+                } else listOf(wallet)
+                return UpstreamQuotaSnapshot(subjectId = subjectId, provenance = prov, capturedAt = now,
+                    pools = pools, bindings = pools.map { accountWideBinding(it.id) })
+            }
             o.str("mode") == "quota_limited" -> {
                 val q = o.obj("quota")
                 val limit = q?.dec("limit")
@@ -1769,11 +1785,8 @@ object RelayQuotaAdapter : ProviderQuotaAdapter {
                     windows = keyLimits,
                 )
             }
-            o.containsKey("balance") -> pool = pool.copy(
-                vendorLabel = "Sub2API wallet", amounts = QuotaAmounts(remaining = o.dec("balance")),
-                windows = keyLimits,
-            )
             else -> {
+                pool = pool.copy(kind = QuotaPool.Kind.usageWindow)
                 val remaining = o.dec("remaining")
                 pool = if (remaining != null && remaining.signum() < 0) {
                     pool.copy(vendorLabel = "Sub2API subscription", unlimited = true, amounts = keyUsed?.let { QuotaAmounts(used = it) })

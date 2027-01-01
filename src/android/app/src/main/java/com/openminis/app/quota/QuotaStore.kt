@@ -344,6 +344,18 @@ object QuotaStore {
         // cache load and response parsing must not run there.
         withContext(Dispatchers.Default) { refreshOffMain(instanceId, forced, reason, attended) }
 
+    fun canQueryBalance(instance: ProviderInstance): Boolean = instance.isEnabled &&
+        descriptor(instance).let { QuotaAdapterRegistry.adapter(it).capability(it).active }
+
+    /** Explicit picker action; reuse the per-subject single flight, cooldown and cache. */
+    suspend fun refreshPickerBalances(instanceIds: Collection<String>) {
+        for (batch in instanceIds.distinct().chunked(2)) {
+            coroutineScope {
+                batch.map { id -> async { refresh(id, forced = true, reason = "pickerRefreshBalances") } }.awaitAll()
+            }
+        }
+    }
+
     private suspend fun refreshOffMain(instanceId: String, forced: Boolean, reason: String, attended: Boolean): QuotaRefreshResult {
         ensureLoaded()
         // Before the provider config has loaded every instance looks deleted;

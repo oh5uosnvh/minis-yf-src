@@ -575,7 +575,10 @@ object QuotaHeadline {
         // A wallet is the relay headline even if a separate Key or subscription is capped.
         val balance = relay.filter { (p, _) -> p.kind == QuotaPool.Kind.prepaidBalance && p.amounts?.remaining != null }
             .ifEmpty { relay.filter { (p, _) -> p.kind == QuotaPool.Kind.reportedBalance && p.amounts?.remaining != null } }
-        val rated = withoutSpentCurrencyBalances(balance.ifEmpty { all }, pool = { it.first }, status = { it.second.status })
+        val billing = relay.filter { (p, _) -> p.kind == QuotaPool.Kind.spendCap &&
+            p.provenance.adapterId == RelayKind.openAIBilling.adapterId && QuotaFormat.headlineAmount(p) != null }
+        val rated = withoutSpentCurrencyBalances(balance.ifEmpty { billing }.ifEmpty { all },
+            pool = { it.first }, status = { it.second.status })
         if (rated.isEmpty()) return null
         fun rank(p: QuotaPool): Int = when (p.kind) {
             QuotaPool.Kind.usageWindow -> 3

@@ -115,6 +115,7 @@ class QuotaResourceStrings(private val context: Context) : QuotaStrings {
         QuotaSource.derived -> s(R.string.quota_source_derived)
     }
     override fun reportedBalance(figure: String) = context.getString(R.string.quota_reported_balance_short, figure)
+    override fun billingRemaining(figure: String) = context.getString(R.string.quota_billing_remaining_short, figure)
 }
 
 @Composable
@@ -452,7 +453,7 @@ fun QuotaPoolRow(pool: QuotaPool, status: PoolStatus, detailed: Boolean = false,
                 QuotaStatusChip(status)
             }
             Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-            val headline = headlineAmount(pool, locale, strings)
+            val headline = QuotaFormat.headlineAmount(pool)?.let { QuotaFormat.amount(it, pool.unit, locale, strings) }
             if (status.freshness != QuotaFreshness.expired && headline != null) {
                 Text(
                     headline,
@@ -528,16 +529,6 @@ private fun PoolDetails(pool: QuotaPool, tone: QuotaTone, detailed: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-/** The pool's main figure: remaining balance / remaining allowance. */
-private fun headlineAmount(pool: QuotaPool, locale: Locale, strings: QuotaStrings): String? {
-    val a = pool.amounts ?: return null
-    a.remaining?.let { return QuotaFormat.amount(it, pool.unit, locale, strings) }
-    val t = a.total
-    val u = a.used
-    if (t != null && u != null) return QuotaFormat.amount(t.subtract(u), pool.unit, locale, strings)
-    return null
 }
 
 @Composable

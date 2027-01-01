@@ -6,22 +6,31 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -31,6 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.openminis.app.R
+import com.openminis.app.data.model.ProviderInstance
+import kotlinx.coroutines.launch
 import com.openminis.app.quota.QuotaLevel
 import com.openminis.app.quota.QuotaLowRules
 import com.openminis.app.quota.QuotaPickerHintRules
@@ -76,13 +87,30 @@ object QuotaTagStyle {
     }
 }
 
-/**
- * After the provider name in a picker section header: a gray capsule
- * ("Balance CN¥36.51 ›") in the picker's small-tag style. The chevron says it
- * opens more: a tap calls [onTap] and the picker presents the quota sheet.
- * The capsule stays gray; only its text turns orange / red for a warning,
- * or the whole tag yellow / red by level - never green.
- */
+/** Icon-only action for querying the providers currently listed in a picker. */
+@Composable
+internal fun PickerBalanceRefreshButton(providers: List<ProviderInstance>) {
+    val instanceIds = remember(providers) { providers.filter(QuotaStore::canQueryBalance).map { it.id } }
+    val scope = rememberCoroutineScope()
+    var refreshing by remember { mutableStateOf(false) }
+    IconButton(enabled = !refreshing && instanceIds.isNotEmpty(), onClick = {
+        if (!refreshing) {
+            refreshing = true
+            scope.launch {
+                try { QuotaStore.refreshPickerBalances(instanceIds) }
+                finally { refreshing = false }
+            }
+        }
+    }) {
+        val label = stringResource(R.string.quota_picker_refresh_balances)
+        if (refreshing) {
+            CircularProgressIndicator(Modifier.size(18.dp).semantics { contentDescription = label }, strokeWidth = 2.dp)
+        } else {
+            Icon(Icons.Filled.Refresh, contentDescription = label)
+        }
+    }
+}
+
 @Composable
 fun QuotaSectionHeaderBadge(instanceId: String, onTap: (() -> Unit)?) {
     QuotaWatch(instanceId, "pickerAppeared")
@@ -93,7 +121,10 @@ fun QuotaSectionHeaderBadge(instanceId: String, onTap: (() -> Unit)?) {
     val head = st.headline(instanceId) ?: return
     val text = QuotaPickerHintRules.headerText(head.first, head.second, locale, strings) ?: return
     val tone = QuotaToneRules.pillTone(head.second)
-    val level = st.subjectLevel(instanceId)
+    // Colour the number by its own balance, not by a separate exhausted Key window.
+    val level = if (head.first.subjectId.vendor == com.openminis.app.quota.QuotaVendor.customRelay &&
+        com.openminis.app.quota.QuotaFormat.headlineAmount(head.first) != null
+    ) com.openminis.app.quota.QuotaLevelRules.level(listOf(head.second to head.first)) else st.subjectLevel(instanceId)
     val fg = QuotaTagStyle.foreground(level, tone.color())
     val label = context.getString(R.string.quota_account_quota_a11y, text)
     val hint = context.getString(R.string.quota_shows_details)
@@ -101,6 +132,7 @@ fun QuotaSectionHeaderBadge(instanceId: String, onTap: (() -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(3.dp),
         modifier = Modifier
+            .widthIn(max = 180.dp)
             .clip(CircleShape)
             .background(QuotaTagStyle.background(level))
             .then(if (onTap != null) Modifier.clickable(role = Role.Button, onClick = onTap) else Modifier)

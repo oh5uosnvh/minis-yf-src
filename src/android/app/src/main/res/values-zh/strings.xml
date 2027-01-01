@@ -2603,6 +2603,8 @@
     <string name="quota_data_expired">数据已过期，请刷新</string>
     <string name="quota_prepaid_no_percent">预付费余额没有总额上限，因此不显示百分比。</string>
     <string name="quota_account_rejected">服务商表示此账号当前无法处理请求。</string>
+    <string name="quota_billing_remaining_short">账单剩余 %1$s</string>
+    <string name="quota_picker_refresh_balances">刷新余额</string>
     <string name="quota_reported_balance_short">可用余额 %1$s</string>
     <string name="quota_reported_balance_title">可用余额</string>
     <string name="quota_reported_balance_note">%1$s 对当前 Key 的自报金额，未核实为账户钱包。</string>
