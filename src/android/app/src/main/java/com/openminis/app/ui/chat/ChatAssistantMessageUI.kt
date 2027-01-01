@@ -333,7 +333,6 @@ internal fun AssistantHeader() {
     }
 }
 
-@Composable
 
 /**
  * [FIX-261116-06] The "Show full thinking" entry of a thinking block: when it

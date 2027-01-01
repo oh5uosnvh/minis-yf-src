@@ -125,13 +125,15 @@ internal fun ApiKeyPoolSheet(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            listOf("新增 Key", "Key 管理").forEachIndexed { index, label ->
-                SegmentedButton(
-                    selected = page == index,
-                    onClick = { page = index },
-                    shape = SegmentedButtonDefaults.itemShape(index, 2),
-                    modifier = Modifier.weight(1f),
-                ) { Text(label) }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                listOf("新增 Key", "Key 管理").forEachIndexed { index, label ->
+                    SegmentedButton(
+                        selected = page == index,
+                        onClick = { page = index },
+                        shape = SegmentedButtonDefaults.itemShape(index, 2),
+                        modifier = Modifier.weight(1f),
+                    ) { Text(label) }
+                }
             }
         }
         LazyColumn(

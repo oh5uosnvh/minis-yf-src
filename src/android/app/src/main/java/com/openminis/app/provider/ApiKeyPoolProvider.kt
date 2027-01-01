@@ -16,7 +16,7 @@ internal class ApiKeyPoolProvider(
     initialKey: String,
     initialModel: LLMModel,
     private val factory: (String, LLMModel) -> LLMProvider,
-) : LLMProvider {
+) : LLMProvider, NetworkTagged {
     @Volatile private var requestedModel: LLMModel = initialModel
     @Volatile private var delegate: LLMProvider? = factory(initialKey, initialModel)
 
