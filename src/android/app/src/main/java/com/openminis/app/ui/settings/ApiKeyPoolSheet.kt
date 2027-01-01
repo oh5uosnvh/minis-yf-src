@@ -22,7 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -91,13 +92,16 @@ internal fun ApiKeyPoolSheet(
     var draft by remember { mutableStateOf(initial ?: ApiKeyPoolConfig()) }
     var page by remember { mutableStateOf(0) }
     var input by remember { mutableStateOf("") }
-    var dirty by remember { mutableStateOf(false) }
+    val dirty = draft != (initial ?: ApiKeyPoolConfig()) || input.isNotBlank()
     var showDeleteAll by remember { mutableStateOf(false) }
-    var showDiscard by remember { mutableStateOf(false) }
+    var confirmDiscard by remember { mutableStateOf(false) }
+    var editingKey by remember { mutableStateOf<String?>(null) }
+    var editedValue by remember { mutableStateOf("") }
+    val balances = remember { androidx.compose.runtime.mutableStateMapOf<String, com.openminis.app.quota.KeyBalance>() }
     val clipboard = LocalClipboardManager.current
-
-    fun closeWithoutSave() {
-        if (dirty || input.isNotBlank()) showDiscard = true else onDismiss()
+    fun interceptDismiss(): Boolean {
+        if (dirty) confirmDiscard = true
+        return dirty
     }
     fun saveAndClose() {
         val imported = input.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
@@ -107,33 +111,35 @@ internal fun ApiKeyPoolSheet(
         onDismiss()
     }
 
-    LiftSheet(onDismiss = ::closeWithoutSave, heightFraction = 0.9f) { close ->
-                ModelPickerHeader(
-                    title = "多 Key 轮询", close = close, onDismiss = { closeWithoutSave() },
-                    leading = {
-                        if (page == 1) {
-                            val allEnabled = draft.entries.isNotEmpty() && draft.entries.all { it.enabled }
-                            TextButton(onClick = {
-                                draft = draft.copy(entries = draft.entries.map { it.copy(enabled = !allEnabled) })
-                                dirty = true
-                            }) { Text(if (allEnabled) "取消全选" else "全选") }
-                        }
-                    },
-                    onDone = ::saveAndClose,
-                )
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf("新增 Key", "Key 管理").forEachIndexed { index, label ->
-                    SegmentedButton(
-                        selected = page == index,
-                        onClick = { page = index },
-                        shape = SegmentedButtonDefaults.itemShape(index, 2),
-                        modifier = Modifier.weight(1f),
-                    ) { Text(label) }
+    LiftSheet(
+        onDismiss = onDismiss,
+        interceptDismiss = ::interceptDismiss,
+        heightFraction = 0.9f,
+    ) { close ->
+        val dismiss: () -> Unit = { if (!interceptDismiss()) close(onDismiss) }
+        ModelPickerHeader(
+            title = "多 Key 轮询", close = close, onDismiss = onDismiss,
+            requestDismiss = dismiss,
+            leading = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = dismiss) { Icon(Icons.Default.Close, "关闭") }
+                    if (page == 1 && draft.entries.isNotEmpty()) {
+                        val allEnabled = draft.entries.all { it.enabled }
+                        TextButton(onClick = {
+                            draft = draft.copy(entries = draft.entries.map { it.copy(enabled = !allEnabled) })
+                        }) { Text(if (allEnabled) "取消全选" else "全选") }
+                    }
                 }
+            },
+            onDone = ::saveAndClose,
+        )
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            listOf("新增 Key", "Key 管理").forEachIndexed { index, label ->
+                SegmentedButton(
+                    selected = page == index, onClick = { page = index },
+                    shape = SegmentedButtonDefaults.itemShape(index, 2),
+                    modifier = Modifier.weight(1f),
+                ) { Text(label) }
             }
         }
         LazyColumn(
@@ -145,7 +151,7 @@ internal fun ApiKeyPoolSheet(
                 item {
                     OutlinedTextField(
                         value = input,
-                        onValueChange = { input = it; dirty = true },
+                        onValueChange = { input = it },
                         modifier = Modifier.fillMaxWidth().height(220.dp),
                         placeholder = { Text("一行一个 Key") },
                         label = { Text("API Key") },
@@ -163,12 +169,22 @@ internal fun ApiKeyPoolSheet(
                                 listOf(KeyRotationStrategy.rotate to "轮流", KeyRotationStrategy.sequential to "用完再换", KeyRotationStrategy.order to "按顺序").forEachIndexed { index, (strategy, label) ->
                                     SegmentedButton(
                                         selected = draft.strategy == strategy,
-                                        onClick = { draft = draft.copy(strategy = strategy); dirty = true },
+                                        onClick = { draft = draft.copy(strategy = strategy) },
                                         shape = SegmentedButtonDefaults.itemShape(index, 3),
                                         modifier = Modifier.weight(1f),
                                     ) { Text(label, maxLines = 1) }
                                 }
                             }
+                        }
+                    }
+                    repository.instance(instanceId)?.let { instance ->
+                        com.openminis.app.ui.quota.KeyBalancePanel(
+                            com.openminis.app.ui.quota.balanceBase(instance.providerType, instance.customBaseURL),
+                            draft.entries.map { it.key }, instanceId, balances,
+                        ) { key, result ->
+                            val pool = repository.loadApiKeyPool(instanceId)
+                            if (pool != null && result.remaining != null) repository.apiKeyPoolRuntime(instanceId, pool)
+                                .balance(key, result.remaining, result.unit == "USD", result.reset)
                         }
                     }
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -184,24 +200,31 @@ internal fun ApiKeyPoolSheet(
                         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text("${index + 1}. ${entry.key.maskApiKey()}", style = MaterialTheme.typography.bodyMedium)
+                                balances[entry.key]?.let { com.openminis.app.ui.quota.KeyBalanceLine(it) }
                                 Text(if (entry.enabled) "已启用" else "已停用", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Box {
                                 IconButton(onClick = { menu = true }) { Icon(Icons.Default.Settings, "Key 设置") }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    DropdownMenuItem(text = { Text("编辑 Key") }, onClick = {
+                                        editedValue = entry.key
+                                        editingKey = entry.key
+                                        menu = false
+                                    })
                                     DropdownMenuItem(text = { Text("复制 Key") }, onClick = {
                                         clipboard.setText(AnnotatedString(entry.key)); menu = false
                                     })
                                     DropdownMenuItem(text = { Text("删除 Key") }, onClick = {
-                                        draft = draft.copy(entries = draft.entries.filterNot { it.key == entry.key }); dirty = true; menu = false
+                                        draft = draft.copy(entries = draft.entries.filterNot { it.key == entry.key }); menu = false
                                     })
                                 }
                             }
                             Box(
                                 Modifier.size(30.dp)
+                                    .clip(CircleShape)
                                     .background(if (entry.enabled) MaterialTheme.colorScheme.primary else Color.Transparent, CircleShape)
                                     .border(1.5.dp, if (entry.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, CircleShape)
-                                    .clickable { draft = draft.copy(entries = draft.entries.map { if (it.key == entry.key) it.copy(enabled = !it.enabled) else it }); dirty = true },
+                                    .clickable { draft = draft.copy(entries = draft.entries.map { if (it.key == entry.key) it.copy(enabled = !it.enabled) else it }) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (entry.enabled) Icon(Icons.Default.Check, "已启用", tint = Color.White, modifier = Modifier.size(18.dp))
@@ -213,18 +236,47 @@ internal fun ApiKeyPoolSheet(
             }
         }
     }
+    val validEdit = editedValue.trim().isNotEmpty() && editedValue.trim().none { it.isWhitespace() } &&
+        draft.entries.none { it.key == editedValue.trim() && it.key != editingKey }
+    if (editingKey != null) AlertDialog(
+        onDismissRequest = { editingKey = null },
+        title = { Text("编辑 Key") },
+        text = {
+            OutlinedTextField(
+                value = editedValue,
+                isError = !validEdit,
+                supportingText = { if (!validEdit) Text("Key 不能为空、含空格或与已有 Key 重复") },
+                onValueChange = { editedValue = it },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                label = { Text("API Key") },
+            )
+        },
+        confirmButton = { TextButton(enabled = validEdit, onClick = {
+            val old = editingKey
+            val next = editedValue.trim()
+            if (old != null && next.isNotEmpty() && draft.entries.none { it.key == next && it.key != old }) {
+                draft = draft.copy(entries = draft.entries.map { if (it.key == old) it.copy(key = next) else it })
+            }
+            editingKey = null
+        }) { Text("保存") } },
+        dismissButton = { TextButton(onClick = { editingKey = null }) { Text("取消") } },
+    )
     if (showDeleteAll) AlertDialog(
         onDismissRequest = { showDeleteAll = false },
         title = { Text("删除全部 Key") },
         text = { Text("确认删除全部 Key？删除后服务商回退使用凭证里的单个 API Key。") },
-        confirmButton = { TextButton(onClick = { draft = draft.copy(entries = emptyList()); dirty = true; showDeleteAll = false }) { Text("确认删除") } },
+        confirmButton = { TextButton(onClick = { draft = draft.copy(entries = emptyList()); showDeleteAll = false }) { Text("确认删除") } },
         dismissButton = { TextButton(onClick = { showDeleteAll = false }) { Text("取消") } },
     )
-    if (showDiscard) AlertDialog(
-        onDismissRequest = { showDiscard = false },
+    if (confirmDiscard) AlertDialog(
+        onDismissRequest = { confirmDiscard = false },
         title = { Text("放弃修改") },
         text = { Text("未保存的多 Key 修改将丢失。") },
-        confirmButton = { TextButton(onClick = { showDiscard = false; onDismiss() }) { Text("放弃") } },
-        dismissButton = { TextButton(onClick = { showDiscard = false }) { Text("继续编辑") } },
+        confirmButton = { TextButton(onClick = {
+            confirmDiscard = false
+            onDismiss()
+        }) { Text("放弃") } },
+        dismissButton = { TextButton(onClick = { confirmDiscard = false }) { Text("继续编辑") } },
     )
 }

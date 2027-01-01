@@ -769,6 +769,10 @@ class ProviderRepository(private val context: Context) {
         ensureConfigLoaded()
         val config = workingCopy()
         config.instances.add(instance)
+        if (instance.manualModelSelection) {
+            saveConfig(config)
+            return@synchronized
+        }
         // Seed built-in model entries ONLY when the seed is appropriate for this
         // instance. Mirrors iOS ProviderConfigStore.addInstance:
         //   - OAuth instances always get seeded (their /v1/models often requires
@@ -844,6 +848,7 @@ class ProviderRepository(private val context: Context) {
         val config = workingCopy()
         var changed = false
         for (instance in config.instances) {
+            if (instance.manualModelSelection) continue
             val tpl = VoiceProviderTemplate.template(instance.customBaseURL) ?: continue
             val templateById = tpl.mockModels.associateBy { it.id }
             val instanceEntries = config.modelEntries.filter { it.providerInstanceId == instance.id }
@@ -1199,7 +1204,10 @@ class ProviderRepository(private val context: Context) {
 
     /** Live preview only. Never commit a cached or built-in fallback as a user selection. */
     suspend fun fetchModelChoices(instance: ProviderInstance): List<LLMModel> {
-        val key = loadApiKey(instance.id).orEmpty()
+        val voice = VoiceProviderTemplate.template(instance.customBaseURL)?.mockModels.orEmpty()
+        if (voice.isNotEmpty()) return voice
+        if (instance.credentialType != ProviderCredential.apiKey) return instance.providerType.builtInModels
+        val key = usableApiKey(instance) ?: return emptyList()
         if (key.isBlank() && !instance.allowsEmptyAPIKey) return emptyList()
         if (instance.effectiveBaseURL == null && instance.providerType in setOf(
                 ProviderType.unsupported, ProviderType.antigravity, ProviderType.githubCopilot,
@@ -1276,6 +1284,7 @@ class ProviderRepository(private val context: Context) {
             ?.filter { it.hasVoiceModality }
             ?.associateBy { it.id }
             ?: emptyMap()
+        if (userSelectedOnly) config.instances.firstOrNull { it.id == instanceId }?.manualModelSelection = true
         val merged = ModelListReconcile.merge(instanceId, existing, models, templateVoiceModelById, authority)
         val merge = if (userSelectedOnly) {
             val pickedIds = models.map { it.id }.toSet()
@@ -2432,6 +2441,9 @@ class ProviderRepository(private val context: Context) {
         // on the main scope, and the key-store reads and the models.dev lookup
         // below are blocking.
         val before = entriesFor(instance.id).map { it.baseModel.id }.toSet()
+        if (instance.manualModelSelection) {
+            return@withContext ModelRefreshOutcome(ModelRefreshSource.KEPT, before.size, 0, 0, null)
+        }
         var vendorError: String? = null
         var listIncomplete = false
         val source = refreshModelsInner(instance, forceRefresh, { listIncomplete = true }) { message ->
@@ -3085,9 +3097,6 @@ class ProviderRepository(private val context: Context) {
     fun saveApiKeyPool(instanceId: String, config: ApiKeyPoolConfig) {
         val clean = config.copy(entries = config.entries.map { it.copy(key = it.key.trim()) }.filter { it.key.isNotEmpty() }.distinctBy { it.key })
         encryptedPrefs.edit().putString(apiKeyPoolPref(instanceId), json.encodeToString(ApiKeyPoolConfig.serializer(), clean)).apply()
-        if (clean.entries.none { it.enabled } && loadApiKey(instanceId) == null) {
-            clean.entries.firstOrNull()?.key?.let { saveApiKey(instanceId, it) }
-        }
         apiKeyPoolRuntimes[instanceId]?.update(clean)
         com.openminis.app.quota.QuotaStore.credentialsChanged()
         ProviderCredentialEdits.changed(instanceId)
@@ -3127,9 +3136,9 @@ class ProviderRepository(private val context: Context) {
      */
     fun usableApiKey(instance: ProviderInstance): String? =
         if (instance.credentialType == ProviderCredential.apiKey) {
-            loadApiKeyPool(instance.id)?.entries?.firstOrNull { it.enabled && it.key.isNotBlank() }?.key
-                ?: loadApiKey(instance.id)
-                ?: if (instance.allowsEmptyAPIKey) "" else null
+            val entries = loadApiKeyPool(instance.id)?.entries.orEmpty()
+            if (entries.isNotEmpty()) entries.firstOrNull { it.enabled && it.key.isNotBlank() }?.key
+            else loadApiKey(instance.id) ?: if (instance.allowsEmptyAPIKey) "" else null
         } else loadApiKey(instance.id) ?: if (instance.allowsEmptyAPIKey) "" else null
 
     /**

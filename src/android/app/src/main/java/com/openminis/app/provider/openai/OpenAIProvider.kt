@@ -867,6 +867,11 @@ class OpenAIProvider private constructor(
      */
     private val isCodexImageModel: Boolean get() = isCodexOAuth && isCodexImageModelId(model.id)
 
+    /** Custom request bodies may override the caller's empty tools list. Never use them for isolated skill calls. */
+    internal val supportsIsolatedSkillText: Boolean get() =
+        !isCodexImageModel && !isCodexImageModelId(model.id) && chatExtraBody.isEmpty() && modelOverrides?.extraBodyParams.isNullOrEmpty()
+
+
     private suspend fun getToken(): String {
         oauthTokenProvider?.let { return it() }
         return apiKey ?: throw LLMError.InvalidApiKey()

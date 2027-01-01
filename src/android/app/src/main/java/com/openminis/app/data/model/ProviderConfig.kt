@@ -300,6 +300,7 @@ data class ProviderInstance(
     // but modeled here as a switch on the instance so an existing OpenAI
     // provider can be re-pointed without changing its type.
     var useResponsesAPI: Boolean = false,
+    var manualModelSelection: Boolean = false,
     // [T-android-image-endpoint-mode] User-selected image-generation routing
     // for OpenAI-compatible providers (see ImageEndpointMode). Defaults keep
     // old persisted JSON (which lacks both keys) round-tripping cleanly:

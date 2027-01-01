@@ -24,4 +24,27 @@
     <string name="agent_skills_draft_saved">Proposal saved: %1$s. Approve it in Settings → Agent Skills before use.</string>
     <string name="agent_skills_draft_failed">No valid new proposal was saved. Check the source notes, existing names and proposals.</string>
     <string name="agent_skills_empty">No Agent skills or proposals yet.</string>
+    <string name="agent_skills_auto_switch">Auto-approve new skills that pass validation</string>
+    <string name="agent_skills_feedback_help">After a completed text-only task, start the next message with “Correction:” or “That worked:” and explain what changed or worked. Or use /agent-skill-feedback correction | notes or /agent-skill-feedback success | notes. The selected model receives that text exchange for learning; revisions always require review.</string>
+    <string name="agent_skills_feedback_unavailable">No eligible completed task immediately before this feedback, or feedback was already recorded.</string>
+    <string name="agent_skills_learning_busy">Another skill proposal is being evaluated. Try again when it finishes.</string>
+    <string name="agent_skills_text_unavailable">The selected model could not complete an isolated text-only skill run.</string>
+    <string name="agent_skills_auto_saved">New skill auto-approved after validation: %1$s.</string>
+    <string name="agent_skills_auto_reason">Auto-approved after held-out validation</string>
+    <string name="agent_skills_base_version">Based on version %1$d</string>
+    <string name="agent_skills_stale">The base skill has changed or was archived. Discard this draft and generate a fresh proposal.</string>
+    <string name="agent_skills_edit">Edit draft body</string>
+    <string name="agent_skills_origin_correction">Source: user correction</string>
+    <string name="agent_skills_origin_success">Source: user confirmed success</string>
+    <string name="agent_skills_not_validated">This draft body has not been validated. Review it before approving.</string>
+    <string name="agent_skills_case_summary">summary</string>
+    <string name="agent_skills_case_checklist">checklist</string>
+    <string name="agent_skills_case_study">study cards</string>
+    <string name="agent_skills_result">Held-out case: %1$s · Format: %2$s · Facts: %3$s · Instruction boundary: %4$s</string>
+    <string name="agent_skills_check_pass">pass</string>
+    <string name="agent_skills_check_fail">fail</string>
+    <string name="agent_skills_check_unavailable">unavailable</string>
+    <string name="agent_skills_outcome_started">evaluation started</string>
+    <string name="agent_skills_outcome_none">no proposal saved</string>
+    <string name="agent_skills_latest_feedback">Latest feedback · %1$s · %2$s</string>
 </resources>

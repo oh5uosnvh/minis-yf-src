@@ -158,6 +158,8 @@ class QuotaOkHttpTransport(private val netTag: String? = null) : QuotaHttpTransp
             OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .callTimeout(20, TimeUnit.SECONDS)
                 .cache(null)
                 .build()
@@ -173,7 +175,7 @@ class QuotaOkHttpTransport(private val netTag: String? = null) : QuotaHttpTransp
             // marked raw is sent as is, not as a Bearer token.
             if (bearer.startsWith(RAW_AUTH_PREFIX)) {
                 builder.header("Authorization", bearer.removePrefix(RAW_AUTH_PREFIX))
-            } else if (headers.keys.none { it.equals("Authorization", ignoreCase = true) }) {
+            } else if (bearer.isNotEmpty() && headers.keys.none { it.equals("Authorization", ignoreCase = true) }) {
                 builder.header("Authorization", "Bearer $bearer")
             }
             builder.header("Accept", "application/json")
@@ -182,7 +184,7 @@ class QuotaOkHttpTransport(private val netTag: String? = null) : QuotaHttpTransp
                 val kept = HashMap<String, String>()
                 resp.header("retry-after")?.let { kept["retry-after"] = it }
                 resp.header("date")?.let { kept["date"] = it }
-                QuotaHttpResponse(resp.code, resp.body?.bytes() ?: ByteArray(0), kept)
+                QuotaHttpResponse(resp.code, resp.peekBody(1_048_576).bytes(), kept)
             }
         }
 }

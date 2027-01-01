@@ -605,6 +605,17 @@ fun ProviderDetailScreen(
         // The account's upstream balance / quota, right after Status (iOS:
         // between Status and Thinking Rules). Hidden for a disabled instance or
         // one without a credential.
+        if (instance.credentialType == com.openminis.app.data.model.ProviderCredential.apiKey) {
+            val pool = providerRepository.loadApiKeyPool(instanceId)
+            val keys = pool?.entries.orEmpty().filter { it.enabled }.map { it.key }
+                .ifEmpty { listOfNotNull(providerRepository.usableApiKey(instance)?.takeIf { it.isNotBlank() }) }
+            com.openminis.app.ui.quota.KeyBalancePanel(
+                com.openminis.app.ui.quota.balanceBase(instance.providerType, instance.customBaseURL), keys, instanceId,
+            ) { key, result ->
+                if (pool != null && result.remaining != null) providerRepository.apiKeyPoolRuntime(instanceId, pool)
+                    .balance(key, result.remaining, result.unit == "USD", result.reset)
+            }
+        }
         com.openminis.app.ui.quota.ProviderQuotaSection(instance = instance)
 
         // ─── Voice Service (dual visibility) ────────────────────────

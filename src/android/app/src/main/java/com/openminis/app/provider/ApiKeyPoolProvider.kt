@@ -65,6 +65,9 @@ internal class ApiKeyPoolProvider(
         delegate = current
     }
 
+    internal suspend fun <T> withSelectedAdapter(block: suspend (LLMProvider) -> T): T =
+        pool.call { key -> block(build(key)) }
+
     override suspend fun sendMessageClamped(messages: List<LLMMessage>, systemPrompt: String?, maxTokens: Int, temperature: Double?, imageParts: List<LLMMessage.ImagePart>, tools: List<AgentToolDefinition>, thinkingLevel: ThinkingLevel): LLMResponse =
         pool.call { key -> build(key).sendMessage(messages, systemPrompt, maxTokens, temperature, imageParts, tools, thinkingLevel) }
 

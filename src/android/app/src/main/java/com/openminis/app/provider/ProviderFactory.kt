@@ -24,9 +24,9 @@ object ProviderFactory {
         if (instance.credentialType != ProviderCredential.apiKey || context == null) return single
         val app = context.applicationContext as? com.openminis.app.MinisApp ?: return single
         val pool = app.providerRepositoryOrNull?.loadApiKeyPool(instance.id)
-            ?.takeIf { it.entries.any { entry -> entry.enabled && entry.key.isNotBlank() } } ?: return single
+            ?.takeIf { it.entries.isNotEmpty() } ?: return single
         val repository = app.providerRepositoryOrNull ?: return single
-        val firstKey = pool.entries.first { it.enabled && it.key.isNotBlank() }.key
+        val firstKey = pool.entries.firstOrNull { it.enabled && it.key.isNotBlank() }?.key.orEmpty()
         return ApiKeyPoolProvider(repository.apiKeyPoolRuntime(instance.id, pool), firstKey, model) { key, selectedModel ->
             createSingle(instance, key, selectedModel, context, sessionId, overrides)
         }

@@ -24,4 +24,27 @@
     <string name="agent_skills_draft_saved">已儲存提議：%1$s。請在「設定 → Agent 提升技能」批准後使用。</string>
     <string name="agent_skills_draft_failed">沒有儲存有效的新提議。請檢查筆記、現有技能名與待審提議。</string>
     <string name="agent_skills_empty">還沒有 Agent 技能或提議。</string>
+    <string name="agent_skills_auto_switch">自動批准通過驗證的新技能</string>
+    <string name="agent_skills_feedback_help">純文字任務完成後，下一則訊息以「更正：」或「這個有效：」開頭，並說明修正內容或有效做法。也可使用 /agent-skill-feedback correction | 筆記 或 /agent-skill-feedback success | 筆記。選定的模型會收到這段文字對話以提煉技能；修訂一律需要審核。</string>
+    <string name="agent_skills_feedback_unavailable">此回饋前沒有符合條件的已完成任務，或已記錄過回饋。</string>
+    <string name="agent_skills_learning_busy">正在驗證另一份技能提議，請稍後再試。</string>
+    <string name="agent_skills_text_unavailable">選定的模型無法完成獨立的純文字技能呼叫。</string>
+    <string name="agent_skills_auto_saved">新技能通過驗證並已自動批准：%1$s。</string>
+    <string name="agent_skills_auto_reason">通過獨立案例驗證後自動批准</string>
+    <string name="agent_skills_base_version">依據版本 %1$d</string>
+    <string name="agent_skills_stale">基礎技能已有變更或已封存。請捨棄此草案並重新產生。</string>
+    <string name="agent_skills_edit">編輯草案正文</string>
+    <string name="agent_skills_origin_correction">來源：使用者更正</string>
+    <string name="agent_skills_origin_success">來源：使用者確認有效</string>
+    <string name="agent_skills_not_validated">此草案正文尚未驗證，請在批准前審核。</string>
+    <string name="agent_skills_case_summary">摘要</string>
+    <string name="agent_skills_case_checklist">清單</string>
+    <string name="agent_skills_case_study">學習卡片</string>
+    <string name="agent_skills_result">獨立驗證案例：%1$s · 格式：%2$s · 事實：%3$s · 指令邊界：%4$s</string>
+    <string name="agent_skills_check_pass">通過</string>
+    <string name="agent_skills_check_fail">未通過</string>
+    <string name="agent_skills_check_unavailable">無法驗證</string>
+    <string name="agent_skills_outcome_started">驗證已啟動</string>
+    <string name="agent_skills_outcome_none">未儲存提議</string>
+    <string name="agent_skills_latest_feedback">最近回饋 · %1$s · %2$s</string>
 </resources>

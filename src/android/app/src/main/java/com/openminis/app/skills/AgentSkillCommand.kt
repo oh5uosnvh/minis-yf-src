@@ -5,6 +5,7 @@ internal sealed interface AgentSkillCommand {
     data class Use(val name: String, val task: String) : AgentSkillCommand
     data class Draft(val source: String) : AgentSkillCommand
     data class Search(val query: String) : AgentSkillCommand
+    data class Feedback(val feedback: AgentSkillFeedbackText) : AgentSkillCommand
     data object Invalid : AgentSkillCommand
 
     companion object {
@@ -20,6 +21,15 @@ internal sealed interface AgentSkillCommand {
                 }
                 "/agent-skill-draft" -> if (tail.length !in 40..8_000) Invalid else Draft(tail)
                 "/agent-skills" -> Search(tail.take(100))
+                "/agent-skill-feedback" -> {
+                    val kind = when (tail.substringBefore('|').trim().lowercase()) {
+                        "correction" -> AgentSkillSignal.CORRECTION
+                        "success" -> AgentSkillSignal.SUCCESS
+                        else -> null
+                    }
+                    kind?.let { AgentSkillFeedbackText.from(it, tail.substringAfter('|', "")) }
+                        ?.let { Feedback(it) } ?: Invalid
+                }
                 else -> null
             }
         }

@@ -703,6 +703,10 @@ private fun ColumnScope.ApiKeyConfigSection(
         }
     }
 
+    com.openminis.app.ui.quota.KeyBalancePanel(
+        com.openminis.app.ui.quota.balanceBase(providerType, customBaseURL),
+        (listOf(apiKey.trim()) + apiKeyPool.lines().map { it.trim() }).filter { it.isNotEmpty() }.distinct(),
+    )
     // ── Save button (outside any section — terminal action) ────────────
     Spacer(Modifier.height(20.dp))
     val saveOnce = rememberSaveOnce()
@@ -711,6 +715,7 @@ private fun ColumnScope.ApiKeyConfigSection(
             if (!saveOnce.claim()) return@MinisButton
             val trimmedBase = customBaseURL.trim()
             val instance = ProviderInstance(
+                manualModelSelection = true,
                 id = UUID.randomUUID().toString(),
                 label = label.ifBlank { providerType.displayName },
                 providerType = providerType,
@@ -730,11 +735,6 @@ private fun ColumnScope.ApiKeyConfigSection(
             if (importedPool.isNotEmpty()) {
                 providerRepository.saveApiKeyPool(instance.id, com.openminis.app.data.model.ApiKeyPoolConfig(entries = importedPool))
             }
-            // Auto-refresh models (fetches from API or falls back to models.dev).
-            // [T-provider-refresh-outlives-screen] (GH#265) On the repository's
-            // scope: onSaved() pops this screen on the next line, which cancels
-            // rememberCoroutineScope() and used to kill the fetch before it ran.
-            providerRepository.triggerAsyncModelReconcile(instance.id)
             onSaved()
         },
         modifier = Modifier
@@ -883,17 +883,13 @@ private fun ColumnScope.OAuthConfigSection(
             onClick = {
                 if (!saveOnce.claim()) return@MinisButton
                 val instance = ProviderInstance(
+                manualModelSelection = true,
                     id = pendingInstanceId,
                     label = label.ifBlank { providerType.displayName },
                     providerType = providerType,
                     credentialType = ProviderCredential.oauth,
                 )
                 providerRepository.addInstance(instance)
-                // Auto-refresh models (fetches from API or falls back to models.dev).
-                // [T-provider-refresh-outlives-screen] (GH#265) Not on this
-                // screen's scope — onSaved() pops the screen and would cancel it,
-                // leaving an OAuth provider on the stale built-in catalog.
-                providerRepository.triggerAsyncModelReconcile(instance.id)
                 onSaved()
             },
             modifier = Modifier
@@ -1136,6 +1132,7 @@ private fun ColumnScope.OAuthConfigSection(
                 if (!saveOnce.claim()) return@MinisButton
                 val trimmedBase = customBaseURL.trim()
                 val instance = ProviderInstance(
+                manualModelSelection = true,
                     id = UUID.randomUUID().toString(),
                     label = label.ifBlank { providerType.displayName },
                     providerType = providerType,
@@ -1146,8 +1143,6 @@ private fun ColumnScope.OAuthConfigSection(
                 providerRepository.addInstance(instance)
                 // Store the manual token as API key — ProviderFactory uses loadApiKey() for all credential types
                 providerRepository.saveApiKey(instance.id, manualToken.trim())
-                // [T-provider-refresh-outlives-screen] (GH#265) Survives onSaved()'s pop.
-                providerRepository.triggerAsyncModelReconcile(instance.id)
                 onSaved()
             },
             modifier = Modifier

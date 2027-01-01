@@ -53,6 +53,7 @@ const val LIFT_SHEET_DURATION_MS: Int = 250
 @Composable
 fun LiftSheet(
     onDismiss: () -> Unit,
+    interceptDismiss: () -> Boolean = { false },
     heightFraction: Float = 0.9f,
     content: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit,
 ) {
@@ -72,8 +73,11 @@ fun LiftSheet(
         }
     }
 
+    val requestDismiss: () -> Unit = {
+        if (!closing && !interceptDismiss()) close(onDismiss)
+    }
     Dialog(
-        onDismissRequest = { close(onDismiss) },
+        onDismissRequest = requestDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
             dismissOnBackPress = true,
@@ -91,7 +95,8 @@ fun LiftSheet(
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null,
-                    ) { close(onDismiss) },
+                        onClick = requestDismiss,
+                    ),
             )
             Column(
                 modifier = Modifier

@@ -29,6 +29,7 @@ internal fun ModelPickerHeader(
     onDismiss: () -> Unit,
     leading: (@Composable () -> Unit)? = null,
     doneEnabled: Boolean = true,
+    requestDismiss: (() -> Unit)? = null,
     onDone: () -> Unit = onDismiss,
 ) {
     var closing by remember { mutableStateOf(false) }
@@ -42,8 +43,8 @@ internal fun ModelPickerHeader(
                     change.consume()
                     distance += dy
                     if (distance > threshold && !closing) {
-                        closing = true
-                        close(onDismiss)
+                        distance = Float.NEGATIVE_INFINITY
+                        if (requestDismiss != null) requestDismiss() else close(onDismiss)
                     }
                 },
             )

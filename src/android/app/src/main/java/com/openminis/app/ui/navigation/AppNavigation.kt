@@ -1400,7 +1400,7 @@ fun AppNavigation(
         }
 
         composable(Routes.AGENT_SKILLS) {
-            com.openminis.app.ui.settings.AgentSkillsScreen(onBack = { navController.popBackStack() })
+            com.openminis.app.ui.settings.AgentSkillsScreen(skillRepository, onBack = { navController.popBackStack() })
         }
         composable(Routes.SKILLS) {
             if (skillRepository != null) {
